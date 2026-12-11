@@ -138,6 +138,80 @@ const blogArticles = () => fs.readdirSync(path.join(ROOT, 'blog'))
     .filter((name) => name.endsWith('.html') && name !== 'index.html')
     .map((name) => name.replace(/\.html$/, ''));
 
+test('AI skills guide gives freshers a sourced practice plan and a discoverable canonical page', () => {
+    const slug = 'ai-skills-for-freshers';
+    assert.ok(blogArticles().includes(slug), 'missing AI skills guide');
+    const html = fs.readFileSync(path.join(ROOT, 'blog', `${slug}.html`), 'utf8');
+    assert.match(html, /id="practice-plan"/);
+    assert.match(html, /https:\/\/news\.linkedin\.com\/2026\/Skills-on-the-rise-2026/);
+    assert.match(html, /synthetic|fictional/i);
+    assert.match(html, /AI-assisted/i);
+    assert.ok(fs.readFileSync(path.join(ROOT, 'blog/index.html'), 'utf8').includes(`/blog/${slug}`));
+    assert.ok(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes(`/blog/${slug}`));
+    assert.ok(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').includes(`/blog/${slug}`));
+});
+
+test('ATS guide teaches truthful job-description tailoring without promising a score', () => {
+    const slug = 'ats-resume-for-freshers';
+    assert.ok(blogArticles().includes(slug), 'missing ATS resume guide');
+    const html = fs.readFileSync(path.join(ROOT, 'blog', `${slug}.html`), 'utf8');
+    assert.match(html, /id="tailoring-example"/);
+    assert.match(html, /https:\/\/careerservices\.fas\.harvard\.edu/);
+    assert.match(html, /no universal ATS score/i);
+    assert.match(html, /AI-assisted/i);
+});
+
+test('off-campus guide includes a weekly application plan and official vacancy checks', () => {
+    const slug = 'off-campus-job-search-for-freshers';
+    assert.ok(blogArticles().includes(slug), 'missing off-campus job-search guide');
+    const html = fs.readFileSync(path.join(ROOT, 'blog', `${slug}.html`), 'utf8');
+    assert.match(html, /id="weekly-plan"/);
+    assert.match(html, /https:\/\/www\.ncs\.gov\.in\//);
+    assert.match(html, /not a list of confirmed vacancies/i);
+    assert.match(html, /AI-assisted/i);
+});
+
+test('public analytics ignores only owned referrals while preserving external sources and campaign URLs', () => {
+    const vm = require('node:vm');
+    const file = path.join(ROOT, 'analytics.js');
+    assert.ok(fs.existsSync(file), 'missing shared analytics configuration');
+    const source = fs.readFileSync(file, 'utf8');
+    const cases = [
+        ['https://elevate-personality.web.app/blog/', true],
+        ['https://elevate-personality.firebaseapp.com/', true],
+        ['https://debugyourcareer.in/blog/', true],
+        ['https://console.firebase.google.com/', true],
+        ['https://linkedin.com/feed/', false],
+        ['https://google.com/search?q=resume', false],
+        ['https://evil.web.app/', false],
+        ['https://debugyourcareer.in.evil.example/', false],
+        ['', false],
+    ];
+    for (const [referrer, expected] of cases) {
+        const window = { location: { href: `${ORIGIN}/?utm_source=linkedin&utm_medium=social` } };
+        vm.runInNewContext(source, { window, document: { referrer }, URL });
+        const configs = window.dataLayer.filter((args) => args[0] === 'config');
+        assert.equal(configs.length, 1, 'one automatic page-view configuration');
+        assert.equal(configs[0][1], 'G-TQDPKWBBW0');
+        assert.equal(configs[0][2].ignore_referrer, expected, referrer);
+        assert.match(window.location.href, /utm_source=linkedin/);
+    }
+    for (const file of ['index.html', 'blog/index.html', ...blogArticles().map(s => `blog/${s}.html`)]) {
+        const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+        assert.equal((html.match(/src="\/analytics\.js\?v=1"/g) || []).length, 1, file);
+        assert.doesNotMatch(html, /gtag\('config'/, 'configuration must not fire twice');
+    }
+});
+
+test('blog navigation remains available on narrow screens without overflowing the article grid', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'blog/blog.css'), 'utf8');
+    assert.match(css, /@media\s*\(max-width:\s*767px\)[\s\S]*?\.navbar \.nav-menu\s*\{[^}]*display:\s*flex/);
+    assert.match(css, /minmax\(min\(100%,\s*280px\),\s*1fr\)/);
+    for (const file of ['blog/index.html', ...blogArticles().map(s => `blog/${s}.html`)]) {
+        assert.match(fs.readFileSync(path.join(ROOT, file), 'utf8'), /href="\/blog\/blog\.css\?v=3"/, file);
+    }
+});
+
 test('every blog article is self-canonical, in the sitemap, and linked from the blog index', () => {
     const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
     const blogIndex = fs.readFileSync(path.join(ROOT, 'blog/index.html'), 'utf8');

@@ -84,6 +84,29 @@ SQLite, stored at `personality_sessions.db` (legacy filename — kept to avoid b
 
 For production, swap to PostgreSQL or MySQL.
 
+## Search discovery and public analytics
+
+Public pages load `/analytics.js?v=1` once to initialise GA4. Only exact canonical/legacy hosting
+domains and the Firebase console are ignored as referral sources; external search, social referrals
+and campaign URLs remain intact. This corrects future attribution, not historical reports or internal
+visit counts. For campaign links use `utm_source=linkedin`, `utm_medium=social` and a descriptive
+`utm_campaign`; never use campaign tags on internal site links.
+
+When publishing a blog article, add its canonical URL to `sitemap.xml`, the blog index and the homepage.
+Keep Article structured data consistent with the visible heading and publication date, cite factual
+sources, and label AI-assisted content. Bump stylesheet/script query versions when changing cached assets.
+The submitted Search Console sitemap is `https://debugyourcareer.in/sitemap.xml`; submission is not
+a guarantee that Google will index or rank a page.
+
+Validate public content with Node 22:
+
+```bash
+node --test functions/test/seo-content.test.js functions/test/frontend.test.js
+FIREBASE_HOSTING_TEST_URL=http://127.0.0.1:5002 node --test functions/test/seo-hosting.test.js
+```
+
+Use the actual port printed by the Hosting emulator for the second command.
+
 ## Managing plans and storefront settings
 
 The production site uses the Firebase Functions API and Firestore, not the legacy SQLite server described above.
