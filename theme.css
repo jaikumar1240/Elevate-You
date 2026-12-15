@@ -143,9 +143,10 @@ h1, h2, h3, .section-title, .hero-title {
 .cta-button.primary::after,
 .plan-btn--primary::after,
 .razorpay-payment-button::after { display: none; }
-.cta-button.primary { padding: 7px 22px 7px 7px; flex-direction: row-reverse; }
+.cta-button.primary { padding: 7px 16px; }
 .cta-button.primary i {
     width: 40px; height: 40px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: var(--lime);
     color: var(--ink);
@@ -153,7 +154,6 @@ h1, h2, h3, .section-title, .hero-title {
     place-items: center;
 }
 .cta-button.primary:hover { box-shadow: 0 20px 40px -16px rgba(19, 19, 18, 0.6); }
-.cta-button.primary:hover i { transform: rotate(-45deg); }
 .cta-button.secondary { background: var(--surface); border-color: var(--line-2); }
 .cta-button.secondary:hover { color: var(--ink); border-color: var(--ink); }
 .plan-btn--secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); }
@@ -267,6 +267,8 @@ h1, h2, h3, .section-title, .hero-title {
     border-radius: 22px;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
 }
+.my-story h4 { color: var(--ink); }
+.my-story p { color: var(--ink-soft); }
 .step-card:hover, .plan-card:hover, .why-card:hover, .testimonial-card:hover, .contact-card:hover {
     box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.22);
 }
