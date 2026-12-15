@@ -68,10 +68,13 @@
 
     <link rel="icon" type="image/png" sizes="96x96" href="assets/dyc-logo-96.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/dyc-logo-180.png">
-    <meta name="theme-color" content="#6366f1">
+    <meta name="theme-color" content="#ecebe7">
 
     <link rel="stylesheet" href="styles.css?v=9">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme.css?v=4">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
     <!-- ANALYTICS — Google Analytics 4 (property: DebugYourCareer) -->
@@ -150,6 +153,7 @@
             <!-- Left: Headline + CTA -->
             <div class="hero-content">
 
+                <span class="hero-note">for students &amp; freshers ✎</span>
                 <h1 class="hero-title">
                     Getting rejected<br>but don't know <span class="highlight">why?</span>
                 </h1>
@@ -157,6 +161,18 @@
                 <p class="hero-subtitle">
                     In one 15-minute session I find your exact blocker — resume, interview, or communication — and tell you precisely what to fix. No generic advice.
                 </p>
+
+                <div class="hero-cta">
+                    <a href="#plans" role="button"
+                       class="cta-button primary book-cta"
+                       data-plan-id="diagnosis">
+                        Book Diagnosis Session
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <button class="cta-button secondary" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">
+                        How it works
+                    </button>
+                </div>
 
                 <div class="hero-proof">
                     <div class="hero-proof-item">
@@ -171,18 +187,6 @@
                         <i class="fas fa-check-circle"></i>
                         <span>Professional presence</span>
                     </div>
-                </div>
-
-                <div class="hero-cta">
-                    <a href="#plans" role="button"
-                       class="cta-button primary book-cta"
-                       data-plan-id="diagnosis">
-                        Book Diagnosis Session
-                        <i class="fas fa-arrow-right"></i>
-                    </a>
-                    <button class="cta-button secondary" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">
-                        How it works
-                    </button>
                 </div>
 
                 <div class="hero-reassure">
@@ -250,6 +254,27 @@
                 </div> -->
             </div>
 
+        </div>
+    </section>
+
+    <!-- Sound familiar? -->
+    <section id="problems" class="problems" aria-labelledby="problemsTitle">
+        <div class="container">
+            <div class="section-label">Sound familiar?</div>
+            <h2 id="problemsTitle" class="section-title">You're not short on effort. You're short on feedback.</h2>
+            <p class="problems__lead">Most students we speak to are stuck on one of these, and nobody has told them why.</p>
+            <ul class="problem-chips">
+                <li>Applied to 100+ jobs, zero calls</li>
+                <li>Cleared the test, rejected in HR</li>
+                <li>"We'll get back to you"</li>
+                <li>Is my resume even being read?</li>
+                <li>Freeze on "Tell me about yourself"</li>
+                <li>LinkedIn gets no profile views</li>
+                <li>Not sure which role fits me</li>
+                <li>Placement season is weeks away</li>
+                <li>Friends got offers, I didn't</li>
+            </ul>
+            <p class="problems__answer">Let's find your one real blocker →</p>
         </div>
     </section>
 
@@ -843,19 +868,22 @@
 
     <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
     <script src="script.js?v=15"></script>
+    <script src="motion.js?v=1" defer></script>
     <script>
         // Mobile menu
         const hamburger = document.getElementById('hamburger');
         const mobileMenu = document.getElementById('mobileMenu');
         hamburger.addEventListener('click', () => {
             const isOpen = hamburger.classList.toggle('open');
-            mobileMenu.classList.toggle('open');
+            mobileMenu.classList.toggle('open', isOpen);
+            mobileMenu.closest('.navbar').classList.toggle('menu-open', isOpen);
             hamburger.setAttribute('aria-expanded', String(isOpen));
             hamburger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
         });
         function closeMobileMenu() {
             hamburger.classList.remove('open');
             mobileMenu.classList.remove('open');
+            mobileMenu.closest('.navbar').classList.remove('menu-open');
             hamburger.setAttribute('aria-expanded', 'false');
             hamburger.setAttribute('aria-label', 'Open menu');
         }

@@ -207,8 +207,13 @@ test('blog navigation remains available on narrow screens without overflowing th
     const css = fs.readFileSync(path.join(ROOT, 'blog/blog.css'), 'utf8');
     assert.match(css, /@media\s*\(max-width:\s*767px\)[\s\S]*?\.navbar \.nav-menu\s*\{[^}]*display:\s*flex/);
     assert.match(css, /minmax\(min\(100%,\s*280px\),\s*1fr\)/);
+    const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const theme = home.match(/href="(theme\.css\?v=\d+)"/)?.[1];
+    assert.ok(theme, 'homepage loads a versioned shared theme');
     for (const file of ['blog/index.html', ...blogArticles().map(s => `blog/${s}.html`)]) {
-        assert.match(fs.readFileSync(path.join(ROOT, file), 'utf8'), /href="\/blog\/blog\.css\?v=3"/, file);
+        const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+        const sharedTheme = html.indexOf(`href="/${theme}"`);
+        assert.ok(sharedTheme > -1 && sharedTheme < html.search(/href="\/blog\/blog\.css\?v=\d+"/), file);
     }
 });
 

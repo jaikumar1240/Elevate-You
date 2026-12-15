@@ -31,6 +31,8 @@ Then open http://localhost:3000.
 .
 ├── index.html                  # Main landing page
 ├── styles.css                  # All styles
+├── theme.css                   # Shared homepage and blog theme (loaded after styles.css)
+├── motion.js                   # Homepage hero mosaic, problem chips, stacking process cards (skipped for reduced motion)
 ├── script.js                   # Mobile menu, FAQ toggle, Razorpay fallback
 ├── server.js                   # Express + SQLite API
 ├── admin.html                  # Admin dashboard
