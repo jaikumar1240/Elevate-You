@@ -268,12 +268,15 @@ section { padding: 64px 0; position: relative; }
     transition: max-height var(--t), opacity var(--t), border-color var(--t);
 }
 .mobile-menu.open {
-    max-height: 80vh;
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
     opacity: 1;
     border-top-color: var(--line);
 }
 .mobile-link {
     display: block;
+    flex-shrink: 0;
     padding: 15px 20px;
     font-size: 1.05rem;
     font-weight: 600;
@@ -946,6 +949,11 @@ body.payment-success-active .booking-success { display: block; }
 .faq-item.open { border-color: var(--brand-200); box-shadow: var(--sh); }
 .faq-question {
     display: flex;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    text-align: left;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
@@ -954,8 +962,8 @@ body.payment-success-active .booking-success { display: block; }
     font-weight: 700;
     font-size: 1.02rem;
     color: var(--ink);
-    list-style: none;
 }
+.faq-question:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .faq-question i {
     color: var(--brand-500);
     font-size: 0.9rem;
@@ -1392,6 +1400,19 @@ body.lead-modal-open { overflow: hidden; }
 .lead-form__consent { font-size: 12px; color: var(--faint); margin: 0; }
 .lead-modal__view { text-align: center; padding: 18px 0 6px; }
 .lead-modal__view[hidden], .lead-form[hidden] { display: none; }
+@media (max-width: 599px) {
+    .lead-modal__dialog {
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+    }
+    .lead-modal__close { width: 44px; height: 44px; }
+    .lead-modal__plan { margin: 0 48px 10px 0; padding: 8px 12px; }
+    .lead-form__sub { margin-bottom: 10px; }
+    .lead-field { margin-bottom: 8px; }
+    .lead-field > span { margin-bottom: 3px; }
+    .lead-field input, .lead-field select { min-height: 44px; padding: 8px 12px; }
+}
 .lead-modal__icon { font-size: 40px; margin-bottom: 10px; }
 .lead-modal__icon--warn { color: var(--accent-500); }
 .lead-modal__help { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; color: #128c7e; font-weight: 600; text-decoration: none; }

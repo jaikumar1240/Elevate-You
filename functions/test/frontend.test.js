@@ -39,7 +39,10 @@ function browser(deferTimers = false) {
                 return { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) };
             })() },
             getElementById: (id) => {
-                if (!elements.has(id)) elements.set(id, { hidden: true, scrollIntoView() {}, addEventListener() {}, querySelectorAll: () => [] });
+                if (!elements.has(id)) elements.set(id, {
+                    hidden: true, scrollIntoView() {}, addEventListener() {}, querySelectorAll: () => [],
+                    querySelector: (selector) => id === 'leadModal' && selector === '[role="dialog"]' ? { focus() {} } : null,
+                });
                 return elements.get(id);
             },
         },
@@ -60,7 +63,7 @@ const booking = {
 function preparePurchase(context) {
     vm.runInContext('Catalog.ready = true; Catalog.checkoutEnabled = true;', context);
     const stub = () => ({ textContent: '', hidden: true, setAttribute() {}, focus() {}, querySelector: () => null, querySelectorAll: () => [] });
-    context.funnel.els = { planName: stub(), planPrice: stub(), modal: stub(), submit: stub(), form: stub() };
+    context.funnel.els = { planName: stub(), planPrice: stub(), modal: stub(), dialog: { focus() {} }, submit: stub(), form: stub() };
     context.funnel.prefillForm = () => {};
     context.funnel.setFormError = () => {};
     context.funnel.showView = () => {};
@@ -183,6 +186,70 @@ test('checkout cannot open for unverified pricing, paused sales or removed plans
     context.funnel.open('nonexistent', 'plans');
     assert.equal(context.funnel.els.modal.hidden, true);
     assert.match(elements.get('catalogMessage').textContent, /available/i);
+});
+
+test('opening the booking form focuses the dialog without opening the mobile keyboard', () => {
+    const { context } = browser(true);
+    preparePurchase(context);
+    let focused = '';
+    const firstInput = { value: '', focus: () => { focused = 'input'; } };
+    const dialog = { focus: () => { focused = 'dialog'; } };
+    const modal = {
+        hidden: true,
+        setAttribute() {},
+        querySelector: () => dialog,
+    };
+    context.funnel.els.modal = modal;
+    context.funnel.els.dialog = dialog;
+    context.funnel.els.form.querySelectorAll = () => [firstInput];
+
+    context.funnel.open('mock', 'plans');
+
+    assert.equal(focused, 'dialog');
+});
+
+test('Shift+Tab from the booking dialog stays inside the form', () => {
+    const { context, elements, documentListeners } = browser(true);
+    vm.runInContext('Catalog.ready = Catalog.checkoutEnabled = true;', context);
+    const focusable = () => ({
+        tabIndex: 0,
+        disabled: false,
+        addEventListener() {},
+        getClientRects: () => [{}],
+        focus() { context.document.activeElement = this; },
+    });
+    const close = focusable();
+    const input = { ...focusable(), value: '' };
+    const submit = focusable();
+    const dialog = { focus() { context.document.activeElement = this; } };
+    const modal = {
+        hidden: true,
+        setAttribute() {},
+        querySelector: () => dialog,
+        contains: (element) => [dialog, close, input, submit].includes(element),
+        querySelectorAll: (selector) => selector === '[data-close-modal]' ? [close]
+            : selector === 'button, input, select, a[href]' ? [close, input, submit] : [],
+    };
+    const form = {
+        addEventListener() {},
+        querySelectorAll: (selector) => selector === 'input, select' ? [input]
+            : selector === 'input[required]' ? [input] : [],
+    };
+    elements.set('leadModal', modal);
+    elements.set('leadForm', form);
+    elements.set('leadSubmit', { querySelector: () => null, addEventListener() {} });
+    context.funnel.resumePendingBooking = () => {};
+    context.funnel.resumeFromReminder = () => {};
+    context.funnel.init();
+    context.funnel.open('mock', 'plans');
+
+    assert.equal(context.document.activeElement, dialog);
+    assert.equal(modal.hidden, false);
+    const event = { key: 'Tab', shiftKey: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    documentListeners.get('keydown')(event);
+
+    assert.equal(event.defaultPrevented, true);
+    assert.equal(context.document.activeElement, submit);
 });
 
 test('checkout submits the price shown when the customer opened the form', async () => {

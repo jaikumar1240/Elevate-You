@@ -434,6 +434,7 @@ const LeadFunnel = {
 
         this.els = {
             modal,
+            dialog: modal.querySelector('[role="dialog"]'),
             form,
             planName: document.getElementById('leadPlanName'),
             planPrice: document.getElementById('leadPlanPrice'),
@@ -456,7 +457,18 @@ const LeadFunnel = {
 
         modal.querySelectorAll('[data-close-modal]').forEach((el) => el.addEventListener('click', () => this.close()));
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modal.hidden && !this.paying && !this.verifying) this.close();
+            if (modal.hidden || this.paying) return;
+            if (e.key === 'Escape' && !this.verifying) this.close();
+            if (e.key !== 'Tab') return;
+
+            const stops = [...modal.querySelectorAll('button, input, select, a[href]')]
+                .filter((el) => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
+            const edge = e.shiftKey ? stops[0] : stops.at(-1);
+            const active = document.activeElement;
+            if (active === edge || !modal.contains(active) || (active === this.els.dialog && e.shiftKey)) {
+                e.preventDefault();
+                (e.shiftKey ? stops.at(-1) : stops[0])?.focus();
+            }
         });
 
         form.addEventListener('submit', (e) => {
@@ -550,8 +562,7 @@ const LeadFunnel = {
         this.els.modal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('lead-modal-open');
 
-        const firstEmpty = [...this.els.form.querySelectorAll('input[required]')].find((i) => !i.value);
-        (firstEmpty || this.els.submit).focus({ preventScroll: true });
+        this.els.dialog.focus({ preventScroll: true });
 
         // Interest signal only — deliberately NOT a Meta conversion.
         gaEvent('select_item', { item_list_id: location, items: [planItem(plan)] });

@@ -70,7 +70,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/dyc-logo-180.png">
     <meta name="theme-color" content="#ecebe7">
 
-    <link rel="stylesheet" href="styles.css?v=9">
+    <link rel="stylesheet" href="styles.css?v=10">
     <link rel="stylesheet" href="theme.css?v=5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -136,7 +136,7 @@
                 <span></span><span></span><span></span>
             </button>
         </div>
-        <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu" id="mobileMenu" inert>
             <a href="#about-me" class="mobile-link" onclick="closeMobileMenu()">About</a>
             <a href="#how-it-works" class="mobile-link" onclick="closeMobileMenu()">How It Works</a>
             <a href="#plans" class="mobile-link" onclick="closeMobileMenu()">Plans</a>
@@ -668,47 +668,47 @@
             <h2 class="section-title">Common questions.</h2>
             <div class="faq-list">
                 <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
+                    <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-paid" onclick="toggleFaq(this)">
                         <span>Why are sessions paid?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" id="faq-paid" inert>
                         <p>Paid sessions give me dedicated time to understand your situation and offer personalised feedback. See Plans &amp; Pricing for current options and prices before you book.</p>
                     </div>
                 </div>
                 <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
+                    <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-plan" onclick="toggleFaq(this)">
                         <span>Which plan should I start with?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" id="faq-plan" inert>
                         <p>Compare the current plans above, or contact us to discuss your goals. We'll help you decide whether a resume review, mock interview, or a pack makes more sense for you.</p>
                     </div>
                 </div>
                 <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
+                    <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-booking" onclick="toggleFaq(this)">
                         <span>How do I choose and book a session?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" id="faq-booking" inert>
                         <p>Exactly the same way — click the booking button on the plan you want and pay securely via Razorpay. Right after payment you'll be able to pick a time slot, and you'll get a confirmation by email. Most sessions happen within 24–48 hours of booking.</p>
                     </div>
                 </div>
                 <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
+                    <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-year" onclick="toggleFaq(this)">
                         <span>I'm in 2nd year — is it too early?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" id="faq-year" inert>
                         <p>Not at all. Building your resume and communication skills early gives you a massive advantage. Many students only start when placement season hits — by then it's rushed. Starting now means you can prepare properly.</p>
                     </div>
                 </div>
                 <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
+                    <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-diagnosis" onclick="toggleFaq(this)">
                         <span>What happens in the 15-minute Diagnosis Session?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" id="faq-diagnosis" inert>
                         <p>I ask you 3–4 targeted questions about your situation — what you're applying for, what's happened so far, and what you think the issue is. Then I tell you your #1 blocker and one specific thing you can do immediately. You also get session notes after the call.</p>
                     </div>
                 </div>
@@ -760,7 +760,7 @@
     <!-- Lead capture + checkout modal -->
     <div id="leadModal" class="lead-modal" hidden aria-hidden="true">
         <div class="lead-modal__backdrop" data-close-modal></div>
-        <div class="lead-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
+        <div class="lead-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle" tabindex="-1">
             <button type="button" class="lead-modal__close" data-close-modal aria-label="Close">
                 <i class="fas fa-times"></i>
             </button>
@@ -774,8 +774,8 @@
 
             <!-- Step 1: details -->
             <form id="leadForm" class="lead-form" novalidate data-view="form">
-                <h3 id="leadModalTitle" class="lead-form__title">Get personalised career support</h3>
-                <p class="lead-form__sub">Enter your details to continue to secure payment. You'll see booking options after payment.</p>
+                <h3 id="leadModalTitle" class="lead-form__title">Your booking details</h3>
+                <p class="lead-form__sub">Pay securely, then choose a time slot.</p>
 
                 <label class="lead-field">
                     <span>Full name</span>
@@ -867,7 +867,7 @@
     </div>
 
     <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
-    <script src="script.js?v=15"></script>
+    <script src="script.js?v=16"></script>
     <script src="motion.js?v=1" defer></script>
     <script>
         // Mobile menu
@@ -875,12 +875,15 @@
         const mobileMenu = document.getElementById('mobileMenu');
         hamburger.addEventListener('click', () => {
             const isOpen = hamburger.classList.toggle('open');
+            mobileMenu.inert = !isOpen;
             mobileMenu.classList.toggle('open', isOpen);
             mobileMenu.closest('.navbar').classList.toggle('menu-open', isOpen);
             hamburger.setAttribute('aria-expanded', String(isOpen));
             hamburger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
         });
         function closeMobileMenu() {
+            if (mobileMenu.contains(document.activeElement)) hamburger.focus({ preventScroll: true });
+            mobileMenu.inert = true;
             hamburger.classList.remove('open');
             mobileMenu.classList.remove('open');
             mobileMenu.closest('.navbar').classList.remove('menu-open');
@@ -890,10 +893,13 @@
 
         // FAQ toggle
         function toggleFaq(el) {
-            const item = el.parentElement;
-            const isOpen = item.classList.contains('open');
-            document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-            if (!isOpen) item.classList.add('open');
+            const shouldOpen = el.getAttribute('aria-expanded') === 'false';
+            document.querySelectorAll('.faq-question').forEach(question => {
+                const open = question === el && shouldOpen;
+                question.setAttribute('aria-expanded', String(open));
+                question.parentElement.classList.toggle('open', open);
+                document.getElementById(question.getAttribute('aria-controls')).inert = !open;
+            });
         }
 
         // Scroll reveal — fade sections/cards in as they enter view
