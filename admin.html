@@ -94,6 +94,8 @@
         .timeline-details[open] .timeline-summary::before { transform: rotate(90deg); }
         .timeline-summary__count { color: var(--muted); font-size: 11px; font-weight: 500; }
         .timeline-hint { color: var(--muted); font-size: 11px; margin: 8px 0 0; }
+        .contact-inquiry { max-width: 340px; margin-top: 8px; overflow-wrap: anywhere; }
+        .contact-inquiry p { white-space: pre-wrap; }
         .timeline-list { list-style: none; margin: 12px 0 4px 5px; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
         .timeline-entry { position: relative; margin-bottom: 14px; }
         .timeline-entry:last-child { margin-bottom: 0; }
@@ -305,6 +307,8 @@
         };
         const TIMELINE_LABELS = {
             form_submitted: 'Lead form submitted',
+            contact_inquiry: 'Website contact inquiry',
+            contact_email_failed: 'Contact alert not sent',
             order_created: 'Order created',
             checkout_opened: 'Checkout opened',
             checkout_closed: 'Checkout closed',
@@ -608,6 +612,9 @@
 
         function waText(l) {
             const first = (l.name || '').split(' ')[0];
+            if (l.contactInquiry && !l.planId && !l.planName) {
+                return `Hi ${first}, thanks for your message to ${WHATSAPP_BRAND}! How can I help?`;
+            }
             const plan = l.planName || 'session';
             if (l.status === 'paid') return `Hi ${first}, thanks for booking the ${plan} with ${WHATSAPP_BRAND}! Your payment is confirmed — please pick your slot here so we can get started.`;
             if (l.status === 'booked') return `Hi ${first}, this is from ${WHATSAPP_BRAND}. Looking forward to your ${plan}!`;
@@ -699,11 +706,16 @@
                     ${contactButtons()}
                 </td>
                 <td>
-                    <div>${esc(l.planName)} <span class="sub">${l.price ? rupees(l.price) : ''}</span></div>
+                    <div>${esc(l.planName || (l.contactInquiry ? 'Contact inquiry' : ''))} <span class="sub">${l.price ? rupees(l.price) : ''}</span></div>
                     <div style="margin-top:4px"><span class="badge b-${esc(status)}">${esc(FUNNEL_LABELS[status] || status)}</span></div>
                     ${l.totalPaid ? `<div class="sub">Paid ${rupees(l.totalPaid)}</div>` : ''}
                     ${bookingDetails(l)}
                     ${l.reminderSentAt ? `<div class="sub"><i class="fas fa-envelope"></i> Reminder sent ${esc(fmtDate(toDate(l.reminderSentAt)))}</div>` : ''}
+                    ${l.contactInquiry ? `<details class="contact-inquiry" data-section="contact-inquiry">
+                        <summary>Latest contact inquiry</summary>
+                        <div class="sub">${esc(l.contactInquiry.name)} · ${esc(l.contactInquiry.email)}</div>
+                        <p>${esc(l.contactInquiry.message)}</p>
+                    </details>` : ''}
                     ${timelineDetails(l)}
                 </td>
                 <td>

@@ -36,7 +36,7 @@ function setup(overrides = {}) {
             },
         }),
         sendMetaEvent: async (e) => { calls.meta.push(e); return { ok: true }; },
-        sendAlert: async (a) => { calls.alerts.push(a); return { ok: true }; },
+        sendAlert: async (a) => { calls.alerts.push(a); return overrides.alertResult || { ok: true }; },
         createBookingUrl: overrides.createBookingUrl || (async ({ publicUrl }) => `${publicUrl}?single=1`),
     });
     return new Promise((resolve) => {
@@ -61,6 +61,72 @@ const validLead = {
 };
 
 const sign = (orderId, paymentId) => crypto.createHmac('sha256', SECRET).update(`${orderId}|${paymentId}`).digest('hex');
+
+test('contact inquiries save a CRM lead and email the admin without starting checkout', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const message = 'Can you help me prepare for my first interview?';
+    const result = await t.post('/api/contact', { ...validLead, message });
+
+    assert.equal(result.status, 201);
+    assert.deepEqual(result.body, { received: true });
+    const lead = t.db.store.get('leads/919876543210');
+    assert.equal(lead.crmStatus, 'new');
+    assert.equal(lead.contactInquiry.message, message);
+    assert.equal(lead.history[0].type, 'contact_inquiry');
+    assert.equal(lead.planId, undefined);
+    assert.equal(lead.reminderDueAt, undefined);
+    assert.equal(t.calls.orders.length, 0);
+    assert.equal(t.calls.meta.length, 0);
+    assert.equal(t.calls.alerts.length, 1);
+    assert.equal(t.calls.alerts[0].adminEmail, 'admin@example.com');
+    assert.deepEqual(Object.fromEntries(t.calls.alerts[0].rows), {
+        Name: 'Asha Verma', Phone: '9876543210', Email: 'asha@example.com', Message: message,
+    });
+});
+
+test('a contact inquiry does not consume the first booking-form conversion', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    await t.post('/api/contact', { ...validLead, message: 'Can you help me?' });
+
+    const checkout = await t.post('/api/lead', validLead);
+    assert.equal(checkout.status, 200);
+    assert.equal(checkout.body.isNew, true);
+    assert.equal(t.calls.meta.length, 1);
+    assert.equal(t.calls.meta[0].eventName, 'Lead');
+    assert.equal((await t.post('/api/lead', validLead)).body.isNew, false);
+    assert.equal(t.calls.meta.length, 1);
+});
+
+test('a contact inquiry remains saved on an existing buyer when the alert fails', async (ctx) => {
+    const t = await setup({ alertResult: { ok: false } });
+    ctx.after(t.close);
+    const path = 'leads/919876543210';
+    t.db.store.set(path, { status: 'paid', crmStatus: 'contacted', planId: 'mock', totalPaid: 349, email: 'buyer@example.com' });
+    const result = await t.post('/api/contact', { ...validLead, message: 'A new question' });
+
+    assert.equal(result.status, 201);
+    const lead = t.db.store.get(path);
+    assert.equal(lead.status, 'paid');
+    assert.equal(lead.crmStatus, 'contacted');
+    assert.equal(lead.planId, 'mock');
+    assert.equal(lead.totalPaid, 349);
+    assert.equal(lead.email, 'buyer@example.com');
+    assert.equal(lead.contactInquiry.email, 'asha@example.com');
+    assert.deepEqual(lead.history.map(({ type }) => type), ['contact_inquiry', 'contact_email_failed']);
+});
+
+test('contact inquiries reject spam and invalid input before CRM or email writes', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    for (const patch of [{ website: 'bot' }, { message: '   ' }, { message: 'a'.repeat(2001) }, { consent: false }]) {
+        const result = await t.post('/api/contact', { ...validLead, message: 'Question', ...patch });
+        assert.equal(result.status, 400);
+    }
+    assert.equal(t.db.store.size, 0);
+    assert.equal(t.calls.alerts.length, 0);
+});
 
 test('public catalog exposes the initial purchasable plans without caching', async (ctx) => {
     const t = await setup();

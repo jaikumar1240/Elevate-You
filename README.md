@@ -317,4 +317,6 @@ For missing credentials, configure the secret and redeploy `bookingSync`; retrya
 - CRM status, follow-up date and notes.
 - CSV export.
 
+The homepage contact form submits to `POST /api/contact`. It saves the latest inquiry on the CRM lead matched by Indian mobile number and emails the submitted details to `ADMIN_EMAIL` using `GMAIL_APP_PASSWORD`. It does not create an order or schedule a payment reminder. If the mailer reports a delivery failure, the lead stays saved and the CRM timeline flags that the alert was not sent.
+
 `server.js` (Express/SQLite) is legacy and is not deployed.

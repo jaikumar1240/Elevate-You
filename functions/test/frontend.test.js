@@ -252,6 +252,39 @@ test('Shift+Tab from the booking dialog stays inside the form', () => {
     assert.equal(context.document.activeElement, submit);
 });
 
+test('contact form preserves a draft after failure and clears it only when the inquiry is saved', async () => {
+    const { context, elements } = browser(true);
+    const status = { textContent: '' };
+    const submit = { disabled: false };
+    const values = { name: 'Asha Verma', phone: '9876543210', email: 'asha@example.com', message: 'Help with interviews', website: '' };
+    context.FormData = class {
+        *[Symbol.iterator]() { yield* Object.entries(values); }
+    };
+    let onSubmit, resets = 0;
+    elements.set('contactForm', {
+        querySelector: (selector) => selector === '[type="submit"]' ? submit : status,
+        addEventListener: (_type, callback) => { onSubmit = callback; },
+        reset: () => { resets++; },
+    });
+    const requests = [];
+    context.fetch = async (url, options) => {
+        requests.push({ url, body: JSON.parse(options.body) });
+        return { ok: true, json: async () => requests.length === 1 ? {} : { received: true } };
+    };
+    vm.runInContext('getAttribution = () => ({ utm_source: "test" }); initContactForm();', context);
+
+    await onSubmit({ preventDefault() {} });
+    assert.equal(resets, 0);
+    assert.match(status.textContent, /try again/i);
+    assert.equal(submit.disabled, false);
+
+    await onSubmit({ preventDefault() {} });
+    assert.deepEqual(requests[1], { url: '/api/contact', body: { ...values, consent: true, attribution: { utm_source: 'test' } } });
+    assert.equal(resets, 1);
+    assert.match(status.textContent, /message received/i);
+    assert.equal(submit.disabled, false);
+});
+
 test('checkout submits the price shown when the customer opened the form', async () => {
     const { context } = browser(true);
     preparePurchase(context);

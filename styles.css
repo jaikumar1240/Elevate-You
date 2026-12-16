@@ -991,6 +991,19 @@ body.payment-success-active .booking-success { display: block; }
    13. CONTACT
    ------------------------------------------------------------- */
 .contact { background: var(--surface); }
+.contact-form {
+    max-width: 720px;
+    margin: 1.5rem auto 0;
+    padding: clamp(16px, 4vw, 28px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+}
+.contact-form .lead-form__title { margin-bottom: 16px; }
+.contact-form .lead-form__consent { color: var(--ink-soft); margin-bottom: 8px; }
+.contact-form__status { margin-top: 12px; color: var(--ink); }
+.contact-form__status:empty { margin: 0; }
+.contact-form textarea { resize: vertical; }
 .contact-cards {
     display: grid;
     grid-template-columns: 1fr;
@@ -1374,12 +1387,12 @@ body.lead-modal-open { overflow: hidden; }
 .lead-field { display: block; margin-bottom: 12px; }
 .lead-field > span { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
 .lead-field em { font-weight: 400; color: var(--faint); font-style: normal; }
-.lead-field input, .lead-field select {
+.lead-field input, .lead-field select, .lead-field textarea {
     width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface-2);
     border: 1.5px solid var(--line-2); border-radius: var(--r-sm); padding: 12px 14px; outline: none;
     transition: border-color .15s, box-shadow .15s; -webkit-appearance: none; appearance: none;
 }
-.lead-field input:focus, .lead-field select:focus { border-color: var(--brand-500); box-shadow: 0 0 0 4px rgba(108, 76, 241, .12); }
+.lead-field input:focus, .lead-field select:focus, .lead-field textarea:focus { border-color: var(--brand-500); box-shadow: 0 0 0 4px rgba(108, 76, 241, .12); }
 .lead-field.is-invalid input { border-color: #e5484d; }
 .lead-field__phone { display: flex; }
 .lead-field__prefix {

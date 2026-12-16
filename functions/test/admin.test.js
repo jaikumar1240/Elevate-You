@@ -55,6 +55,36 @@ test('CRM shows an escaped retry error alongside an unresolved booking review', 
     assert.doesNotMatch(markup, /<script>/);
 });
 
+test('CRM rows show the latest inquiry safely and flag an unsent admin alert', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
+    const source = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
+        .replace(/^\s*import .+;$/gm, '').replace(/\s*initFilters\(\);\s*boot\(\);\s*$/, '');
+    const context = vm.createContext({ document: { getElementById: () => ({ addEventListener() {} }) } });
+    vm.runInContext(source, context);
+    const markup = vm.runInContext(`row({
+        id: 'lead', name: 'Existing buyer', planName: 'Diagnosis Session', status: 'paid',
+        contactInquiry: { name: 'Asha', email: 'asha@example.com', message: '<img src=x>' },
+        history: [{ type: 'contact_email_failed', at: '2026-12-16T08:00:00Z' }]
+    })`, context);
+    assert.match(markup, /Latest contact inquiry/);
+    assert.match(markup, /asha@example\.com/);
+    assert.match(markup, /&lt;img src=x&gt;/);
+    assert.doesNotMatch(markup, /<img src=x>/);
+    assert.match(markup, /Contact alert not sent/);
+    assert.match(markup, /Diagnosis Session/);
+});
+
+test('CRM WhatsApp follow-up for a contact-only lead refers to the inquiry, not payment', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
+    const source = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
+        .replace(/^\s*import .+;$/gm, '').replace(/\s*initFilters\(\);\s*boot\(\);\s*$/, '');
+    const context = vm.createContext({ document: { getElementById: () => ({ addEventListener() {} }) } });
+    vm.runInContext(source, context);
+    const text = vm.runInContext("waText({ name: 'Asha', contactInquiry: { name: 'Asha' } })", context);
+    assert.match(text, /thanks for your message/i);
+    assert.doesNotMatch(text, /payment|booking/i);
+});
+
 test('CRM timeline presents readable events in chronological order', () => {
     const html = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
     const source = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]

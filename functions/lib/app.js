@@ -257,6 +257,48 @@ function createApp(deps) {
         });
     }
 
+    router.post('/contact', rateLimiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+        const body = req.body || {};
+        if (body.website) return res.status(400).json({ error: 'Invalid submission' });
+        const { errors, lead: input } = validateLead(body);
+        const message = typeof body.message === 'string' ? body.message.trim() : '';
+        if (!message || message.length > 2000) errors.message = 'Enter a message of up to 2,000 characters';
+        if (Object.keys(errors).length) return res.status(400).json({ error: Object.values(errors).join('. '), fields: errors });
+
+        const { name, email, phone, attribution } = input;
+        const ref = leads().doc(`91${phone}`);
+        await db.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            const activity = {
+                contactInquiry: { name, email, message },
+                updatedAt: FieldValue.serverTimestamp(),
+                submissions: FieldValue.increment(1),
+                history: FieldValue.arrayUnion(historyEntry('contact_inquiry', { id: crypto.randomUUID() })),
+            };
+            if (snap.exists) {
+                tx.update(ref, activity);
+            } else {
+                tx.set(ref, {
+                    ...activity, name, email, phone, attribution,
+                    status: 'new', crmStatus: 'new', notes: '', paidCount: 0, totalPaid: 0,
+                    createdAt: FieldValue.serverTimestamp(),
+                });
+            }
+        });
+
+        const cfg = getConfig();
+        const notification = await sendAlert({
+            adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl,
+            subject: 'New website contact inquiry',
+            rows: [['Name', name], ['Phone', phone], ['Email', email], ['Message', message]],
+        });
+        if (!notification.ok) {
+            console.warn('Contact inquiry saved but admin email was not sent', { skipped: Boolean(notification.skipped) });
+            await ref.update({ history: FieldValue.arrayUnion(historyEntry('contact_email_failed')) });
+        }
+        res.status(201).json({ received: true });
+    });
+
     // ---------------------------------------------------------------------
     // POST /lead — capture lead, fire Lead (CAPI), alert, create Razorpay order
     // ---------------------------------------------------------------------
@@ -307,7 +349,7 @@ function createApp(deps) {
                     // One reminder per lead; a fresh attempt pushes it back.
                     ...(!alreadyPaid && !prev.reminderSentAt && !prev.reminderClaimedAt ? { reminderDueAt } : {}),
                 });
-                return false;
+                return Boolean(prev.contactInquiry && !prev.planId);
             }
             tx.set(ref, {
                 ...common,

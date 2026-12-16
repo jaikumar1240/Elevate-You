@@ -70,7 +70,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/dyc-logo-180.png">
     <meta name="theme-color" content="#ecebe7">
 
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=11">
     <link rel="stylesheet" href="theme.css?v=5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -721,6 +721,29 @@
         <div class="container">
             <div class="section-label">Contact</div>
             <h2 class="section-title">Have questions?</h2>
+            <form id="contactForm" class="contact-form" method="post" action="/api/contact" aria-labelledby="contactFormTitle">
+                <h3 id="contactFormTitle" class="lead-form__title">Send us a message</h3>
+                <label class="lead-field">
+                    <span>Full name</span>
+                    <input type="text" name="name" autocomplete="name" required minlength="2" maxlength="80">
+                </label>
+                <label class="lead-field">
+                    <span>Email</span>
+                    <input type="email" name="email" autocomplete="email" required maxlength="254">
+                </label>
+                <label class="lead-field">
+                    <span>Phone / WhatsApp (Indian mobile)</span>
+                    <input type="tel" name="phone" autocomplete="tel" inputmode="tel" required maxlength="24">
+                </label>
+                <label class="lead-field">
+                    <span>How can we help?</span>
+                    <textarea name="message" rows="4" required maxlength="2000"></textarea>
+                </label>
+                <input type="text" name="website" class="lead-form__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <p class="lead-form__consent" id="contactFormConsent">By sending this message, you agree that we may contact you about your inquiry.</p>
+                <button type="submit" class="plan-btn plan-btn--primary lead-form__submit" aria-describedby="contactFormConsent">Send message</button>
+                <p class="contact-form__status" role="status"></p>
+            </form>
             <div class="contact-cards">
                 <div class="contact-card">
                     <div class="contact-icon"><i class="fas fa-envelope"></i></div>
@@ -867,7 +890,7 @@
     </div>
 
     <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
-    <script src="script.js?v=16"></script>
+    <script src="script.js?v=17"></script>
     <script src="motion.js?v=1" defer></script>
     <script>
         // Mobile menu

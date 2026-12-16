@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initCtaTracking();
     initFaqTracking();
     initContactTracking();
+    initContactForm();
     Catalog.loading = loadCatalog();
     LeadFunnel.init();
     document.getElementById('catalogRetry')?.addEventListener('click', loadCatalog);
@@ -349,6 +350,31 @@ function initContactTracking() {
             gaEvent('contact_click', { channel });
             metaEvent('Contact', { content_name: channel });
         });
+    });
+}
+
+function initContactForm() {
+    const form = document.getElementById('contactForm');
+    if (!form) return;
+    const submit = form.querySelector('[type="submit"]');
+    const status = form.querySelector('[role="status"]');
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        const values = Object.fromEntries(new FormData(form));
+        submit.disabled = true;
+        status.textContent = 'Sending your message…';
+        try {
+            const result = await api('/contact', { ...values, consent: true, attribution: getAttribution() });
+            if (result.received !== true) throw new Error('We could not confirm your message. Please try again.');
+            form.reset();
+            status.textContent = 'Message received. We’ll be in touch soon.';
+        } catch (error) {
+            status.textContent = error.status && error.status < 500 ? error.message
+                : 'We could not confirm your message. Please try again or use the contact links below.';
+        } finally {
+            submit.disabled = false;
+        }
     });
 }
 
