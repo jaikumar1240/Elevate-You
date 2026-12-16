@@ -362,6 +362,11 @@ function initContactForm() {
         event.preventDefault();
         if (submit.disabled) return;
         const values = Object.fromEntries(new FormData(form));
+        if (!normalizePhone(values.phone)) {
+            status.textContent = 'Enter a valid 10-digit Indian mobile number.';
+            form.elements.phone.focus();
+            return;
+        }
         submit.disabled = true;
         status.textContent = 'Sending your message…';
         try {

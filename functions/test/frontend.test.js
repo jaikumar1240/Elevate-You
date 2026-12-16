@@ -252,16 +252,17 @@ test('Shift+Tab from the booking dialog stays inside the form', () => {
     assert.equal(context.document.activeElement, submit);
 });
 
-test('contact form preserves a draft after failure and clears it only when the inquiry is saved', async () => {
+test('contact form catches incomplete mobile numbers before sending and preserves drafts on failure', async () => {
     const { context, elements } = browser(true);
     const status = { textContent: '' };
     const submit = { disabled: false };
-    const values = { name: 'Asha Verma', phone: '9876543210', email: 'asha@example.com', message: 'Help with interviews', website: '' };
+    const values = { name: 'Asha Verma', phone: '987654321', email: 'asha@example.com', message: 'Help with interviews', website: '' };
     context.FormData = class {
         *[Symbol.iterator]() { yield* Object.entries(values); }
     };
-    let onSubmit, resets = 0;
+    let onSubmit, resets = 0, phoneFocused = false;
     elements.set('contactForm', {
+        elements: { phone: { focus: () => { phoneFocused = true; } } },
         querySelector: (selector) => selector === '[type="submit"]' ? submit : status,
         addEventListener: (_type, callback) => { onSubmit = callback; },
         reset: () => { resets++; },
@@ -272,6 +273,12 @@ test('contact form preserves a draft after failure and clears it only when the i
         return { ok: true, json: async () => requests.length === 1 ? {} : { received: true } };
     };
     vm.runInContext('getAttribution = () => ({ utm_source: "test" }); initContactForm();', context);
+
+    await onSubmit({ preventDefault() {} });
+    assert.equal(requests.length, 0);
+    assert.match(status.textContent, /10-digit/);
+    assert.equal(phoneFocused, true);
+    values.phone = '9876543210';
 
     await onSubmit({ preventDefault() {} });
     assert.equal(resets, 0);
