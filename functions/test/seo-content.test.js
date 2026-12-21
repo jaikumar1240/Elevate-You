@@ -348,9 +348,19 @@ test('every article credits the same founder entity and the business as publishe
     assert.ok(founder.sameAs?.includes('https://www.linkedin.com/in/jaikumar1240'));
     const articles = fs.readdirSync(path.join(ROOT, 'blog')).filter((name) => name.endsWith('.html') && name !== 'index.html');
     for (const name of articles) {
+        const html = fs.readFileSync(path.join(ROOT, 'blog', name), 'utf8');
         const article = jsonLd(`blog/${name}`).find((item) => item['@type'] === 'Article');
-        assert.equal(article?.author?.['@id'], `${ORIGIN}/#founder`, `${name} author`);
-        assert.equal(article.author.name, 'Jai Rajput', `${name} author name`);
+        const byline = html.match(/<p class="blog-meta">By ([^·|<]+?)\s*[·|]/)?.[1];
+        assert.ok(byline, `${name} should show a visible byline`);
+        if (byline === 'Jai Rajput') {
+            assert.equal(article?.author?.['@type'], 'Person', `${name} author type`);
+            assert.equal(article.author['@id'], `${ORIGIN}/#founder`, `${name} author`);
+            assert.equal(article.author.name, 'Jai Rajput', `${name} author name`);
+        } else {
+            assert.equal(article?.author?.['@type'], 'Organization', `${name} author should match the visible "${byline}" byline`);
+            assert.equal(article.author['@id'], `${ORIGIN}/#business`, `${name} author`);
+            assert.ok(byline.startsWith(article.author.name), `${name}: byline "${byline}" should name ${article.author.name}`);
+        }
         assert.equal(article.publisher?.['@id'], `${ORIGIN}/#business`, `${name} publisher`);
     }
 });
