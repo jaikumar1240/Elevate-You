@@ -25,3 +25,11 @@ test('hosting excludes deployment and emulator logs', () => {
         assert.ok(isIgnored(file), `${file} must not be deployed`);
     }
 });
+
+test('every hosted page sends baseline security headers', () => {
+    const rule = hosting.headers.find((entry) => entry.source === '**');
+    const headers = Object.fromEntries((rule?.headers || []).map(({ key, value }) => [key.toLowerCase(), value]));
+    assert.equal(headers['x-content-type-options'], 'nosniff');
+    assert.equal(headers['referrer-policy'], 'strict-origin-when-cross-origin');
+    assert.equal(headers['x-frame-options'], 'SAMEORIGIN');
+});

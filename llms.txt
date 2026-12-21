@@ -1,0 +1,37 @@
+# DebugYourCareer
+
+> 1:1 career coaching for Indian students and fresh graduates, run by founder Jai Rajput: career diagnosis sessions, resume reviews, LinkedIn and Naukri profile reviews, mock interviews and placement preparation. Current plans and prices are shown on the website.
+
+## Services
+
+- [Home: plans, how it works and booking](https://debugyourcareer.in/): Book a career diagnosis, resume review, profile review, mock interview or placement prep plan.
+- [Resume review for freshers](https://debugyourcareer.in/services/resume-review): What useful resume feedback can cover, how to prepare, and where to check current plan details.
+- [Mock interview for freshers](https://debugyourcareer.in/services/mock-interview): Interview practice topics, preparation steps and current plan details.
+- [Career blog](https://debugyourcareer.in/blog/): Practical guides on resumes, interviews and placement preparation for students and freshers.
+
+## Resume guides
+
+- [Fresher Resume With No Experience: Template and Guide](https://debugyourcareer.in/blog/how-to-write-a-fresher-resume): An adaptable template, project examples, formatting tips and a checklist.
+- [ATS Resume for Freshers](https://debugyourcareer.in/blog/ats-resume-for-freshers): Readable formatting and honest job-description keywords, without fake experience.
+- [7 Resume Mistakes Freshers Make](https://debugyourcareer.in/blog/resume-mistakes-freshers-make): Common resume mistakes and how to fix each one.
+- [LinkedIn Profile Tips for Freshers and Students](https://debugyourcareer.in/blog/linkedin-profile-tips-for-freshers): Headline examples, an About section template, projects and skills.
+
+## Interview guides
+
+- [Tell Me About Yourself: Answers for Freshers](https://debugyourcareer.in/blog/tell-me-about-yourself-answer-for-freshers): A present-past-future structure with sample answers.
+- [Why Should We Hire You: How Freshers Should Answer](https://debugyourcareer.in/blog/why-should-we-hire-you-answer-for-freshers): A three-step structure with sample answers.
+- [Common HR Interview Questions for Freshers](https://debugyourcareer.in/blog/common-hr-interview-questions-for-freshers): Frequent HR questions and how to answer each one.
+- [Why You Keep Getting Rejected in Interviews](https://debugyourcareer.in/blog/why-you-keep-getting-rejected-in-interviews): Common reasons freshers miss offers and a fix for each.
+
+## Placement and job search
+
+- [Campus Placement Preparation Roadmap](https://debugyourcareer.in/blog/campus-placement-preparation-roadmap): A six-month plan covering aptitude, coding, resume, communication and mock interviews.
+- [Off-Campus Job Search for Freshers](https://debugyourcareer.in/blog/off-campus-job-search-for-freshers): Verify vacancies, tailor applications, request referrals and track interviews weekly.
+- [AI Skills for Freshers](https://debugyourcareer.in/blog/ai-skills-for-freshers): Which AI skills to practise and a four-week preparation plan.
+
+## Profiles
+
+- [LinkedIn company page](https://www.linkedin.com/company/debugyourcareer)
+- [Instagram](https://www.instagram.com/debugyour.career/)
+- [YouTube](https://www.youtube.com/@DebugYour.Career)
+- [Jai Rajput on LinkedIn](https://www.linkedin.com/in/jaikumar1240)

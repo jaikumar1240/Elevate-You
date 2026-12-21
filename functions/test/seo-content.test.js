@@ -15,6 +15,47 @@ test('editable prices are not repeated in static marketing copy or structured of
     assert.match(css, /#plans\s+\[hidden\][^{]*\{[^}]*display:\s*none\s*!important/);
 });
 
+test('resume review and mock interview pages are useful, discoverable service landing pages', () => {
+    const services = [
+        {
+            file: 'services/resume-review.html',
+            url: `${ORIGIN}/services/resume-review`,
+            title: /Resume Review for Freshers/,
+            links: ['/blog/how-to-write-a-fresher-resume', '/blog/ats-resume-for-freshers']
+        },
+        {
+            file: 'services/mock-interview.html',
+            url: `${ORIGIN}/services/mock-interview`,
+            title: /Mock Interview for Freshers/,
+            links: ['/blog/tell-me-about-yourself-answer-for-freshers', '/blog/common-hr-interview-questions-for-freshers']
+        }
+    ];
+    const homepage = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const blogIndex = fs.readFileSync(path.join(ROOT, 'blog/index.html'), 'utf8');
+    const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+
+    for (const service of services) {
+        const filePath = path.join(ROOT, service.file);
+        assert.ok(fs.existsSync(filePath), `${service.file} should exist`);
+        const html = fs.readFileSync(filePath, 'utf8');
+        const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] || '');
+        const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '');
+        assert.match(title, service.title);
+        assert.ok(title.endsWith(' | DebugYourCareer'));
+        assert.ok(description.length >= 70 && description.length <= 160);
+        assert.match(html, new RegExp(`<link rel="canonical" href="${service.url}">`));
+        assert.match(html, /<h1\b/);
+        assert.match(html, /href="\/#plans"/);
+        assert.doesNotMatch(html, /₹\s*[\d,]+/, 'service pages should not duplicate admin-managed prices');
+        assert.ok(homepage.includes(service.url.replace(ORIGIN, '')), `${service.file} should be linked from the homepage`);
+        assert.ok(blogIndex.includes(service.url.replace(ORIGIN, '')), `${service.file} should be linked from the blog index`);
+        assert.ok(sitemap.includes(`<loc>${service.url}</loc>`), `${service.file} should be in the sitemap`);
+        for (const link of service.links) {
+            assert.ok(html.includes(`href="${link}"`), `${service.file} should link to helpful related content`);
+        }
+    }
+});
+
 test('fresher resume guide includes an adaptable no-experience template', () => {
     const article = fs.readFileSync(path.join(__dirname, '../../blog/how-to-write-a-fresher-resume.html'), 'utf8');
     const template = article.match(/<section id="resume-template"[\s\S]*?<\/section>/i);
@@ -290,5 +331,87 @@ test('homepage connects the business social profiles for visitors and search eng
     for (const profile of profiles) {
         assert.ok(homepage.includes(`href="${profile}"`), `Homepage should link to ${profile}`);
         assert.ok(business.sameAs?.includes(profile), `Business sameAs should include ${profile}`);
+    }
+});
+
+function jsonLd(file) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    return Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+        (match) => JSON.parse(match[1])).flatMap((data) => data['@graph'] || [data]);
+}
+
+test('every article credits the same founder entity and the business as publisher', () => {
+    const founder = jsonLd('index.html').find((item) => item['@id'] === `${ORIGIN}/#founder`);
+    assert.equal(founder?.['@type'], 'Person');
+    assert.equal(founder.name, 'Jai Rajput');
+    assert.equal(founder.url, `${ORIGIN}/#about-me`);
+    assert.ok(founder.sameAs?.includes('https://www.linkedin.com/in/jaikumar1240'));
+    const articles = fs.readdirSync(path.join(ROOT, 'blog')).filter((name) => name.endsWith('.html') && name !== 'index.html');
+    for (const name of articles) {
+        const article = jsonLd(`blog/${name}`).find((item) => item['@type'] === 'Article');
+        assert.equal(article?.author?.['@id'], `${ORIGIN}/#founder`, `${name} author`);
+        assert.equal(article.author.name, 'Jai Rajput', `${name} author name`);
+        assert.equal(article.publisher?.['@id'], `${ORIGIN}/#business`, `${name} publisher`);
+    }
+});
+
+test('llms.txt summarises the business and links every sitemap page', () => {
+    const file = path.join(ROOT, 'llms.txt');
+    assert.ok(fs.existsSync(file), 'llms.txt should be published at the site root');
+    const text = fs.readFileSync(file, 'utf8');
+    assert.match(text, /^# DebugYourCareer\n/);
+    assert.match(text, /\n> .+/);
+    const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+    for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+        assert.ok(text.includes(`](${url})`), `llms.txt should link ${url}`);
+    }
+});
+
+function publicPages() {
+    return ['index.html', ...fs.readdirSync(path.join(ROOT, 'blog')).filter((name) => name.endsWith('.html')).map((name) => `blog/${name}`)];
+}
+
+function decode(text) {
+    return text.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+}
+
+test('meta descriptions fit in a search snippet without truncation', () => {
+    for (const page of publicPages()) {
+        const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+        const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '');
+        assert.ok(description.length >= 70 && description.length <= 160, `${page}: ${description.length} characters`);
+    }
+});
+
+test('page titles keep the brand visible within a typical search result width', () => {
+    for (const page of publicPages()) {
+        const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+        const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] || '');
+        assert.ok(title.endsWith(' | DebugYourCareer'), `${page} title should end with the brand`);
+        assert.ok(title.length <= 70, `${page}: ${title.length} characters`);
+    }
+});
+
+test('every article is linked from at least two other articles', () => {
+    const articles = fs.readdirSync(path.join(ROOT, 'blog')).filter((name) => name.endsWith('.html') && name !== 'index.html');
+    for (const target of articles) {
+        const slug = target.replace(/\.html$/, '');
+        const linking = articles.filter((name) => name !== target
+            && fs.readFileSync(path.join(ROOT, 'blog', name), 'utf8').includes(`href="/blog/${slug}"`));
+        assert.ok(linking.length >= 2, `${slug} is linked from ${linking.length} articles`);
+    }
+});
+
+test('third-party font and icon stylesheets do not block the first render', () => {
+    for (const page of publicPages()) {
+        const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+        const links = Array.from(html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').matchAll(/<link\b[^>]*href="https:\/\/(?:fonts\.googleapis\.com|cdnjs\.cloudflare\.com)[^"]*"[^>]*>/g), (m) => m[0])
+            .filter((tag) => /stylesheet/.test(tag));
+        for (const tag of links) {
+            assert.match(tag, /media="print"/, `${page}: ${tag}`);
+            assert.match(tag, /onload="this\.media='all'"/, `${page}: ${tag}`);
+            const href = tag.match(/href="([^"]+)"/)[1];
+            assert.ok(html.includes(`<noscript><link rel="stylesheet" href="${href}"></noscript>`), `${page}: no-JS fallback for ${href}`);
+        }
     }
 });
