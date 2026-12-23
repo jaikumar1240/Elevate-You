@@ -425,3 +425,13 @@ test('third-party font and icon stylesheets do not block the first render', () =
         }
     }
 });
+
+test('articles ranking for question queries open with a short direct answer', () => {
+    for (const slug of ['tell-me-about-yourself-answer-for-freshers', 'common-hr-interview-questions-for-freshers', 'resume-mistakes-freshers-make']) {
+        const html = fs.readFileSync(path.join(ROOT, 'blog', `${slug}.html`), 'utf8');
+        const block = html.match(/<p class="blog-lead">[\s\S]*?<\/p>\s*<blockquote class="quick-answer"><strong>Short answer:<\/strong>([^<]+)<\/blockquote>/)?.[1];
+        assert.ok(block, `${slug} should place a short answer right after the lead`);
+        const words = block.trim().split(/\s+/).length;
+        assert.ok(words >= 35 && words <= 70, `${slug}: ${words} words`);
+    }
+});
