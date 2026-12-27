@@ -591,7 +591,7 @@ section { padding: 64px 0; position: relative; }
     flex-shrink: 0;
     box-shadow: var(--sh-brand);
 }
-.achievement-item h4 { font-size: 1.02rem; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+.achievement-item h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: 4px; color: var(--ink); letter-spacing: inherit; line-height: inherit; }
 .achievement-item p { font-size: 0.94rem; color: var(--muted); line-height: 1.55; }
 .my-story {
     padding: 22px;
@@ -610,7 +610,7 @@ section { padding: 64px 0; position: relative; }
     color: rgba(255,255,255,0.08);
     line-height: 1;
 }
-.my-story h4 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-400); margin-bottom: 8px; }
+.my-story h3 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-400); margin-bottom: 8px; line-height: inherit; }
 .my-story p { font-size: 1rem; line-height: 1.65; color: rgba(255,255,255,0.9); position: relative; }
 
 /* -------------------------------------------------------------
@@ -925,7 +925,7 @@ body.payment-success-active .booking-success { display: block; }
     font-size: 1.1rem;
     flex-shrink: 0;
 }
-.testimonial-author h4 { font-size: 0.98rem; font-weight: 700; color: var(--ink); }
+.testimonial-author h3 { font-size: 0.98rem; font-weight: 700; color: var(--ink); letter-spacing: inherit; line-height: inherit; }
 .testimonial-author span { font-size: 0.85rem; color: var(--muted); }
 
 /* -------------------------------------------------------------

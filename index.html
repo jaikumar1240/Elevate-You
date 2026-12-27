@@ -68,10 +68,12 @@
           "name": "Jai Rajput",
           "url": "https://debugyourcareer.in/#about-me",
           "image": "https://debugyourcareer.in/assets/jai-rajput-about.jpg",
-          "jobTitle": "Founder",
-          "worksFor": {
-            "@id": "https://debugyourcareer.in/#business"
-          },
+          "jobTitle": ["Founder", "Senior Software Engineer"],
+          "description": "Senior Software Engineer at Adobe and founder of DebugYourCareer, offering 1:1 career diagnosis, resume reviews and mock interviews for students and freshers in India.",
+          "worksFor": [
+            { "@id": "https://debugyourcareer.in/#business" },
+            { "@type": "Organization", "name": "Adobe", "url": "https://www.adobe.com" }
+          ],
           "sameAs": [
             "https://www.linkedin.com/in/jaikumar1240"
           ]
@@ -84,14 +86,14 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/dyc-logo-180.png">
     <meta name="theme-color" content="#ecebe7">
 
-    <link rel="stylesheet" href="styles.css?v=11">
-    <link rel="stylesheet" href="theme.css?v=5">
+    <link rel="stylesheet" href="styles.css?v=12">
+    <link rel="stylesheet" href="theme.css?v=6">
+    <link rel="stylesheet" href="icons.css?v=1" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="icons.css?v=1"></noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
 
     <!-- ANALYTICS — Google Analytics 4 (property: DebugYourCareer) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
@@ -325,39 +327,50 @@
             <h2 class="section-title">Hi, I'm Jai Rajput.</h2>
             <div class="about-me-content">
                 <div class="about-me-image">
-                    <img src="assets/jai-rajput-about.jpg" alt="Jai Rajput — Career Coach" class="coach-image-img" width="700" height="700" loading="lazy" decoding="async">
+                    <picture>
+                        <source srcset="assets/jai-rajput-about.webp" type="image/webp">
+                        <img src="assets/jai-rajput-about.jpg" alt="Jai Rajput, Senior Software Engineer at Adobe and founder of DebugYourCareer" class="coach-image-img" width="700" height="700" loading="lazy" decoding="async">
+                    </picture>
                 </div>
                 <div class="about-me-text">
-                    <p>I help fresh graduates or candidates debug career problems fast — especially when they're getting rejected but don't know why. I focus on practical fixes, not generic motivation.</p>
+                    <p>I'm a Senior Software Engineer at Adobe, and I help fresh graduates or candidates debug career problems fast — especially when they're getting rejected but don't know why. I focus on practical fixes, not generic motivation.</p>
 
                     <div class="achievements">
                         <div class="achievement-item">
+                            <i class="fas fa-briefcase"></i>
+                            <div>
+                                <h3>Senior Software Engineer at Adobe</h3>
+                                <p>I work as a software engineer in big tech every day, so my advice is based on what real engineering teams expect, not on theory.</p>
+                            </div>
+                        </div>
+                        <div class="achievement-item">
                             <i class="fas fa-graduation-cap"></i>
                             <div>
-                                <h4>Built for students</h4>
+                                <h3>Built for students</h3>
                                 <p>I work with students and recent grads preparing for internships, placements, and first-job interviews.</p>
                             </div>
                         </div>
                         <div class="achievement-item">
                             <i class="fas fa-bullseye"></i>
                             <div>
-                                <h4>Root cause, not surface fixes</h4>
+                                <h3>Root cause, not surface fixes</h3>
                                 <p>Most people don't have a skills problem — they have a presentation problem. I find your exact blocker and fix it.</p>
                             </div>
                         </div>
                         <div class="achievement-item">
                             <i class="fas">₹</i>
                             <div>
-                                <h4>Affordable by design</h4>
+                                <h3>Affordable by design</h3>
                                 <p>Choose a plan with clear pricing and practical feedback to help you take the next step.</p>
                             </div>
                         </div>
                     </div>
 
                     <div class="my-story">
-                        <h4>Why I do this</h4>
+                        <h3>Why I do this</h3>
                         <p>I've personally gone through the same confusion — knowing the subject but struggling to present it. DebugYourCareer exists to make that journey shorter, clearer, and more affordable for every student who deserves a fair shot.</p>
                     </div>
+                    <p class="about-disclaimer">DebugYourCareer is my independent venture and is not affiliated with or endorsed by Adobe.</p>
                 </div>
             </div>
         </div>
@@ -643,7 +656,7 @@
                     <div class="testimonial-author">
                         <div class="author-avatar">P</div>
                         <div>
-                            <h4>Priya S.</h4>
+                            <h3>Priya S.</h3>
                             <span>Engineering Student</span>
                         </div>
                     </div>
@@ -656,7 +669,7 @@
                     <div class="testimonial-author">
                         <div class="author-avatar">A</div>
                         <div>
-                            <h4>Arjun K.</h4>
+                            <h3>Arjun K.</h3>
                             <span>BBA Student</span>
                         </div>
                     </div>
@@ -669,7 +682,7 @@
                     <div class="testimonial-author">
                         <div class="author-avatar">M</div>
                         <div>
-                            <h4>Mohit R.</h4>
+                            <h3>Mohit R.</h3>
                             <span>MBA Student</span>
                         </div>
                     </div>
@@ -906,8 +919,7 @@
         </div>
     </div>
 
-    <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
-    <script src="script.js?v=18"></script>
+    <script src="script.js?v=19"></script>
     <script src="motion.js?v=1" defer></script>
     <script>
         // Mobile menu
@@ -942,11 +954,12 @@
             });
         }
 
-        // Scroll reveal — fade sections/cards in as they enter view
+        // Scroll reveal — fade sections/cards in as they enter view.
+        // The hero is excluded so the first screen (and LCP) paints without waiting for scripts.
         (function () {
             const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const targets = document.querySelectorAll(
-                '.section-label, .section-title, .section-subtitle, .hero-content, .hero-visual, ' +
+                '.section-label, .section-title, .section-subtitle, ' +
                 '.trust-item, .step-card, .plan-card, .why-card, .testimonial-card, .faq-item, ' +
                 '.contact-card, .achievement-item, .my-story, .about-me-image, .plans-note, .urgency-chip'
             );

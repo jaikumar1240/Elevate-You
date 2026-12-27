@@ -426,12 +426,52 @@ test('third-party font and icon stylesheets do not block the first render', () =
     }
 });
 
-test('articles ranking for question queries open with a short direct answer', () => {
-    for (const slug of ['tell-me-about-yourself-answer-for-freshers', 'common-hr-interview-questions-for-freshers', 'resume-mistakes-freshers-make']) {
+test('every article opens with a short direct answer', () => {
+    for (const slug of blogArticles()) {
         const html = fs.readFileSync(path.join(ROOT, 'blog', `${slug}.html`), 'utf8');
         const block = html.match(/<p class="blog-lead">[\s\S]*?<\/p>\s*<blockquote class="quick-answer"><strong>Short answer:<\/strong>([^<]+)<\/blockquote>/)?.[1];
         assert.ok(block, `${slug} should place a short answer right after the lead`);
         const words = block.trim().split(/\s+/).length;
         assert.ok(words >= 35 && words <= 70, `${slug}: ${words} words`);
+    }
+});
+
+test('the homepage hero paints without waiting for the scroll-reveal script', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const selectors = html.match(/Scroll reveal[\s\S]*?querySelectorAll\(([\s\S]*?)\);/)?.[1];
+    assert.ok(selectors, 'scroll-reveal target list should exist');
+    assert.doesNotMatch(selectors, /\.hero/, 'the hero holds the LCP text and must not start hidden');
+});
+
+test('homepage icons come from the local subset, which defines every icon the site uses', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const script = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+    const icons = fs.readFileSync(path.join(ROOT, 'icons.css'), 'utf8');
+    assert.doesNotMatch(html, /font-awesome/, 'no Font Awesome CDN stylesheet or font');
+    assert.match(html, /<link rel="stylesheet" href="icons\.css\?v=\d+" media="print" onload="this\.media='all'">/, 'icons must not block first paint');
+    assert.match(html, /<noscript><link rel="stylesheet" href="icons\.css\?v=\d+"><\/noscript>/);
+    const used = new Set([...`${html}${script}`.matchAll(/class="fa[sb] (fa-[a-z0-9-]+)/g)].map((m) => m[1]));
+    assert.ok(used.size > 20);
+    for (const name of used) assert.match(icons, new RegExp(`\\.${name} \\{ --fa-w: [\\d.]+em; --fa-i: url\\("data:image/svg\\+xml,`), `${name} is missing from icons.css`);
+});
+
+test('the about photo is served as WebP with the JPEG as fallback', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert.match(html, /<picture>\s*<source srcset="assets\/jai-rajput-about\.webp" type="image\/webp">\s*<img src="assets\/jai-rajput-about\.jpg"/);
+    assert.ok(fs.statSync(path.join(ROOT, 'assets/jai-rajput-about.webp')).size < fs.statSync(path.join(ROOT, 'assets/jai-rajput-about.jpg')).size);
+});
+
+test('Jai-bylined articles and service pages show who is behind the advice', () => {
+    const pages = blogArticles().map((slug) => `blog/${slug}.html`)
+        .filter((file) => /<p class="blog-meta">By Jai Rajput\s*·/.test(fs.readFileSync(path.join(ROOT, file), 'utf8')))
+        .concat(['services/resume-review.html', 'services/mock-interview.html']);
+    assert.ok(pages.length >= 10);
+    for (const file of pages) {
+        const box = fs.readFileSync(path.join(ROOT, file), 'utf8').match(/<aside class="author-box"[\s\S]*?<\/aside>/)?.[0];
+        assert.ok(box, `${file} should have an author box`);
+        assert.match(box, /<a href="\/#about-me">Jai Rajput<\/a>/, file);
+        assert.match(box, /Senior Software Engineer at Adobe/, file);
+        assert.match(box, /href="https:\/\/www\.linkedin\.com\/in\/jaikumar1240"/, file);
+        for (const asset of box.matchAll(/(?:src|srcset)="\/(assets\/[^"]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, asset[1])), asset[1]);
     }
 });

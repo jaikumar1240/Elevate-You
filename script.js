@@ -48,6 +48,7 @@ const CONFIG = {
     attributionTtlMs: 30 * 24 * 60 * 60 * 1000,
     scriptWaitRetries: 50,
     scriptWaitDelayMs: 200,
+    razorpayScript: 'https://checkout.razorpay.com/v1/checkout.js',
 };
 
 const ATTRIBUTION_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid'];
@@ -424,6 +425,23 @@ function waitFor(check, retries = CONFIG.scriptWaitRetries) {
     });
 }
 
+/**
+ * Razorpay Checkout is ~500 KB once it pulls its chunks, so it is fetched only when
+ * someone starts booking rather than on every page view.
+ */
+function loadRazorpay() {
+    if (typeof window.Razorpay === 'function' || loadRazorpay.pending) return;
+    const script = document.createElement('script');
+    script.src = CONFIG.razorpayScript;
+    script.async = true;
+    script.onerror = () => {
+        loadRazorpay.pending = false;
+        script.remove();
+    };
+    loadRazorpay.pending = true;
+    document.head.appendChild(script);
+}
+
 // ---------------------------------------------------------------------------
 // Validation (mirrors functions/lib/validate.js)
 // ---------------------------------------------------------------------------
@@ -585,6 +603,7 @@ const LeadFunnel = {
         this.prefillForm();
         this.setFormError('');
         this.showView('form');
+        loadRazorpay();
 
         this.hideBooking();
 
@@ -733,6 +752,7 @@ const LeadFunnel = {
         }
 
         this.showView('processing');
+        loadRazorpay();
         try {
             await waitFor(() => typeof window.Razorpay === 'function');
         } catch {

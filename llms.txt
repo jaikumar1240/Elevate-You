@@ -1,6 +1,6 @@
 # DebugYourCareer
 
-> 1:1 career coaching for Indian students and fresh graduates, run by founder Jai Rajput: career diagnosis sessions, resume reviews, LinkedIn and Naukri profile reviews, mock interviews and placement preparation. Current plans and prices are shown on the website.
+> 1:1 career coaching for Indian students and fresh graduates, run by founder Jai Rajput, a Senior Software Engineer at Adobe: career diagnosis sessions, resume reviews, LinkedIn and Naukri profile reviews, mock interviews and placement preparation. Current plans and prices are shown on the website.
 
 ## Services
 

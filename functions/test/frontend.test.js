@@ -16,6 +16,7 @@ function browser(deferTimers = false) {
     const listeners = new Map();
     const documentListeners = new Map();
     const timers = new Map();
+    const appended = [];
     let timerId = 0;
     const context = {
         URL, URLSearchParams, console,
@@ -34,6 +35,8 @@ function browser(deferTimers = false) {
         document: {
             addEventListener: (type, callback) => documentListeners.set(type, callback),
             querySelectorAll: () => [],
+            createElement: (tag) => ({ tag, remove() {} }),
+            head: { appendChild: (node) => appended.push(node) },
             body: { classList: (() => {
                 const classes = new Set();
                 return { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) };
@@ -50,7 +53,7 @@ function browser(deferTimers = false) {
     };
     vm.createContext(context);
     vm.runInContext(`${source}\nglobalThis.funnel = LeadFunnel; globalThis.buildUrl = buildCalendlyUrl;`, context);
-    return { context, navigations, elements, storage, listeners, documentListeners, timers };
+    return { context, navigations, elements, storage, listeners, documentListeners, timers, appended };
 }
 
 const booking = {
@@ -186,6 +189,22 @@ test('checkout cannot open for unverified pricing, paused sales or removed plans
     context.funnel.open('nonexistent', 'plans');
     assert.equal(context.funnel.els.modal.hidden, true);
     assert.match(elements.get('catalogMessage').textContent, /available/i);
+});
+
+test('Razorpay checkout is fetched once when booking starts, not on page load', () => {
+    const { context, appended } = browser(true);
+    preparePurchase(context);
+    assert.equal(appended.length, 0, 'no checkout script before the visitor shows intent');
+    context.funnel.open('mock', 'plans');
+    context.funnel.open('mock', 'plans');
+    const scripts = appended.filter((node) => node.tag === 'script');
+    assert.equal(scripts.length, 1);
+    assert.equal(scripts[0].src, 'https://checkout.razorpay.com/v1/checkout.js');
+    scripts[0].onerror();
+    context.funnel.open('mock', 'plans');
+    assert.equal(appended.filter((node) => node.tag === 'script').length, 2, 'a failed load can be retried');
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, /<script[^>]+checkout\.razorpay\.com/);
 });
 
 test('opening the booking form focuses the dialog without opening the mobile keyboard', () => {

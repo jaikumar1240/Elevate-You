@@ -267,8 +267,9 @@ h1, h2, h3, .section-title, .hero-title {
     border-radius: 22px;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
 }
-.my-story h4 { color: var(--ink); }
+.my-story h3 { color: var(--ink); }
 .my-story p { color: var(--ink-soft); }
+.about-me-text > .about-disclaimer { margin: 1rem 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
 .step-card:hover, .plan-card:hover, .why-card:hover, .testimonial-card:hover, .contact-card:hover {
     box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.22);
 }
@@ -310,7 +311,7 @@ h1, h2, h3, .section-title, .hero-title {
 .testimonial-card { border-radius: 10px; }
 .testimonial-card > p { color: var(--ink-soft); }
 .author-avatar { background: var(--orange); color: #fff; }
-.testimonial-author h4 { font-family: var(--hand); font-size: 1.5rem; font-weight: 500; }
+.testimonial-author h3 { font-family: var(--hand); font-size: 1.5rem; font-weight: 500; }
 .rating, .rating-summary__stars { color: var(--orange); }
 
 .faq-item.open { border-color: var(--ink); }
