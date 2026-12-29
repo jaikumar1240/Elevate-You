@@ -1057,7 +1057,6 @@ body.payment-success-active .booking-success { display: block; }
 .footer-logo {
     display: flex;
     align-items: center;
-    gap: 10px;
     font-size: 1.2rem;
     font-weight: 800;
     letter-spacing: -0.02em;
