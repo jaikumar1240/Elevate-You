@@ -10,8 +10,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('homepage loads the warm grid theme after the base stylesheet with its display and handwritten fonts', () => {
     const html = read('index.html');
-    const base = html.indexOf('href="styles.css');
-    const theme = html.search(/href="theme\.css\?v=\d+"/);
+    const base = html.indexOf('href="styles.min.css');
+    const theme = html.search(/href="theme\.min\.css\?v=\d+"/);
 
     assert.ok(theme > base && base > -1, 'theme.css must load after styles.css');
     assert.match(html, /family=Inter\+Tight[^"]*family=Caveat|family=Caveat[^"]*family=Inter\+Tight/);
@@ -102,8 +102,8 @@ test('motion enhances the hero, problem chips and process cards when motion is a
 
 test('homepage loads the motion script deferred after the booking script', () => {
     const html = read('index.html');
-    const booking = html.search(/<script src="script\.js\?v=\d+"><\/script>/);
-    const motion = html.search(/<script src="motion\.js\?v=\d+" defer><\/script>/);
+    const booking = html.search(/<script src="script\.min\.js\?v=\d+"><\/script>/);
+    const motion = html.search(/<script src="motion\.min\.js\?v=\d+" defer><\/script>/);
 
     assert.ok(booking > -1 && motion > booking);
 });

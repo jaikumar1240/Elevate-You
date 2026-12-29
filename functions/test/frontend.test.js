@@ -1028,7 +1028,7 @@ test('compact paid confirmation omits redundant step panels above the booking ac
 
 test('the booking-review fix uses a script revision newer than v7', () => {
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    const revision = html.match(/src="script\.js\?v=(\d+)"/);
+    const revision = html.match(/src="script\.min\.js\?v=(\d+)"/);
     assert.ok(revision && Number(revision[1]) >= 8, 'Use a new asset revision so browsers do not retain the old review flow');
 });
 

@@ -76,7 +76,7 @@ test('resume template does not inherit landing-page section padding', () => {
 test('resume guide requests a versioned blog stylesheet', () => {
     const article = fs.readFileSync(path.join(__dirname, '../../blog/how-to-write-a-fresher-resume.html'), 'utf8');
 
-    assert.match(article, /href="\/blog\/blog\.css\?v=\d+"/);
+    assert.match(article, /href="\/blog\/blog\.min\.css\?v=\d+"/);
 });
 
 test('resume article structured data matches its visible heading', () => {
@@ -249,12 +249,12 @@ test('blog navigation remains available on narrow screens without overflowing th
     assert.match(css, /@media\s*\(max-width:\s*767px\)[\s\S]*?\.navbar \.nav-menu\s*\{[^}]*display:\s*flex/);
     assert.match(css, /minmax\(min\(100%,\s*280px\),\s*1fr\)/);
     const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    const theme = home.match(/href="(theme\.css\?v=\d+)"/)?.[1];
+    const theme = home.match(/href="(theme\.min\.css\?v=\d+)"/)?.[1];
     assert.ok(theme, 'homepage loads a versioned shared theme');
     for (const file of ['blog/index.html', ...blogArticles().map(s => `blog/${s}.html`)]) {
         const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
         const sharedTheme = html.indexOf(`href="/${theme}"`);
-        assert.ok(sharedTheme > -1 && sharedTheme < html.search(/href="\/blog\/blog\.css\?v=\d+"/), file);
+        assert.ok(sharedTheme > -1 && sharedTheme < html.search(/href="\/blog\/blog\.min\.css\?v=\d+"/), file);
     }
 });
 
@@ -474,4 +474,31 @@ test('Jai-bylined articles and service pages show who is behind the advice', () 
         assert.match(box, /href="https:\/\/www\.linkedin\.com\/in\/jaikumar1240"/, file);
         for (const asset of box.matchAll(/(?:src|srcset)="\/(assets\/[^"]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, asset[1])), asset[1]);
     }
+});
+
+test('the online coaching business is not marked up as a local business without a street address', () => {
+    const business = jsonLd('index.html').find((item) => item['@id'] === `${ORIGIN}/#business`);
+    assert.equal(business?.['@type'], 'Organization');
+    assert.equal(business.address, undefined, 'do not publish an address that has not been confirmed');
+    assert.equal(business.areaServed, 'IN');
+});
+
+test('pages load minified copies of the site stylesheets and scripts', () => {
+    const assets = [['styles.css', 'styles.min.css'], ['theme.css', 'theme.min.css'], ['script.js', 'script.min.js'], ['motion.js', 'motion.min.js'], ['blog/blog.css', 'blog/blog.min.css']];
+    for (const [source, minified] of assets) {
+        const src = fs.readFileSync(path.join(ROOT, source), 'utf8');
+        const min = fs.readFileSync(path.join(ROOT, minified), 'utf8');
+        assert.ok(min.length < src.length * 0.85, `${minified} should be at least 15% smaller than ${source}`);
+        assert.ok(min.split('\n').length < 20, `${minified} should not keep line-by-line formatting`);
+    }
+    const pages = ['index.html', '404.html', ...publicPages().filter((page) => page !== 'index.html'), 'services/resume-review.html', 'services/mock-interview.html'];
+    for (const page of new Set(pages)) {
+        const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+        assert.doesNotMatch(html, /(?:styles|theme|blog)\.css\?v=|(?:script|motion)\.js\?v=/, `${page} should not load an unminified copy`);
+    }
+    const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert.match(home, /href="styles\.min\.css\?v=\d+"/);
+    assert.match(home, /href="theme\.min\.css\?v=\d+"/);
+    assert.match(home, /src="script\.min\.js\?v=\d+"/);
+    assert.match(home, /src="motion\.min\.js\?v=\d+" defer/);
 });

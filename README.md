@@ -30,7 +30,7 @@ Then open http://localhost:3000.
 ```
 .
 ├── index.html                  # Main landing page
-├── styles.css                  # All styles
+├── styles.css                  # All styles (source; pages load styles.min.css)
 ├── theme.css                   # Shared homepage and blog theme (loaded after styles.css)
 ├── motion.js                   # Homepage hero mosaic, problem chips, stacking process cards (skipped for reduced motion)
 ├── script.js                   # Mobile menu, FAQ toggle, Razorpay fallback
@@ -182,6 +182,8 @@ The repo is configured for **Firebase Hosting** (`firebase.json`). To deploy:
 ```bash
 firebase deploy
 ```
+
+Pages load the minified `styles.min.css`, `theme.min.css`, `script.min.js`, `motion.min.js` and `blog/blog.min.css`. After editing `styles.css`, `theme.css`, `script.js`, `motion.js` or `blog/blog.css`, run `npm run build` to regenerate them and bump the `?v=` number in the HTML that loads them before you deploy.
 
 Alternative targets — Vercel, Heroku, or any static-friendly host — work too. Only `server.js` requires Node; the rest is static.
 
