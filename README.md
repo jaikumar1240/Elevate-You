@@ -187,6 +187,15 @@ firebase deploy
 
 Pages load the minified `styles.min.css`, `theme.min.css`, `script.min.js`, `motion.min.js`, `blog/blog.min.css`, `tools/tools.min.css` and `tools/tools.min.js`; the tool pages also load `tools/lead.min.js`, and the resume builder page also loads `tools/resume-builder.min.css` and `tools/resume-builder.min.js`. After editing `styles.css`, `theme.css`, `script.js`, `motion.js`, `blog/blog.css`, `tools/tools.css`, `tools/tools.js`, `tools/lead.js`, `tools/resume-builder.css` or `tools/resume-builder.js`, run `npm run build` to regenerate them and bump the `?v=` number in the HTML that loads them before you deploy.
 
+## Blog, tool and service page design
+
+`blog/blog.css` styles every page except the homepage; `tools/tools.css` adds the tool parts. `motion.js` runs on all of them.
+
+- Each page has a `<header class="page-head">` (`.page-hero` on the two hubs) with a handwritten `.page-note`, the `<h1>` and an empty `.page-art` that `motion.js` fills with shapes (`data-cols`, `data-rows` and an optional `data-seed`). The text goes in `<div class="article-card">`.
+- Add `data-guide` to a blog article's `.article-card` to get the reading progress bar and the "On this page" list.
+- Hub cards need a `.card-icon` whose icon exists in `icons.css` (a test checks this).
+- Only content below the first screen is hidden before its scroll animation. Keep animations inside `@media (prefers-reduced-motion: no-preference)`; `functions/test/content-design.test.js` checks this.
+
 ## Free tools (`/tools/`)
 
 `/tools/` is a hub for free, client-side tools that earn search traffic and lead students to the paid services: a **resume builder** (`/tools/resume-builder`), a resume checklist, "Tell me about yourself" builder, placement planner, interview rejection quiz, LinkedIn headline generator, job application tracker, a printable interview workbook and a DOCX resume template. The templates live in `downloads/`.

@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
 
     <script type="application/ld+json">
 {
@@ -69,6 +69,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar">
@@ -79,7 +80,7 @@
             </a>
             <div class="nav-menu">
                 <a href="/" class="nav-link">Home</a>
-                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a>
+                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link" aria-current="true">Blog</a>
                 <a href="/#plans" class="nav-link">Book a session</a>
             </div>
         </div>
@@ -88,8 +89,13 @@
     <main class="blog-wrap">
         <div class="blog-crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Fresher resume</div>
         <article class="blog-body">
-            <h1 class="blog-title">Fresher Resume With No Experience: Template and Guide</h1>
-            <p class="blog-meta">By Jai Rajput · Updated 29 December 2026 · 7 min read</p>
+            <header class="page-head">
+                <span class="hand page-note">resume guide ✎</span>
+                <h1 class="blog-title">Fresher Resume With No Experience: Template and Guide</h1>
+                <p class="blog-meta">By Jai Rajput · Updated 29 December 2026 · 7 min read</p>
+                <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
+            </header>
+            <div class="article-card" data-guide>
             <p class="blog-lead">Even without a full-time job, you can show relevant skills through class projects, coursework, volunteering and student activities. Use the template and checklist below to build a resume for your first role.</p>
             <blockquote class="quick-answer"><strong>Short answer:</strong> Keep it to one page and lead with what you have: education, then projects, internships or club work, then skills grouped by type. Describe each project as what you built, the tools you used and the problem it addressed. Tailor your skills to each job and cut anything you cannot explain.</blockquote>
 
@@ -187,6 +193,7 @@
                     <li><a href="/blog/why-you-keep-getting-rejected-in-interviews">Why you keep getting rejected in interviews</a></li>
                     <li><a href="/blog/campus-placement-preparation-roadmap">Campus placement preparation roadmap</a></li>
                 </ul>
+            </div>
             </div>
         </article>
     </main>

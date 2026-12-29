@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -39,6 +39,7 @@
     </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar" aria-label="Main navigation"><div class="nav-container">
@@ -48,8 +49,13 @@
     <main class="blog-wrap">
         <div class="blog-crumbs"><a href="/">Home</a> / Privacy notice</div>
         <article class="blog-body">
-            <h1 class="blog-title">Privacy Notice</h1>
-            <p class="blog-meta">Notice version 2026-12-29 · Updated 29 December 2026</p>
+            <header class="page-head">
+                <span class="hand page-note">the plain-English version ✎</span>
+                <h1 class="blog-title">Privacy Notice</h1>
+                <p class="blog-meta">Notice version 2026-12-29 · Updated 29 December 2026</p>
+                <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
+            </header>
+            <div class="article-card">
             <p class="blog-lead"><strong>Short answer:</strong> the free tools run in your browser and keep what you type there. If you choose to share your details with us from a tool, we save your name, mobile number and email, plus what you entered in that tool, so we can contact you about career guidance. Your details are not sold. You can withdraw consent or ask us to delete them at any time.</p>
 
             <h2>Who we are</h2>
@@ -115,6 +121,7 @@
 
             <h2>Changes to this notice</h2>
             <p>If we change what we collect or why, we update this page and its version. The tool consent box then shows the new wording, and we record which version you agreed to.</p>
+            </div>
         </article>
     </main>
     <footer class="footer"><div class="container"><div class="footer-inner"><p class="footer-links"><a href="/">Home</a> | <a href="/tools/">Free tools</a> | <a href="/blog/">Blog</a> | <a href="/#plans">Plans</a> | <a href="/privacy">Privacy</a></p><p class="footer-copy">&copy; 2026 DebugYourCareer.</p></div></div></footer>

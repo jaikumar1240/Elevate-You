@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
 
     <script type="application/ld+json">
 {
@@ -69,6 +69,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar">
@@ -79,7 +80,7 @@
             </a>
             <div class="nav-menu">
                 <a href="/" class="nav-link">Home</a>
-                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a>
+                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link" aria-current="true">Blog</a>
                 <a href="/#plans" class="nav-link">Book a session</a>
             </div>
         </div>
@@ -88,8 +89,13 @@
     <main class="blog-wrap">
         <div class="blog-crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Placement roadmap</div>
         <article class="blog-body">
-            <h1 class="blog-title">Campus Placement Preparation Roadmap: A 6-Month Plan for Students</h1>
-            <p class="blog-meta">By Jai Rajput · Updated 29 December 2026 · 8 min read</p>
+            <header class="page-head">
+                <span class="hand page-note">placement guide ✎</span>
+                <h1 class="blog-title">Campus Placement Preparation Roadmap: A 6-Month Plan for Students</h1>
+                <p class="blog-meta">By Jai Rajput · Updated 29 December 2026 · 8 min read</p>
+                <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
+            </header>
+            <div class="article-card" data-guide>
             <p class="blog-lead">Most students start preparing when the first company arrives on campus, which is too late. Placements are won in the months before. Here is a realistic six-month plan you can adjust to your branch and target companies.</p>
             <blockquote class="quick-answer"><strong>Short answer:</strong> Start about six months before placements and first research last year's companies and their selection rounds. Month 1: audit your level and set a daily routine. Month 2: aptitude and communication. Month 3: technical fundamentals. Month 4: projects and problem solving. Month 5: mock interviews and tests. Month 6: apply, refine and repeat.</blockquote>
 
@@ -178,6 +184,7 @@
                     <li><a href="/blog/common-hr-interview-questions-for-freshers">Common HR interview questions for freshers</a></li>
                     <li><a href="/blog/off-campus-job-search-for-freshers">Off-campus job search plan for freshers</a></li>
                 </ul>
+            </div>
             </div>
         </article>
     </main>

@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
 
     <script type="application/ld+json">
 {
@@ -92,6 +92,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar">
@@ -102,7 +103,7 @@
             </a>
             <div class="nav-menu">
                 <a href="/" class="nav-link">Home</a>
-                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a>
+                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link" aria-current="true">Blog</a>
                 <a href="/#plans" class="nav-link">Book a session</a>
             </div>
         </div>
@@ -111,8 +112,13 @@
     <main class="blog-wrap">
         <div class="blog-crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / HR interview questions</div>
         <article class="blog-body">
-            <h1 class="blog-title">Common HR Interview Questions for Freshers (with Sample Answers)</h1>
-            <p class="blog-meta">By Jai Rajput · Updated 29 December 2026 · 8 min read</p>
+            <header class="page-head">
+                <span class="hand page-note">interview guide ✎</span>
+                <h1 class="blog-title">Common HR Interview Questions for Freshers (with Sample Answers)</h1>
+                <p class="blog-meta">By Jai Rajput · Updated 29 December 2026 · 8 min read</p>
+                <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
+            </header>
+            <div class="article-card" data-guide>
             <p class="blog-lead">HR rounds look easy, yet many freshers get rejected here. The reason is rarely the question; it is rambling, generic answers. Below are the questions you will almost certainly face, and a simple structure for each.</p>
             <blockquote class="quick-answer"><strong>Short answer:</strong> The questions you will almost certainly face are: tell me about yourself, your strengths, your weakness, why this company, why should we hire you, where you see yourself in five years, relocation or shifts, and questions for the interviewer. Keep each answer short, specific and backed by one example from your projects.</blockquote>
 
@@ -179,6 +185,7 @@
                     <li><a href="/blog/how-to-write-a-fresher-resume">How to write a fresher resume</a></li>
                     <li><a href="/blog/campus-placement-preparation-roadmap">Campus placement preparation roadmap</a></li>
                 </ul>
+            </div>
             </div>
         </article>
     </main>

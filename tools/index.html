@@ -23,10 +23,12 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="/tools/tools.min.css?v=3">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="/tools/tools.min.css?v=4">
+    <link rel="stylesheet" href="/icons.css?v=2" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="/icons.css?v=2"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -109,68 +111,84 @@
     </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
     <script src="/tools/tools.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar no-print" aria-label="Main navigation"><div class="nav-container">
         <a href="/" class="nav-logo" style="text-decoration:none"><img src="/assets/dyc-logo-96.png" alt="DebugYourCareer logo" class="nav-logo__img" width="34" height="34"><span>Debug<span class="highlight">Your</span>Career</span></a>
-        <div class="nav-menu"><a href="/" class="nav-link">Home</a><a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a><a href="/#plans" class="nav-link">Book a session</a></div>
+        <div class="nav-menu"><a href="/" class="nav-link">Home</a><a href="/tools/" class="nav-link" aria-current="page">Free tools</a><a href="/blog/" class="nav-link">Blog</a><a href="/#plans" class="nav-link">Book a session</a></div>
     </div></nav>
-    <main class="blog-wrap tool-wrap" data-tool-page="hub">
+    <main class="blog-wrap blog-wrap--wide tool-wrap" data-tool-page="hub">
         <div class="blog-crumbs no-print"><a href="/">Home</a> / Free tools</div>
         <article class="blog-body">
-            <h1 class="blog-title">Free Career Tools for Students and Freshers</h1>
-            <p class="blog-meta">By Jai Rajput · Free tools · No sign-up · Updated 29 December 2026</p>
-            <p class="blog-lead">Practical, free tools and printable worksheets for your first job search: check your resume, build your interview introduction, plan your placement preparation and keep track of every application.</p>
+            <header class="page-hero">
+                <span class="hand page-note">free, no sign-up ✎</span>
+                <h1 class="blog-title">Free Career Tools for Students and <span class="highlight">Freshers</span></h1>
+                <p class="blog-meta">By Jai Rajput · Free tools · No sign-up · Updated 29 December 2026</p>
+                <p class="blog-lead">Practical, free tools and printable worksheets for your first job search: check your resume, build your interview introduction, plan your placement preparation and keep track of every application.</p>
+                <div class="page-art" data-cols="5" data-rows="4" data-seed="1470" aria-hidden="true"></div>
+            </header>
 
-            <div class="blog-grid">
-                <a class="blog-card" href="/tools/resume-builder">
+            <div class="blog-grid blog-grid--tiles">
+                <a class="blog-card blog-card--featured" href="/tools/resume-builder">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-file-alt"></i></span>
                     <span class="tag">Interactive tool</span>
                     <h2>Free resume builder</h2>
                     <p>Choose from 13 templates, enter your details once and download a PDF or Word resume. No sign-up and no watermark.</p>
+                    <span class="mini-resume" aria-hidden="true"><b></b><i></i><i></i><b></b><i></i><i></i><i></i><b></b><i></i><i></i></span>
                 </a>
                 <a class="blog-card" href="/tools/tell-me-about-yourself-builder">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-comments"></i></span>
                     <span class="tag">Interactive tool</span>
                     <h2>Tell me about yourself builder</h2>
                     <p>Turn a few facts about you into a present, past and future answer, with a speaking-time estimate.</p>
                 </a>
                 <a class="blog-card" href="/tools/resume-checklist">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-list-check"></i></span>
                     <span class="tag">Interactive tool</span>
                     <h2>Fresher resume checklist</h2>
                     <p>Tick 12 layout, evidence and honesty checks and see which fixes to make first. No fake ATS score.</p>
                 </a>
                 <a class="blog-card" href="/tools/placement-planner">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
                     <span class="tag">Interactive tool</span>
                     <h2>Placement preparation planner</h2>
                     <p>Enter your drive date and weekly hours to get a phased plan from foundations to interviews.</p>
                 </a>
                 <a class="blog-card" href="/tools/interview-rejection-quiz">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-clipboard-question"></i></span>
                     <span class="tag">Interactive tool</span>
                     <h2>Interview rejection quiz</h2>
                     <p>Answer 8 questions to see whether your blocker is shortlisting, fundamentals, projects, HR answers or nerves.</p>
                 </a>
                 <a class="blog-card" href="/tools/linkedin-headline-generator">
+                    <span class="card-icon" aria-hidden="true"><i class="fab fa-linkedin-in"></i></span>
                     <span class="tag">Interactive tool</span>
                     <h2>LinkedIn headline generator</h2>
                     <p>Enter your target role and skills to get three honest headline options with character counts.</p>
                 </a>
                 <a class="blog-card" href="/tools/job-application-tracker">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-table-list"></i></span>
                     <span class="tag">Interactive tool</span>
                     <h2>Job application tracker</h2>
                     <p>Log applications, status and follow-up dates in your browser, then export to CSV or Google Sheets.</p>
                 </a>
                 <a class="blog-card" href="/tools/interview-prep-workbook">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-print"></i></span>
                     <span class="tag">Printable</span>
                     <h2>Interview prep workbook</h2>
                     <p>A printable workbook with an introduction page, project sheet, HR answer frames and STAR stories.</p>
                 </a>
                 <a class="blog-card" href="/tools/fresher-resume-template">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-file-arrow-down"></i></span>
                     <span class="tag">Template</span>
                     <h2>Fresher resume template</h2>
                     <p>A single-column DOCX resume template with placeholder text and guidance for each section.</p>
                 </a>
             </div>
 
+            <div class="article-card">
             <h2>How these tools work</h2>
             <p>Every tool runs in your browser. You type facts about yourself, and the tool organises them into a draft, a checklist result or a plan. Nothing is sent to our servers unless you choose to share it: after a result, an optional box lets you ask us to contact you, and only then do we save your name, mobile number, email and what you entered in that tool. We otherwise record only that a tool was used, so we can see which ones are helpful.</p>
 
@@ -210,6 +228,7 @@
                 <li><a href="/blog/resume-mistakes-freshers-make">7 resume mistakes freshers make</a></li>
                 <li><a href="/blog/campus-placement-preparation-roadmap">Campus placement preparation roadmap</a></li>
             </ul></div>
+            </div>
         </article>
     </main>
     <footer class="footer no-print"><div class="container"><div class="footer-inner"><p class="footer-links"><a href="/">Home</a> | <a href="/tools/">Free tools</a> | <a href="/blog/">Blog</a> | <a href="/#plans">Plans</a></p><p class="footer-copy">&copy; 2026 DebugYourCareer.</p></div></div></footer>

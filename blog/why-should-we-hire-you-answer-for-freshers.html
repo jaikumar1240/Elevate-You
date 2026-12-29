@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
 
     <script type="application/ld+json">
 {
@@ -83,6 +83,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar">
@@ -93,7 +94,7 @@
             </a>
             <div class="nav-menu">
                 <a href="/" class="nav-link">Home</a>
-                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a>
+                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link" aria-current="true">Blog</a>
                 <a href="/#plans" class="nav-link">Book a session</a>
             </div>
         </div>
@@ -102,8 +103,13 @@
     <main class="blog-wrap">
         <div class="blog-crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Why should we hire you</div>
         <article class="blog-body">
-            <h1 class="blog-title">Why Should We Hire You: How Freshers Should Answer</h1>
-            <p class="blog-meta">By Jai Rajput · Published 18 November 2026 · 6 min read</p>
+            <header class="page-head">
+                <span class="hand page-note">interview guide ✎</span>
+                <h1 class="blog-title">Why Should We Hire You: How Freshers Should Answer</h1>
+                <p class="blog-meta">By Jai Rajput · Published 18 November 2026 · 6 min read</p>
+                <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
+            </header>
+            <div class="article-card" data-guide>
             <p class="blog-lead">“Why should we hire you?” feels uncomfortable when you have no full-time experience. But the question is not asking you to be better than everyone else. It asks you to connect what the job needs with evidence of what you can already do.</p>
             <blockquote class="quick-answer"><strong>Short answer:</strong> Connect what the job needs with proof of what you can already do. Pick the top two or three needs from the job description, match each to a project, internship or activity where you used that skill, then close with one sentence on how you will contribute. Keep it to about a minute.</blockquote>
             <h2>Why interviewers ask this question</h2>
@@ -166,6 +172,7 @@
                     <li><a href="/blog/common-hr-interview-questions-for-freshers">Common HR interview questions for freshers</a></li>
                     <li><a href="/blog/campus-placement-preparation-roadmap">Campus placement preparation roadmap</a></li>
                 </ul>
+            </div>
             </div>
         </article>
     </main>

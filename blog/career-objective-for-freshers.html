@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
 
     <script type="application/ld+json">
 {
@@ -83,6 +83,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar">
@@ -93,7 +94,7 @@
             </a>
             <div class="nav-menu">
                 <a href="/" class="nav-link">Home</a>
-                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a>
+                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link" aria-current="true">Blog</a>
                 <a href="/#plans" class="nav-link">Book a session</a>
             </div>
         </div>
@@ -102,8 +103,13 @@
     <main class="blog-wrap">
         <div class="blog-crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Career objective for freshers</div>
         <article class="blog-body">
-            <h1 class="blog-title">Career Objective for Freshers: Examples and a Formula</h1>
-            <p class="blog-meta">By Jai Rajput · Published 29 December 2026 · 5 min read</p>
+            <header class="page-head">
+                <span class="hand page-note">resume guide ✎</span>
+                <h1 class="blog-title">Career Objective for Freshers: Examples and a Formula</h1>
+                <p class="blog-meta">By Jai Rajput · Published 29 December 2026 · 5 min read</p>
+                <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
+            </header>
+            <div class="article-card" data-guide>
             <p class="blog-lead">Most fresher resumes open with the same sentence about a challenging position in a reputed organisation. It fills the most valuable lines on the page and tells the reader nothing. A short, specific objective does the opposite.</p>
             <blockquote class="quick-answer"><strong>Short answer:</strong> A career objective is two lines at the top of your resume that name your degree, the exact job title you want and one proof that you can do it. Replace “seeking a challenging position in a reputed organisation” with something an interviewer can question, such as a project, internship or certification.</blockquote>
 
@@ -199,6 +205,7 @@
                     <li><a href="/blog/ats-resume-for-freshers">ATS resume for freshers</a></li>
                     <li><a href="/blog/resume-mistakes-freshers-make">7 resume mistakes freshers make</a></li>
                 </ul>
+            </div>
             </div>
         </article>
     </main>

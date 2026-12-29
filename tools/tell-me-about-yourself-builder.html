@@ -23,10 +23,10 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="/tools/tools.min.css?v=3">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="/tools/tools.min.css?v=4">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -50,20 +50,25 @@
     </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
     <script src="/tools/tools.min.js?v=3" defer></script>
     <script src="/tools/lead.min.js?v=1" defer></script>
 </head>
 <body>
     <nav class="navbar no-print" aria-label="Main navigation"><div class="nav-container">
         <a href="/" class="nav-logo" style="text-decoration:none"><img src="/assets/dyc-logo-96.png" alt="DebugYourCareer logo" class="nav-logo__img" width="34" height="34"><span>Debug<span class="highlight">Your</span>Career</span></a>
-        <div class="nav-menu"><a href="/" class="nav-link">Home</a><a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a><a href="/#plans" class="nav-link">Book a session</a></div>
+        <div class="nav-menu"><a href="/" class="nav-link">Home</a><a href="/tools/" class="nav-link" aria-current="true">Free tools</a><a href="/blog/" class="nav-link">Blog</a><a href="/#plans" class="nav-link">Book a session</a></div>
     </div></nav>
     <main class="blog-wrap tool-wrap" data-tool-page="tell-me-about-yourself-builder">
         <div class="blog-crumbs no-print"><a href="/">Home</a> / <a href="/tools/">Free tools</a> / Tell me about yourself builder</div>
         <article class="blog-body">
-            <h1 class="blog-title">Tell Me About Yourself Answer Builder</h1>
-            <p class="blog-meta">By Jai Rajput · Free tool · No sign-up · Updated 29 December 2026</p>
-            <p class="blog-lead">Type a few facts about yourself and get a first draft of the question interviewers ask most. The draft uses only the words you enter, so every line is something you can truthfully say and defend.</p>
+            <header class="page-head">
+                <span class="hand page-note">free tool ✎</span>
+                <h1 class="blog-title">Tell Me About Yourself Answer Builder</h1>
+                <p class="blog-meta">By Jai Rajput · Free tool · No sign-up · Updated 29 December 2026</p>
+                <p class="blog-lead">Type a few facts about yourself and get a first draft of the question interviewers ask most. The draft uses only the words you enter, so every line is something you can truthfully say and defend.</p>
+                <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
+            </header>
 
             <section class="tool" data-tool="intro" aria-labelledby="toolTitle">
                 <h2 id="toolTitle">Build your draft</h2>
@@ -88,6 +93,8 @@
                 </div>
                 <p class="tool-error" data-error role="alert" hidden></p>
             </section>
+
+            <div class="article-card">
             <noscript><p class="tool-noscript">This tool needs JavaScript to build your draft. The guide below explains the same structure you can follow by hand.</p></noscript>
 
             <h2>How the draft is built</h2>
@@ -141,6 +148,7 @@
                 <li><a href="/tools/resume-checklist">Fresher resume checklist</a></li>
                 <li><a href="/tools/placement-planner">Placement preparation planner</a></li>
             </ul></div>
+            </div>
         </article>
     </main>
     <footer class="footer no-print"><div class="container"><div class="footer-inner"><p class="footer-links"><a href="/">Home</a> | <a href="/tools/">Free tools</a> | <a href="/blog/">Blog</a> | <a href="/#plans">Plans</a></p><p class="footer-copy">&copy; 2026 DebugYourCareer.</p></div></div></footer>

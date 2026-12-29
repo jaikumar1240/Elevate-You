@@ -23,9 +23,11 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="/icons.css?v=2" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="/icons.css?v=2"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
 
     <script type="application/ld+json">
     {
@@ -40,6 +42,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar">
@@ -50,92 +53,133 @@
             </a>
             <div class="nav-menu">
                 <a href="/" class="nav-link">Home</a>
-                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a>
+                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link" aria-current="page">Blog</a>
                 <a href="/#plans" class="nav-link">Book a session</a>
             </div>
         </div>
     </nav>
 
     <main class="blog-wrap blog-wrap--wide">
-        <h1 class="blog-title">Career Blog for Students &amp; Freshers</h1>
-        <p class="blog-lead">Practical guides on resumes, interviews, AI skills and job searches. Articles by Jai Rajput and the DebugYourCareer editorial team; AI-assisted guides are labelled.</p>
+        <header class="page-hero">
+            <span class="hand page-note">read, fix, apply ✎</span>
+            <h1 class="blog-title">Career Blog for Students &amp; <span class="highlight">Freshers</span></h1>
+            <p class="blog-lead">Practical guides on resumes, interviews, AI skills and job searches. Articles by Jai Rajput and the DebugYourCareer editorial team; AI-assisted guides are labelled.</p>
+            <div class="page-art" data-cols="5" data-rows="4" data-seed="48" aria-hidden="true"></div>
+        </header>
 
-        <div class="blog-grid">
-            <a class="blog-card" href="/tools/">
-                <span class="tag">Free tools</span>
-                <h2>Free Career Tools and Worksheets for Freshers</h2>
-                <p>A resume checklist, interview answer builder, placement planner, application tracker and printable workbook.</p>
-            </a>            <a class="blog-card" href="/services/resume-review">
-                <span class="tag">Optional paid service</span>
-                <h2>Resume Review for Freshers</h2>
-                <p>Learn what practical human feedback can cover, how to prepare, and where to check current plan details.</p>
-            </a>
-            <a class="blog-card" href="/services/mock-interview">
-                <span class="tag">Optional paid service</span>
-                <h2>Mock Interview for Freshers</h2>
-                <p>Explore what to practise, how to prepare examples, and how to review current interview plan details.</p>
-            </a>
-            <a class="blog-card" href="/blog/off-campus-job-search-for-freshers">
-                <span class="tag">Job search</span>
-                <h2>Off-Campus Job Search: Your 2027 Preparation Plan</h2>
-                <p>A weekly routine for verified openings, tailored applications, referrals and interview practice.</p>
-            </a>
-            <a class="blog-card" href="/blog/ats-resume-for-freshers">
-                <span class="tag">Resume</span>
-                <h2>ATS Resume for Freshers: Tailor Without Fake Keywords</h2>
-                <p>Readable formatting, a before-and-after project example and a ten-minute application checklist.</p>
-            </a>
-            <a class="blog-card" href="/blog/ai-skills-for-freshers">
-                <span class="tag">Skills</span>
-                <h2>AI Skills for Freshers: A Practical 2027 Preparation Plan</h2>
-                <p>A four-week plan with safe practice tasks, project examples and ways to verify AI output.</p>
-            </a>
-            <a class="blog-card" href="/blog/tell-me-about-yourself-answer-for-freshers">
-                <span class="tag">Interview</span>
-                <h2>Tell Me About Yourself: Best Answer for Freshers</h2>
-                <p>A 60-second structure with sample answers for engineering, commerce and arts graduates.</p>
-            </a>
-            <a class="blog-card" href="/blog/why-should-we-hire-you-answer-for-freshers">
-                <span class="tag">Interview</span>
-                <h2>Why Should We Hire You: How Freshers Should Answer</h2>
-                <p>A three-step structure and sample answers when you have no work experience.</p>
-            </a>
-            <a class="blog-card" href="/blog/how-to-write-a-fresher-resume">
-                <span class="tag">Resume</span>
-                <h2>Fresher Resume With No Experience: Template and Guide</h2>
-                <p>An adaptable template, project examples and a checklist for students and freshers.</p>
-            </a>
-            <a class="blog-card" href="/blog/career-objective-for-freshers">
-                <span class="tag">Resume</span>
-                <h2>Career Objective for Freshers: Examples and a Formula</h2>
-                <p>A two-line formula and honest examples for B.Tech, B.Com, MBA, BCA and B.Sc students.</p>
-            </a>
-            <a class="blog-card" href="/blog/linkedin-profile-tips-for-freshers">
-                <span class="tag">Profile</span>
-                <h2>LinkedIn Profile Tips for Freshers and Students</h2>
-                <p>Headline examples, an About template and a checklist to get noticed by recruiters.</p>
-            </a>
-            <a class="blog-card" href="/blog/resume-mistakes-freshers-make">
-                <span class="tag">Resume</span>
-                <h2>7 Resume Mistakes Freshers Make</h2>
-                <p>The most common errors that cost interview calls, and how to fix them.</p>
-            </a>
-            <a class="blog-card" href="/blog/common-hr-interview-questions-for-freshers">
-                <span class="tag">Interview</span>
-                <h2>Common HR Interview Questions for Freshers</h2>
-                <p>How to answer tell me about yourself, strengths, weaknesses and more.</p>
-            </a>
-            <a class="blog-card" href="/blog/why-you-keep-getting-rejected-in-interviews">
-                <span class="tag">Interview</span>
-                <h2>Why You Keep Getting Rejected in Interviews</h2>
-                <p>The real, fixable reasons freshers lose offers.</p>
-            </a>
-            <a class="blog-card" href="/blog/campus-placement-preparation-roadmap">
-                <span class="tag">Placements</span>
-                <h2>Campus Placement Preparation Roadmap</h2>
-                <p>A six-month, month-by-month plan for placement season.</p>
-            </a>
-        </div>
+        <section class="hub-group" aria-labelledby="resume">
+            <div class="hub-group__head"><h2 id="resume">Resume</h2><p>Get past the first scan and onto the shortlist.</p></div>
+            <div class="blog-grid">
+                    <a class="blog-card" href="/blog/how-to-write-a-fresher-resume">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-file-alt"></i></span>
+                        <span class="tag">Resume</span>
+                        <h3>Fresher Resume With No Experience: Template and Guide</h3>
+                        <p>An adaptable template, project examples and a checklist for students and freshers.</p>
+                    </a>
+                    <a class="blog-card" href="/blog/ats-resume-for-freshers">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-filter"></i></span>
+                        <span class="tag">Resume</span>
+                        <h3>ATS Resume for Freshers: Tailor Without Fake Keywords</h3>
+                        <p>Readable formatting, a before-and-after project example and a ten-minute application checklist.</p>
+                    </a>
+                    <a class="blog-card" href="/blog/career-objective-for-freshers">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-bullseye"></i></span>
+                        <span class="tag">Resume</span>
+                        <h3>Career Objective for Freshers: Examples and a Formula</h3>
+                        <p>A two-line formula and honest examples for B.Tech, B.Com, MBA, BCA and B.Sc students.</p>
+                    </a>
+                    <a class="blog-card" href="/blog/resume-mistakes-freshers-make">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-circle-exclamation"></i></span>
+                        <span class="tag">Resume</span>
+                        <h3>7 Resume Mistakes Freshers Make</h3>
+                        <p>The most common errors that cost interview calls, and how to fix them.</p>
+                    </a>
+            </div>
+        </section>
+
+        <section class="hub-group" aria-labelledby="interviews">
+            <div class="hub-group__head"><h2 id="interviews">Interviews</h2><p>Answer the questions every fresher gets asked.</p></div>
+            <div class="blog-grid">
+                    <a class="blog-card" href="/blog/tell-me-about-yourself-answer-for-freshers">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-comments"></i></span>
+                        <span class="tag">Interview</span>
+                        <h3>Tell Me About Yourself: Best Answer for Freshers</h3>
+                        <p>A 60-second structure with sample answers for engineering, commerce and arts graduates.</p>
+                    </a>
+                    <a class="blog-card" href="/blog/why-should-we-hire-you-answer-for-freshers">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-trophy"></i></span>
+                        <span class="tag">Interview</span>
+                        <h3>Why Should We Hire You: How Freshers Should Answer</h3>
+                        <p>A three-step structure and sample answers when you have no work experience.</p>
+                    </a>
+                    <a class="blog-card" href="/blog/common-hr-interview-questions-for-freshers">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-user-tie"></i></span>
+                        <span class="tag">Interview</span>
+                        <h3>Common HR Interview Questions for Freshers</h3>
+                        <p>How to answer tell me about yourself, strengths, weaknesses and more.</p>
+                    </a>
+                    <a class="blog-card" href="/blog/why-you-keep-getting-rejected-in-interviews">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-rotate-right"></i></span>
+                        <span class="tag">Interview</span>
+                        <h3>Why You Keep Getting Rejected in Interviews</h3>
+                        <p>The real, fixable reasons freshers lose offers.</p>
+                    </a>
+            </div>
+        </section>
+
+        <section class="hub-group" aria-labelledby="job-search">
+            <div class="hub-group__head"><h2 id="job-search">Job search</h2><p>Plan your placements, profile and skills.</p></div>
+            <div class="blog-grid">
+                    <a class="blog-card" href="/blog/campus-placement-preparation-roadmap">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-map"></i></span>
+                        <span class="tag">Placements</span>
+                        <h3>Campus Placement Preparation Roadmap</h3>
+                        <p>A six-month, month-by-month plan for placement season.</p>
+                    </a>
+                    <a class="blog-card" href="/blog/off-campus-job-search-for-freshers">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-briefcase"></i></span>
+                        <span class="tag">Job search</span>
+                        <h3>Off-Campus Job Search: Your 2027 Preparation Plan</h3>
+                        <p>A weekly routine for verified openings, tailored applications, referrals and interview practice.</p>
+                    </a>
+                    <a class="blog-card" href="/blog/linkedin-profile-tips-for-freshers">
+                        <span class="card-icon" aria-hidden="true"><i class="fab fa-linkedin-in"></i></span>
+                        <span class="tag">Profile</span>
+                        <h3>LinkedIn Profile Tips for Freshers and Students</h3>
+                        <p>Headline examples, an About template and a checklist to get noticed by recruiters.</p>
+                    </a>
+                    <a class="blog-card" href="/blog/ai-skills-for-freshers">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-robot"></i></span>
+                        <span class="tag">Skills</span>
+                        <h3>AI Skills for Freshers: A Practical 2027 Preparation Plan</h3>
+                        <p>A four-week plan with safe practice tasks, project examples and ways to verify AI output.</p>
+                    </a>
+            </div>
+        </section>
+
+        <section class="hub-group" aria-labelledby="tools-services">
+            <div class="hub-group__head"><h2 id="tools-services">Tools and 1:1 help</h2><p>Put the advice to work, alone or with a coach.</p></div>
+            <div class="blog-grid">
+                    <a class="blog-card blog-card--featured" href="/tools/">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-tools"></i></span>
+                        <span class="tag">Free tools</span>
+                        <h3>Free Career Tools and Worksheets for Freshers</h3>
+                        <p>A resume checklist, interview answer builder, placement planner, application tracker and printable workbook.</p>
+                    </a>
+                    <a class="blog-card" href="/services/resume-review">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-user-check"></i></span>
+                        <span class="tag">Optional paid service</span>
+                        <h3>Resume Review for Freshers</h3>
+                        <p>Learn what practical human feedback can cover, how to prepare, and where to check current plan details.</p>
+                    </a>
+                    <a class="blog-card" href="/services/mock-interview">
+                        <span class="card-icon" aria-hidden="true"><i class="fas fa-user-graduate"></i></span>
+                        <span class="tag">Optional paid service</span>
+                        <h3>Mock Interview for Freshers</h3>
+                        <p>Explore what to practise, how to prepare examples, and how to review current interview plan details.</p>
+                    </a>
+            </div>
+        </section>
 
         <div class="blog-cta">
             <h2>Need personal guidance?</h2>

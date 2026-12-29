@@ -7,21 +7,32 @@
     <title>Page Not Found | DebugYourCareer</title>
     <link rel="icon" type="image/png" sizes="96x96" href="/assets/dyc-logo-96.png">
     <link rel="stylesheet" href="/styles.min.css?v=13">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
+    <meta name="theme-color" content="#ecebe7">
+    <link rel="stylesheet" href="/theme.min.css?v=7">
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <div class="nav-container">
-            <a href="/" class="nav-logo">
+            <a href="/" class="nav-logo" style="text-decoration:none">
                 <img src="/assets/dyc-logo-96.png" alt="DebugYourCareer logo" class="nav-logo__img" width="34" height="34">
                 <span>Debug<span class="highlight">Your</span>Career</span>
             </a>
+            <div class="nav-menu"><a href="/" class="nav-link">Home</a><a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a><a href="/#plans" class="nav-link">Book a session</a></div>
         </div>
     </nav>
     <main class="blog-wrap blog-body">
-        <p class="blog-meta">404</p>
-        <h1 class="blog-title">We couldn't find that page.</h1>
-        <p>The link may be incorrect or the page may have moved. You can return to the <a href="/">homepage</a> or explore our <a href="/blog/">career blog</a>.</p>
+        <header class="page-head">
+            <span class="hand page-note">error 404 ✎</span>
+            <h1 class="blog-title">We couldn't find that page.</h1>
+            <div class="page-art" data-cols="4" data-rows="1" aria-hidden="true"></div>
+        </header>
+        <div class="article-card">
+            <p>The link may be incorrect or the page may have moved. You can return to the <a href="/">homepage</a>, explore our <a href="/blog/">career blog</a> or try the <a href="/tools/">free career tools</a>.</p>
+        </div>
     </main>
 </body>
 </html>

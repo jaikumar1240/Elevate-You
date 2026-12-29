@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
 
     <script type="application/ld+json">
 {
@@ -83,6 +83,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar">
@@ -93,7 +94,7 @@
             </a>
             <div class="nav-menu">
                 <a href="/" class="nav-link">Home</a>
-                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a>
+                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link" aria-current="true">Blog</a>
                 <a href="/#plans" class="nav-link">Book a session</a>
             </div>
         </div>
@@ -102,8 +103,13 @@
     <main class="blog-wrap">
         <div class="blog-crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / LinkedIn profile tips</div>
         <article class="blog-body">
-            <h1 class="blog-title">LinkedIn Profile Tips for Freshers and Students</h1>
-            <p class="blog-meta">By Jai Rajput · Published 18 November 2026 · 7 min read</p>
+            <header class="page-head">
+                <span class="hand page-note">profile guide ✎</span>
+                <h1 class="blog-title">LinkedIn Profile Tips for Freshers and Students</h1>
+                <p class="blog-meta">By Jai Rajput · Published 18 November 2026 · 7 min read</p>
+                <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
+            </header>
+            <div class="article-card" data-guide>
             <p class="blog-lead">Recruiters in India regularly search LinkedIn for freshers, and many will look at your profile after reading your resume. You do not need years of experience to have a strong profile. You need a clear direction and proof of what you have built.</p>
             <blockquote class="quick-answer"><strong>Short answer:</strong> Write a headline with your target role and two or three key skills, add a clear recent photo and use a short About section to show your direction. Add at least two projects with links, list skills that match the jobs you want, set Open to Work and post when you finish something.</blockquote>
             <h2>1. Write a headline that shows direction</h2>
@@ -178,6 +184,7 @@
                     <li><a href="/blog/tell-me-about-yourself-answer-for-freshers">Tell me about yourself: answer for freshers</a></li>
                     <li><a href="/blog/off-campus-job-search-for-freshers">Off-campus job search plan for freshers</a></li>
                 </ul>
+            </div>
             </div>
         </article>
     </main>

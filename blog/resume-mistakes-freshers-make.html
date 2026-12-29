@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="/styles.min.css?v=13">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=7">
-    <link rel="stylesheet" href="/blog/blog.min.css?v=6">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="/blog/blog.min.css?v=7">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
 
     <script type="application/ld+json">
 {
@@ -69,6 +69,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1"></script>
+    <script src="/motion.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar">
@@ -79,7 +80,7 @@
             </a>
             <div class="nav-menu">
                 <a href="/" class="nav-link">Home</a>
-                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link">Blog</a>
+                <a href="/tools/" class="nav-link">Free tools</a><a href="/blog/" class="nav-link" aria-current="true">Blog</a>
                 <a href="/#plans" class="nav-link">Book a session</a>
             </div>
         </div>
@@ -88,8 +89,13 @@
     <main class="blog-wrap">
         <div class="blog-crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Resume mistakes</div>
         <article class="blog-body">
-            <h1 class="blog-title">7 Resume Mistakes Freshers Make (and How to Fix Them)</h1>
-            <p class="blog-meta">By Jai Rajput · Updated 29 December 2026 · 5 min read</p>
+            <header class="page-head">
+                <span class="hand page-note">resume guide ✎</span>
+                <h1 class="blog-title">7 Resume Mistakes Freshers Make (and How to Fix Them)</h1>
+                <p class="blog-meta">By Jai Rajput · Updated 29 December 2026 · 5 min read</p>
+                <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
+            </header>
+            <div class="article-card" data-guide>
             <p class="blog-lead">Reviewing student resumes, I see the same handful of problems again and again. Fixing them often takes under an hour and can noticeably increase the number of interview calls you get.</p>
             <blockquote class="quick-answer"><strong>Short answer:</strong> The most common fresher resume mistakes are an ATS-unfriendly template, vague project descriptions, a long career objective, skills you cannot defend, typos, broken links and one generic resume for every job. Fix them with a single-column PDF, action-verb project bullets and a version tailored to each role.</blockquote>
 
@@ -151,6 +157,7 @@
                     <li><a href="/blog/ats-resume-for-freshers">ATS resume for freshers: tailor it honestly</a></li>
                     <li><a href="/blog/why-you-keep-getting-rejected-in-interviews">Why you keep getting rejected in interviews</a></li>
                 </ul>
+            </div>
             </div>
         </article>
     </main>
