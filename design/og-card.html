@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>og card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #ecebe7; }
+  body { font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; color: #131312; position: relative; }
+  .brand { position: absolute; left: 72px; top: 56px; display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand img { width: 56px; height: 56px; }
+  .brand b { color: #f2683c; font-weight: 700; }
+  .copy { position: absolute; left: 72px; top: 178px; width: 640px; }
+  h1 { font-size: 78px; line-height: 1.02; font-weight: 800; letter-spacing: -0.035em; }
+  h1 mark { background: #c6e83c; color: #131312; padding: 0 12px; border-radius: 14px; }
+  .sub { margin-top: 28px; font-size: 30px; line-height: 1.3; font-weight: 500; color: #3b3a36; }
+  .url { position: absolute; left: 72px; bottom: 52px; font-size: 28px; font-weight: 700; color: #131312; display: flex; align-items: center; gap: 14px; }
+  .url i { width: 14px; height: 14px; border-radius: 50%; background: #c6e83c; display: inline-block; outline: 3px solid #131312; }
+  .art { position: absolute; right: 72px; top: 96px; width: 380px; height: 438px; }
+
+  /* default card: founder portrait */
+  .portrait { width: 380px; height: 438px; border-radius: 36px; overflow: hidden; background: #c6e83c; box-shadow: 0 30px 70px -24px rgba(0,0,0,.28); transform: rotate(2.5deg); border: 6px solid #fbfbf9; }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+  .tag { position: absolute; left: -34px; bottom: 34px; background: #131312; color: #fbfbf9; padding: 16px 24px; border-radius: 18px; font-size: 24px; font-weight: 700; transform: rotate(-3deg); }
+
+  /* tools card: resume mock */
+  .paper { position: absolute; right: 40px; top: 0; width: 340px; height: 438px; background: #fbfbf9; border-radius: 22px; box-shadow: 0 30px 70px -24px rgba(0,0,0,.3); padding: 34px 30px; transform: rotate(3deg); border: 2px solid rgba(20,20,18,.08); }
+  .paper .name { height: 22px; width: 62%; background: #131312; border-radius: 6px; }
+  .paper .role { height: 12px; width: 40%; background: #f2683c; border-radius: 6px; margin-top: 14px; }
+  .paper .h { height: 10px; width: 28%; background: #131312; border-radius: 5px; margin-top: 34px; opacity: .85; }
+  .paper .l { height: 9px; background: #d9d8d2; border-radius: 5px; margin-top: 12px; }
+  .paper .l.s { width: 70%; }
+  .badge { position: absolute; left: 6px; bottom: 30px; background: #c6e83c; border: 3px solid #131312; padding: 14px 22px; border-radius: 18px; font-size: 26px; font-weight: 800; transform: rotate(-4deg); }
+  .chips { margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .chips span { background: #fbfbf9; border: 2px solid rgba(20,20,18,.12); padding: 10px 18px; border-radius: 999px; font-size: 24px; font-weight: 600; }
+  .tools-only, .default-only { display: none; }
+  body.tools .tools-only { display: block; }
+  body.default .default-only { display: block; }
+  body.tools .chips { display: flex; }
+</style>
+</head>
+<body>
+  <div class="brand"><img src="/assets/dyc-logo-180.png" alt=""><span>Debug<b>Your</b>Career</span></div>
+
+  <div class="copy">
+    <h1 id="h1"></h1>
+    <p class="sub" id="sub"></p>
+    <div class="chips tools-only" id="chips"></div>
+  </div>
+
+  <div class="art default-only">
+    <div class="portrait"><img src="/assets/jai-rajput-about.jpg" alt=""></div>
+    <div class="tag">1:1 with Jai Rajput</div>
+  </div>
+
+  <div class="art tools-only">
+    <div class="paper">
+      <div class="name"></div><div class="role"></div>
+      <div class="h"></div><div class="l"></div><div class="l"></div><div class="l s"></div>
+      <div class="h"></div><div class="l"></div><div class="l s"></div>
+      <div class="h"></div><div class="l"></div><div class="l"></div><div class="l s"></div>
+    </div>
+    <div class="badge">Free · No sign-up</div>
+  </div>
+
+  <div class="url"><i></i>debugyourcareer.in</div>
+
+<script>
+  const kind = location.search.includes('tools') ? 'tools' : 'default';
+  document.body.className = kind;
+  const h1 = document.getElementById('h1');
+  const sub = document.getElementById('sub');
+  if (kind === 'tools') {
+    h1.innerHTML = 'Free career tools for <mark>freshers</mark>';
+    sub.textContent = 'Resume builder, checklist and interview prep.';
+    document.getElementById('chips').innerHTML = '<span>13 resume templates</span><span>Placement planner</span>';
+  } else {
+    h1.innerHTML = 'Career coaching for <mark>freshers</mark>';
+    sub.textContent = 'Resume reviews, mock interviews and placement prep for students in India.';
+  }
+</script>
+</body>
+</html>

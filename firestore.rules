@@ -32,6 +32,12 @@ service cloud.firestore {
       allow read: if isAdmin();
     }
 
+    // What students chose to share through the free tools. Written only by the
+    // `api` function; the admin can read it, never edit it from the browser.
+    match /toolSubmissions/{submissionId} {
+      allow read: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

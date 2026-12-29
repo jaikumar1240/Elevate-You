@@ -285,6 +285,17 @@ test('blog covers the highest-demand fresher interview and profile topics', () =
     }
 });
 
+test('the career objective guide gives usable examples and connects with the free resume builder', () => {
+    const slug = 'career-objective-for-freshers';
+    assert.ok(blogArticles().includes(slug), `missing article: ${slug}`);
+    const html = fs.readFileSync(path.join(ROOT, 'blog', `${slug}.html`), 'utf8');
+    assert.ok((html.match(/<blockquote>/g) || []).length >= 6, 'needs at least six degree-specific examples');
+    assert.match(html, /href="\/tools\/resume-builder"/, 'the guide should send readers to the builder');
+    for (const page of ['tools/resume-builder.html', 'tools/fresher-resume-template.html']) {
+        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes(`href="/blog/${slug}"`), `${page} should link to the guide`);
+    }
+});
+
 test('public pages redirect legacy Firebase hosts to the canonical domain', () => {
     const vm = require('node:vm');
     const pages = ['index.html', 'blog/index.html', ...blogArticles().map((s) => `blog/${s}.html`)];
@@ -381,12 +392,17 @@ function publicPages() {
     return ['index.html', ...fs.readdirSync(path.join(ROOT, 'blog')).filter((name) => name.endsWith('.html')).map((name) => `blog/${name}`)];
 }
 
+function indexablePages() {
+    const htmlIn = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((name) => name.endsWith('.html')).map((name) => `${dir}/${name}`);
+    return [...publicPages(), 'privacy.html', ...htmlIn('services'), ...htmlIn('tools')];
+}
+
 function decode(text) {
     return text.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
 }
 
 test('meta descriptions fit in a search snippet without truncation', () => {
-    for (const page of publicPages()) {
+    for (const page of indexablePages()) {
         const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
         const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '');
         assert.ok(description.length >= 70 && description.length <= 160, `${page}: ${description.length} characters`);
@@ -394,11 +410,42 @@ test('meta descriptions fit in a search snippet without truncation', () => {
 });
 
 test('page titles keep the brand visible within a typical search result width', () => {
-    for (const page of publicPages()) {
+    for (const page of indexablePages()) {
         const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
         const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] || '');
         assert.ok(title.endsWith(' | DebugYourCareer'), `${page} title should end with the brand`);
         assert.ok(title.length <= 70, `${page}: ${title.length} characters`);
+    }
+});
+
+function jpegSize(bytes) {
+    let offset = 2;
+    while (offset < bytes.length) {
+        assert.equal(bytes[offset], 0xff, 'not a valid JPEG segment');
+        const marker = bytes[offset + 1];
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+            return [bytes.readUInt16BE(offset + 7), bytes.readUInt16BE(offset + 5)];
+        }
+        offset += 2 + bytes.readUInt16BE(offset + 2);
+    }
+    throw new Error('no JPEG frame header');
+}
+
+test('every page shares a 1.91:1 social card that matches its declared size', () => {
+    for (const page of indexablePages()) {
+        const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+        const src = html.match(/<meta property="og:image" content="https:\/\/debugyourcareer\.in(\/[^"]+)"/)?.[1];
+        assert.ok(src, `${page} needs an og:image on the site domain`);
+        const file = path.join(ROOT, src);
+        assert.ok(fs.existsSync(file), `${page}: ${src} is missing`);
+        assert.ok(src.endsWith('.jpg'), `${page}: ${src} should be a JPEG social card`);
+        const bytes = fs.readFileSync(file);
+        const [width, height] = jpegSize(bytes);
+        assert.ok(width >= 1200 && Math.abs(width / height - 1200 / 630) < 0.02, `${page}: ${src} is ${width}x${height}`);
+        assert.ok(bytes.length < 300 * 1024, `${page}: ${src} should stay under 300 KB for WhatsApp`);
+        assert.match(html, new RegExp(`<meta property="og:image:width" content="${width}">`), `${page} og:image:width`);
+        assert.match(html, new RegExp(`<meta property="og:image:height" content="${height}">`), `${page} og:image:height`);
+        assert.match(html, /<meta property="og:image:alt" content="[^"]{10,}">/, `${page} og:image:alt`);
     }
 });
 

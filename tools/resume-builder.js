@@ -540,6 +540,10 @@
         let storage = null;
         try { storage = win.localStorage; storage.getItem(STORAGE_KEY); } catch (error) { storage = null; }
         const state = { template: TEMPLATES[0].id, accent: DEFAULT_ACCENT, data: emptyData() };
+        // Tells the optional lead card what was produced; nothing leaves the page unless the student ticks consent and sends it.
+        const share = (action) => {
+            doc.dispatchEvent(new win.CustomEvent('dyc:tool-output', { detail: { data: { action, template: state.template, accent: state.accent, resume: state.data } } }));
+        };
         try {
             const saved = storage && JSON.parse(storage.getItem(STORAGE_KEY) || 'null');
             if (saved && typeof saved === 'object') {
@@ -798,6 +802,7 @@
             const restore = () => { doc.title = previous; win.removeEventListener('afterprint', restore); };
             win.addEventListener('afterprint', restore);
             track('tool_download', { file_name: 'resume.pdf', template: state.template });
+            share('print');
             fit();
             win.print();
         });
@@ -816,12 +821,13 @@
             win.setTimeout(() => win.URL.revokeObjectURL(url), 1500);
             setStatus('Downloaded a Word version with a simple one-column layout, ready to edit.');
             track('tool_download', { file_name: 'resume.docx', template: state.template });
+            share('docx');
         });
         app.querySelector('[data-rb-action="copy"]').addEventListener('click', () => {
             const model = ready();
             if (!model) return;
             const text = resumeToPlainText(model, templateNow());
-            const done = () => { setStatus('Copied your resume as plain text.'); track('tool_copy', { template: state.template }); };
+            const done = () => { setStatus('Copied your resume as plain text.'); track('tool_copy', { template: state.template }); share('copy'); };
             if (win.navigator.clipboard && win.navigator.clipboard.writeText) {
                 win.navigator.clipboard.writeText(text).then(done, () => setStatus('Your browser blocked copying. Use the Word download instead.', true));
                 return;

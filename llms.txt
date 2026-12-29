@@ -11,8 +11,8 @@
 
 ## Free tools and worksheets
 
-- [Free career tools hub](https://debugyourcareer.in/tools/): Free resume, interview and placement tools for students and freshers. They run in the browser and do not collect what users type.
-- [Free resume builder](https://debugyourcareer.in/tools/resume-builder): Build a resume from 13 templates and download it as a PDF or Word file. No sign-up and no watermark; details stay in the browser.
+- [Free career tools hub](https://debugyourcareer.in/tools/): Free resume, interview and placement tools for students and freshers. They run in the browser; what users type is saved only if they choose to share it after a result (see https://debugyourcareer.in/privacy).
+- [Free resume builder](https://debugyourcareer.in/tools/resume-builder): Build a resume from 13 templates and download it as a PDF or Word file. No sign-up and no watermark; details stay in the browser unless the user chooses to share them.
 - [Fresher resume checklist](https://debugyourcareer.in/tools/resume-checklist): A 12-point self-check of layout, evidence and honesty. It does not produce an ATS score.
 - [Tell me about yourself answer builder](https://debugyourcareer.in/tools/tell-me-about-yourself-builder): Builds a present-past-future draft from the user's own facts.
 - [Placement preparation planner](https://debugyourcareer.in/tools/placement-planner): A phased week-by-week plan from a target date and weekly study hours.
@@ -28,6 +28,7 @@
 - [ATS Resume for Freshers](https://debugyourcareer.in/blog/ats-resume-for-freshers): Readable formatting and honest job-description keywords, without fake experience.
 - [7 Resume Mistakes Freshers Make](https://debugyourcareer.in/blog/resume-mistakes-freshers-make): Common resume mistakes and how to fix each one.
 - [LinkedIn Profile Tips for Freshers and Students](https://debugyourcareer.in/blog/linkedin-profile-tips-for-freshers): Headline examples, an About section template, projects and skills.
+- [Career Objective for Freshers: Examples and a Formula](https://debugyourcareer.in/blog/career-objective-for-freshers): A two-line fill-in formula and honest examples by degree.
 
 ## Interview guides
 
@@ -41,6 +42,10 @@
 - [Campus Placement Preparation Roadmap](https://debugyourcareer.in/blog/campus-placement-preparation-roadmap): A six-month plan covering aptitude, coding, resume, communication and mock interviews.
 - [Off-Campus Job Search for Freshers](https://debugyourcareer.in/blog/off-campus-job-search-for-freshers): Verify vacancies, tailor applications, request referrals and track interviews weekly.
 - [AI Skills for Freshers](https://debugyourcareer.in/blog/ai-skills-for-freshers): Which AI skills to practise and a four-week preparation plan.
+
+## Policies
+
+- [Privacy notice](https://debugyourcareer.in/privacy): What the site collects, including what the free tools share only if a student opts in, and how to withdraw consent or ask for deletion.
 
 ## Profiles
 

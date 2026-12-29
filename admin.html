@@ -81,6 +81,7 @@
         .b-checkout_abandoned, .b-payment_failed { background: #fff1f1; color: #b42318; }
         .b-paid { background: #e8f8ef; color: #087443; }
         .b-booked { background: #087443; color: #fff; }
+        .b-tool_lead { background: #f3e8ff; color: #6b21a8; }
         .crm select, .crm input, .crm textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 13px; background: #fff; }
         .crm textarea { resize: vertical; min-height: 36px; margin-top: 6px; }
         .crm .saved { color: var(--ok); font-size: 11px; height: 14px; }
@@ -96,6 +97,9 @@
         .timeline-hint { color: var(--muted); font-size: 11px; margin: 8px 0 0; }
         .contact-inquiry { max-width: 340px; margin-top: 8px; overflow-wrap: anywhere; }
         .contact-inquiry p { white-space: pre-wrap; }
+        .tool-data { max-width: 340px; margin-top: 8px; }
+        .tool-data__entry { margin-top: 8px; }
+        .tool-data pre { margin: 4px 0 0; padding: 8px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; background: #f6f7fb; border-radius: 6px; }
         .timeline-list { list-style: none; margin: 12px 0 4px 5px; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
         .timeline-entry { position: relative; margin-bottom: 14px; }
         .timeline-entry:last-child { margin-bottom: 0; }
@@ -277,7 +281,7 @@
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-        import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+        import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc, serverTimestamp, getDocs, where } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
         const ADMIN_EMAIL = 'jaikumar1240@gmail.com';
         const WHATSAPP_BRAND = 'DebugYourCareer';
@@ -291,6 +295,7 @@
             wrong_number: 'Wrong number',
         };
         const FUNNEL_LABELS = {
+            tool_lead: 'Free tool lead',
             new: 'Form filled',
             checkout_started: 'Checkout opened',
             checkout_abandoned: 'Checkout closed',
@@ -309,6 +314,9 @@
             form_submitted: 'Lead form submitted',
             contact_inquiry: 'Website contact inquiry',
             contact_email_failed: 'Contact alert not sent',
+            tool_lead: 'Shared details through a free tool',
+            tool_email_failed: 'Free-tool alert not sent',
+            tool_data_erased: 'Free-tool data erased',
             order_created: 'Order created',
             checkout_opened: 'Checkout opened',
             checkout_closed: 'Checkout closed',
@@ -318,7 +326,21 @@
             reminder_sent: 'Payment reminder sent',
             reminder_clicked: 'Reminder link clicked',
         };
-        const UNPAID = new Set(['new', 'checkout_started', 'checkout_abandoned', 'payment_failed']);
+        const UNPAID = new Set(['new', 'tool_lead', 'checkout_started', 'checkout_abandoned', 'payment_failed']);
+        const TOOL_NAMES = {
+            'resume-builder': 'Resume builder',
+            'resume-checklist': 'Resume checklist',
+            'tell-me-about-yourself-builder': 'Tell-me-about-yourself builder',
+            'placement-planner': 'Placement planner',
+            'interview-rejection-quiz': 'Interview rejection quiz',
+            'linkedin-headline-generator': 'LinkedIn headline generator',
+            'job-application-tracker': 'Job application tracker',
+            'interview-prep-workbook': 'Interview prep workbook',
+            'fresher-resume-template': 'Fresher resume template',
+        };
+        const toolList = (l) => (l.toolLead?.tools || []).map((slug) => TOOL_NAMES[slug] || slug);
+        const toolNames = (l) => toolList(l).join(', ');
+        const joinWords = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '');
         const LOST_REASONS = {
             price: 'Price too high',
             timing: 'Not the right time',
@@ -463,6 +485,7 @@
         let leads = [];
         let payments = [];
         let unsubscribe = null;
+        let adminUser = null;
 
         async function boot() {
             let config;
@@ -492,6 +515,7 @@
             onAuthStateChanged(auth, (user) => {
                 unsubscribe?.();
                 unsubscribe = null;
+                adminUser = null;
                 window.initCatalogAdmin(null);
                 if (!user) return showSignin();
                 if (user.email !== ADMIN_EMAIL) {
@@ -499,6 +523,7 @@
                     showSignin(`${user.email} is not allowed. Sign in as ${ADMIN_EMAIL}.`);
                     return;
                 }
+                adminUser = user;
                 $('signin').classList.add('hidden');
                 $('app').classList.remove('hidden');
                 $('who').classList.remove('hidden');
@@ -615,6 +640,9 @@
             if (l.contactInquiry && !l.planId && !l.planName) {
                 return `Hi ${first}, thanks for your message to ${WHATSAPP_BRAND}! How can I help?`;
             }
+            if (l.toolLead && !l.planId && !l.planName) {
+                return `Hi ${first}, this is from ${WHATSAPP_BRAND}. You used our free ${joinWords(toolList(l))} and asked us to get in touch. Happy to go through it with you. When is a good time to talk?`;
+            }
             const plan = l.planName || 'session';
             if (l.status === 'paid') return `Hi ${first}, thanks for booking the ${plan} with ${WHATSAPP_BRAND}! Your payment is confirmed — please pick your slot here so we can get started.`;
             if (l.status === 'booked') return `Hi ${first}, this is from ${WHATSAPP_BRAND}. Looking forward to your ${plan}!`;
@@ -634,6 +662,24 @@
                     <div>${delivery('Meta', payment.metaDelivery)}</div>
                     <div>${delivery('GA4', payment.ga4Delivery)}</div></li>`;
             }).join('')}</ul></details>`;
+        }
+
+        // What a student chose to share through a free tool. Fetched only when the admin asks.
+        let toolData = {};
+        function toolDataDetails(l) {
+            if (!l.toolLead) return '';
+            const loaded = toolData[l.id];
+            let body = '';
+            if (loaded === 'loading') body = '<p class="sub">Loading…</p>';
+            else if (loaded === 'error') body = '<p class="sub">Could not load. Check Firestore access and try again.</p>';
+            else if (Array.isArray(loaded)) {
+                body = loaded.length ? loaded.map((s) => `<div class="tool-data__entry">
+                    <div><strong>${esc(TOOL_NAMES[s.tool] || s.tool)}</strong> <span class="sub">${esc(fmtDate(toDate(s.createdAt)))} · Consent notice ${esc(s.consent?.version)}</span></div>
+                    <pre>${esc(JSON.stringify(s.data ?? {}, null, 2))}</pre></div>`).join('') : '<p class="sub">Nothing saved.</p>';
+            }
+            return `<div class="tool-data" data-section="tool-data">
+                <div class="actions"><button type="button" class="btn btn--sm btn--log" data-load-tool-data="${esc(l.id)}">${Array.isArray(loaded) ? 'Reload' : 'Show what they entered'}</button>
+                <button type="button" class="btn btn--sm btn--log" data-erase-tool="${esc(l.id)}">Erase tool data</button></div>${body}</div>`;
         }
 
         function timelineDetails(l) {
@@ -707,6 +753,7 @@
                 </td>
                 <td>
                     <div>${esc(l.planName || (l.contactInquiry ? 'Contact inquiry' : ''))} <span class="sub">${l.price ? rupees(l.price) : ''}</span></div>
+                    ${toolList(l).length ? `<div class="sub">Free tools: ${esc(toolNames(l))}</div>` : ''}
                     <div style="margin-top:4px"><span class="badge b-${esc(status)}">${esc(FUNNEL_LABELS[status] || status)}</span></div>
                     ${l.totalPaid ? `<div class="sub">Paid ${rupees(l.totalPaid)}</div>` : ''}
                     ${bookingDetails(l)}
@@ -716,6 +763,7 @@
                         <div class="sub">${esc(l.contactInquiry.name)} · ${esc(l.contactInquiry.email)}</div>
                         <p>${esc(l.contactInquiry.message)}</p>
                     </details>` : ''}
+                    ${toolDataDetails(l)}
                     ${timelineDetails(l)}
                 </td>
                 <td>
@@ -790,6 +838,43 @@
             }
         }
 
+        async function loadToolData(id) {
+            toolData[id] = 'loading';
+            render();
+            try {
+                const snap = await getDocs(query(collection(db, 'toolSubmissions'), where('leadId', '==', id), limit(20)));
+                toolData[id] = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (toDate(b.createdAt)?.getTime() || 0) - (toDate(a.createdAt)?.getTime() || 0));
+            } catch {
+                toolData[id] = 'error';
+            }
+            render();
+        }
+
+        async function eraseToolData(id) {
+            const lead = leads.find((l) => l.id === id);
+            if (!lead || !adminUser) return;
+            if (!confirm(`Erase everything ${lead.name} entered in the free tools? Payment and booking records are kept. A lead that came only from a free tool is deleted. This cannot be undone.`)) return;
+            try {
+                const res = await fetch(`/api/admin/leads/${encodeURIComponent(id)}/erase-tool-data`, {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${await adminUser.getIdToken()}` },
+                });
+                if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
+                delete toolData[id];
+                render();
+            } catch (err) {
+                alert(`Could not erase: ${err.message}`);
+            }
+        }
+
+        $('rows').addEventListener('click', (e) => {
+            const load = e.target.closest?.('button[data-load-tool-data]');
+            if (load) { loadToolData(load.dataset.loadToolData); return; }
+            const erase = e.target.closest?.('button[data-erase-tool]');
+            if (erase) eraseToolData(erase.dataset.eraseTool);
+        });
+
         $('rows').addEventListener('click', (e) => {
             const button = e.target.closest?.('button[data-log], button[data-followup]');
             if (!button) return;
@@ -818,6 +903,7 @@
             const cols = [
                 ['Name', (l) => l.name], ['Phone', (l) => (l.phone ? `+91${l.phone}` : '')], ['Email', (l) => l.email],
                 ['Current status', (l) => STUDENT_STATUS[l.currentStatus] || ''], ['Plan', (l) => l.planName], ['Price', (l) => l.price],
+                ['Free tools used', toolNames],
                 ['Funnel stage', (l) => FUNNEL_LABELS[l.status] || l.status], ['Total paid', (l) => l.totalPaid || 0],
                 ['CRM status', (l) => CRM_STATUSES[l.crmStatus || 'new']], ['Next follow-up', (l) => l.nextFollowUp || ''], ['Notes', (l) => l.notes || ''],
                 ['Contact attempts', (l) => l.contactAttempts || 0], ['First contacted', (l) => iso(l.firstContactedAt)],

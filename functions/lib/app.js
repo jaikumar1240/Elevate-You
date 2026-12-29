@@ -2,7 +2,7 @@
 
 const crypto = require('crypto');
 const express = require('express');
-const { validateLead, isLeadId, clean } = require('./validate');
+const { validateLead, validateToolLead, isLeadId, clean } = require('./validate');
 const { CURRENCY } = require('./config');
 const { REMINDER_DELAY_MS } = require('./reminders');
 const { defaultCatalog, readCatalog, publicCatalog, validateCatalog, catalogChanges } = require('./catalog');
@@ -45,6 +45,7 @@ function safeEqual(a, b) {
 function createApp(deps) {
     const { db, FieldValue, getConfig, createRazorpay, sendMetaEvent, sendAlert, createBookingUrl } = deps;
     const leads = () => db.collection('leads');
+    const toolSubmissions = () => db.collection('toolSubmissions');
     const orders = () => db.collection('orders');
     const payments = () => db.collection('payments');
 
@@ -90,6 +91,29 @@ function createApp(deps) {
 
     router.get('/admin/catalog', requireAdmin, async (req, res) => {
         res.set('Cache-Control', 'no-store').json(await readCatalog(db));
+    });
+
+    // Honours a withdrawal or deletion request: removes what a student shared
+    // through the tools. Payment and booking records are kept for accounting.
+    router.post('/admin/leads/:leadId/erase-tool-data', requireAdmin, async (req, res) => {
+        const { leadId } = req.params;
+        if (!isLeadId(leadId)) return res.status(400).json({ error: 'Invalid lead.' });
+        const ref = leads().doc(leadId);
+        const snap = await ref.get();
+        if (!snap.exists) return res.status(404).json({ error: 'Lead not found.' });
+        const stored = await toolSubmissions().where('leadId', '==', leadId).get();
+        await Promise.all(stored.docs.map((item) => item.ref.delete()));
+        const lead = snap.data();
+        const toolOnly = lead.status === 'tool_lead' && !lead.planId && !lead.contactInquiry && !lead.totalPaid;
+        if (toolOnly) {
+            await ref.delete();
+        } else {
+            await ref.update({
+                toolLead: FieldValue.delete(), toolLastAt: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp(),
+                history: FieldValue.arrayUnion(historyEntry('tool_data_erased', { by: req.adminEmail, submissions: stored.size })),
+            });
+        }
+        res.json({ erased: stored.size, leadDeleted: toolOnly });
     });
 
     router.post('/admin/catalog', requireAdmin, async (req, res) => {
@@ -300,6 +324,64 @@ function createApp(deps) {
     });
 
     // ---------------------------------------------------------------------
+    // POST /tool-lead — a student opted in to share their details and what
+    // they entered in a free tool. Never starts checkout, never goes to Meta.
+    // ---------------------------------------------------------------------
+    router.post('/tool-lead', rateLimiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+        const body = req.body || {};
+        if (body.website) return res.status(400).json({ error: 'Invalid submission' });
+        const { errors, lead: input, tool, consent, data, tooLarge } = validateToolLead(body);
+        if (Object.keys(errors).length) return res.status(400).json({ error: Object.values(errors).join('. '), fields: errors });
+        if (tooLarge) return res.status(413).json({ error: 'That is more than we can save. Please shorten what you entered.' });
+
+        const { name, email, phone, attribution } = input;
+        const leadId = `91${phone}`;
+        const ref = leads().doc(leadId);
+        const client = { ip: clientIp(req), userAgent: clean(req.headers['user-agent'], 400) };
+        const firstForTool = await db.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            const prev = snap.exists ? snap.data().toolLead || {} : {};
+            const tools = prev.tools || [];
+            const activity = {
+                toolLead: { tools: tools.includes(tool) ? tools : [...tools, tool], lastTool: tool, count: (prev.count || 0) + 1 },
+                toolLastAt: FieldValue.serverTimestamp(),
+                updatedAt: FieldValue.serverTimestamp(),
+                submissions: FieldValue.increment(1),
+                history: FieldValue.arrayUnion(historyEntry('tool_lead', { tool })),
+            };
+            if (snap.exists) {
+                tx.update(ref, activity);
+            } else {
+                tx.set(ref, {
+                    ...activity, name, email, phone, attribution, currentStatus: '',
+                    status: 'tool_lead', crmStatus: 'new', notes: '', paidCount: 0, totalPaid: 0,
+                    createdAt: FieldValue.serverTimestamp(),
+                });
+            }
+            tx.set(toolSubmissions().doc(crypto.randomUUID()), {
+                leadId, tool, data, contact: { name, email }, consent: { ...consent, at: new Date().toISOString() },
+                client, attribution, createdAt: FieldValue.serverTimestamp(),
+            });
+            return !tools.includes(tool);
+        });
+
+        if (firstForTool) {
+            const cfg = getConfig();
+            const notification = await sendAlert({
+                adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl,
+                subject: `🆕 Free tool lead — ${name} (${tool})`,
+                rows: [['Name', name], ['Phone', phone], ['Email', email], ['Tool', tool],
+                    ['Source', attribution.utm_source || (attribution.fbclid ? 'facebook' : attribution.gclid ? 'google' : 'direct')]],
+            });
+            if (!notification.ok) {
+                console.warn('Tool lead saved but admin email was not sent', { skipped: Boolean(notification.skipped) });
+                await ref.update({ history: FieldValue.arrayUnion(historyEntry('tool_email_failed')) });
+            }
+        }
+        res.status(201).json({ received: true });
+    });
+
+    // ---------------------------------------------------------------------
     // POST /lead — capture lead, fire Lead (CAPI), alert, create Razorpay order
     // ---------------------------------------------------------------------
     router.post('/lead', rateLimiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
@@ -349,7 +431,7 @@ function createApp(deps) {
                     // One reminder per lead; a fresh attempt pushes it back.
                     ...(!alreadyPaid && !prev.reminderSentAt && !prev.reminderClaimedAt ? { reminderDueAt } : {}),
                 });
-                return Boolean(prev.contactInquiry && !prev.planId);
+                return Boolean((prev.contactInquiry || prev.toolLead) && !prev.planId);
             }
             tx.set(ref, {
                 ...common,

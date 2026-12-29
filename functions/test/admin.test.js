@@ -454,3 +454,57 @@ test('CRM CSV export includes contact activity and lost reason', () => {
     assert.match(header, /"Contact attempts","First contacted","Last contacted","Last outcome","Lost reason"/);
     assert.match(row, /"2","2025-01-01T10:04:00.000Z","2025-01-02T10:00:00.000Z","No answer","Price too high"/);
 });
+
+test('CRM treats a free-tool lead as an open lead to contact, named by the tools used, with a message that refers to them', () => {
+    const context = loadCrm();
+    const lead = "{ id: 'l', name: 'Asha Nair', phone: '9876543210', email: 'a@b.co', status: 'tool_lead', crmStatus: 'new', createdAt: new Date(Date.now() - 5 * 60000), toolLead: { tools: ['resume-builder', 'placement-planner'], lastTool: 'placement-planner', count: 2 } }";
+    assert.equal(vm.runInContext("FUNNEL_LABELS.tool_lead", context), 'Free tool lead');
+    assert.equal(vm.runInContext("UNPAID.has('tool_lead')", context), true, 'an unpaid-stage filter must still list it');
+    assert.ok(vm.runInContext(`priorityScore(${lead})`, context) >= 70, 'fresh and uncontacted ranks like any new lead');
+
+    assert.equal(vm.runInContext(`toolNames(${lead})`, context), 'Resume builder, Placement planner');
+    const text = vm.runInContext(`waText(${lead})`, context);
+    assert.match(text, /free Resume builder and Placement planner/i);
+    assert.doesNotMatch(text, /payment|booking|slot/i);
+
+    const markup = vm.runInContext(`row(${lead})`, context);
+    assert.match(markup, /Free tools: Resume builder, Placement planner/);
+    assert.match(markup, /class="badge b-tool_lead">Free tool lead</);
+    assert.match(vm.runInContext("toCsv([" + lead + "])", context), /"Free tools used"/);
+    assert.doesNotMatch(vm.runInContext("row({ id: 'p', name: 'P', status: 'new', crmStatus: 'new', createdAt: new Date() })", context), /Free tools:/);
+});
+
+test('CRM shows what a student entered in a tool only on request, escaped, with the consent record and an erase option', () => {
+    const context = loadCrm();
+    const lead = "{ id: '919876543210', name: 'Asha', status: 'tool_lead', toolLead: { tools: ['resume-builder'], count: 1 } }";
+    const before = vm.runInContext(`toolDataDetails(${lead})`, context);
+    assert.match(before, /data-load-tool-data="919876543210"/);
+    assert.match(before, /data-erase-tool="919876543210"/);
+    assert.doesNotMatch(before, /<pre/, 'nothing is fetched or shown until the admin asks');
+    assert.equal(vm.runInContext("toolDataDetails({ id: 'p', name: 'P', status: 'new' })", context), '', 'ordinary leads have no tool data section');
+
+    vm.runInContext(`toolData['919876543210'] = [{
+        id: 's1', tool: 'resume-builder', createdAt: new Date('2026-12-29T10:00:00Z'),
+        consent: { version: '2026-12-29', text: 'I agree <b>x</b>', at: new Date('2026-12-29T10:00:00Z') },
+        data: { action: 'docx', resume: { name: '<img src=x onerror=alert(1)>' } },
+    }];`, context);
+    const after = vm.runInContext(`toolDataDetails(${lead})`, context);
+    assert.match(after, /Resume builder/);
+    assert.match(after, /Consent notice 2026-12-29/);
+    assert.match(after, /&lt;img src=x onerror=alert\(1\)&gt;/);
+    assert.doesNotMatch(after, /<img|<b>x/);
+    assert.match(after, /data-erase-tool="919876543210"/);
+
+    vm.runInContext("toolData['919876543210'] = 'error';", context);
+    assert.match(vm.runInContext(`toolDataDetails(${lead})`, context), /Could not load/);
+    vm.runInContext("toolData['919876543210'] = [];", context);
+    assert.match(vm.runInContext(`toolDataDetails(${lead})`, context), /Nothing saved/);
+
+    assert.match(vm.runInContext(`row(${lead})`, context), /data-load-tool-data="919876543210"/, 'the section is part of the lead row');
+    const html = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
+    assert.match(html, /import \{[^}]*\bgetDocs\b[^}]*\bwhere\b[^}]*\} from 'https:\/\/www\.gstatic\.com\/firebasejs\/[^']*firebase-firestore\.js'/);
+    assert.match(html, /where\('leadId', '==', id\)/);
+    assert.match(html, /\/api\/admin\/leads\/\$\{encodeURIComponent\(id\)\}\/erase-tool-data/);
+    assert.match(html, /Authorization: `Bearer \$\{await adminUser\.getIdToken\(\)\}`/);
+    assert.match(html, /confirm\(`Erase everything/, 'erasing asks for confirmation first');
+});

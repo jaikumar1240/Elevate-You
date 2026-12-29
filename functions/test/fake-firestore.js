@@ -39,6 +39,7 @@ function createDb() {
             return { id, exists: !!data, data: () => data && { ...data } };
         },
         async set(data) { store.set(`${col}/${id}`, apply({}, data)); },
+        async delete() { store.delete(`${col}/${id}`); },
         async update(data) {
             const key = `${col}/${id}`;
             if (!store.has(key)) throw new Error(`NOT_FOUND ${key}`);

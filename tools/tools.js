@@ -232,9 +232,19 @@
             .sort((a, b) => (a.followUp < b.followUp ? -1 : a.followUp > b.followUp ? 1 : 0));
     }
 
+    /** The only thing the tracker ever offers to share: how many applications, by status. */
+    function trackerSummary(rows) {
+        const byStatus = {};
+        rows.forEach((row) => {
+            const key = String(row.status || '').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 40);
+            if (key) byStatus[key] = (byStatus[key] || 0) + 1;
+        });
+        return { applications: rows.length, byStatus };
+    }
+
     const api = {
         buildIntroAnswer, RESUME_CHECKS, scoreResumeChecklist, planPlacement, REJECTION_BLOCKERS, REJECTION_QUESTIONS, diagnoseRejection, buildHeadlines,
-        TRACKER_COLUMNS, TRACKER_STATUSES, trackerToCsv, parseTrackerCsv, followUpsDue,
+        TRACKER_COLUMNS, TRACKER_STATUSES, trackerToCsv, parseTrackerCsv, followUpsDue, trackerSummary,
     };
 
     function initUi(doc, win) {
@@ -297,12 +307,16 @@
             let sent = false;
             return () => { if (!sent) { sent = true; track('tool_result'); } };
         })();
+        // Tells the optional lead card what was produced; nothing leaves the page unless the student ticks consent and sends it.
+        const share = (data) => { doc.dispatchEvent(new win.CustomEvent('dyc:tool-output', { detail: { data } })); };
 
         doc.addEventListener('click', (event) => {
             const target = event.target.closest ? event.target.closest('[data-tool-cta], [data-tool-download]') : null;
             if (!target) return;
             if (target.hasAttribute('data-tool-download')) {
-                track('tool_download', { file_name: (target.getAttribute('href') || '').split('/').pop() });
+                const file = (target.getAttribute('href') || '').split('/').pop();
+                track('tool_download', { file_name: file });
+                share({ downloaded: file });
             } else {
                 track('tool_cta_click', { destination: target.getAttribute('href') });
             }
@@ -330,6 +344,7 @@
                     result.warnings.forEach((warning) => list.appendChild(make('li', warning)));
                     showPanel(panel);
                     onFirstUse();
+                    share({ inputs: Object.fromEntries(new FormData(form)), answer: result.text });
                 });
                 form.addEventListener('reset', () => { root.querySelector('[data-result]').hidden = true; showError(root, ''); });
                 root.querySelector('[data-copy="text"]').addEventListener('click', (event) => copy(out(root, 'text').textContent, event.currentTarget));
@@ -358,6 +373,7 @@
                             list.appendChild(item);
                         });
                         onFirstUse();
+                        share({ checked, passed: result.passed, total: result.total });
                     }
                 };
                 form.addEventListener('change', update);
@@ -388,6 +404,7 @@
                     });
                     showPanel(panel);
                     onFirstUse();
+                    share({ targetDate: form.elements.target.value, hoursPerWeek: Number(form.elements.hours.value), weeks: plan.weeks });
                 });
             },
 
@@ -430,6 +447,7 @@
                     }
                     showPanel(panel);
                     onFirstUse();
+                    share({ answers, primary: result.primary, secondary: result.secondary });
                 });
                 form.addEventListener('reset', () => { root.querySelector('[data-result]').hidden = true; showError(root, ''); });
             },
@@ -462,6 +480,7 @@
                     });
                     showPanel(panel);
                     onFirstUse();
+                    share({ inputs: Object.fromEntries(new FormData(form)), options: result.options.map((option) => option.text) });
                 });
                 form.addEventListener('reset', () => { root.querySelector('[data-result]').hidden = true; showError(root, ''); });
             },
@@ -509,7 +528,7 @@
                             option.selected = status === row.status;
                             select.appendChild(option);
                         });
-                        select.addEventListener('change', () => { row.status = select.value; save(); renderDue(); });
+                        select.addEventListener('change', () => { row.status = select.value; save(); renderDue(); share(trackerSummary(rows)); });
                         statusCell.appendChild(select);
                         tr.appendChild(statusCell);
                         tr.appendChild(make('td', row.applied ? formatDate(row.applied) : ''));
@@ -519,7 +538,7 @@
                         const remove = make('button', 'Remove', 'tool-btn tool-btn--ghost');
                         remove.type = 'button';
                         remove.setAttribute('aria-label', `Remove ${row.company}`);
-                        remove.addEventListener('click', () => { rows.splice(index, 1); save(); render(); });
+                        remove.addEventListener('click', () => { rows.splice(index, 1); save(); render(); share(trackerSummary(rows)); });
                         actions.appendChild(remove);
                         tr.appendChild(actions);
                         body.appendChild(tr);
@@ -552,6 +571,7 @@
                     form.elements.status.value = 'Applied';
                     render();
                     onFirstUse();
+                    share(trackerSummary(rows));
                 });
                 root.querySelector('[data-export]').addEventListener('click', () => {
                     if (!rows.length) { showError(root, 'Add an application before exporting.'); return; }
@@ -578,6 +598,7 @@
                         rows = imported.concat(rows).slice(0, MAX_ROWS);
                         save();
                         render();
+                        share(trackerSummary(rows));
                     };
                     reader.readAsText(file);
                     event.target.value = '';
@@ -590,7 +611,7 @@
             },
 
             workbook(root) {
-                root.querySelector('[data-print]').addEventListener('click', () => { track('tool_result', { action: 'print' }); win.print(); });
+                root.querySelector('[data-print]').addEventListener('click', () => { track('tool_result', { action: 'print' }); share({ action: 'print' }); win.print(); });
             },
         };
 

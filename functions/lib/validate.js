@@ -60,4 +60,47 @@ function isLeadId(id) {
     return typeof id === 'string' && /^91[6-9]\d{9}$/.test(id);
 }
 
-module.exports = { validateLead, normalizePhone, isEmail, isLeadId, clean, LEAD_STATUSES };
+/** Slugs of the pages under /tools/ that can send a consented lead. */
+const TOOL_SLUGS = [
+    'resume-builder', 'resume-checklist', 'tell-me-about-yourself-builder', 'placement-planner',
+    'interview-rejection-quiz', 'linkedin-headline-generator', 'job-application-tracker',
+    'interview-prep-workbook', 'fresher-resume-template',
+];
+/** Bump whenever the consent wording in tools/lead.js changes. */
+const TOOL_CONSENT_VERSION = '2026-12-29';
+
+const TOOL_DATA_LIMITS = { maxDepth: 5, maxString: 5000, maxItems: 100, maxKeys: 60, maxJson: 100000 };
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Keeps only plain JSON-like data, bounded in depth, size and key names. */
+function sanitizeToolValue(value, depth = 0) {
+    const limits = TOOL_DATA_LIMITS;
+    if (depth > limits.maxDepth) return undefined;
+    if (value === null || typeof value === 'boolean') return value;
+    if (typeof value === 'string') return value.slice(0, limits.maxString);
+    if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+    if (Array.isArray(value)) return value.slice(0, limits.maxItems).map((item) => sanitizeToolValue(item, depth + 1)).filter((item) => item !== undefined);
+    if (typeof value !== 'object') return undefined;
+    const out = {};
+    for (const [key, item] of Object.entries(value).slice(0, limits.maxKeys)) {
+        if (UNSAFE_KEYS.has(key) || !/^[A-Za-z0-9_-]{1,40}$/.test(key)) continue;
+        const clean = sanitizeToolValue(item, depth + 1);
+        if (clean !== undefined) out[key] = clean;
+    }
+    return out;
+}
+
+/** Validates a lead sent from a free tool. Returns { errors, lead, tool, consent, data, tooLarge }. */
+function validateToolLead(body = {}) {
+    const { errors, lead } = validateLead(body);
+    const tool = TOOL_SLUGS.includes(body.tool) ? body.tool : '';
+    if (!tool) errors.tool = 'Unknown tool';
+    const text = clean(body.consentText, 1000);
+    if (body.consentVersion !== TOOL_CONSENT_VERSION || !text) errors.consent = 'Please reload the page and accept the latest notice';
+    const isObject = body.data && typeof body.data === 'object' && !Array.isArray(body.data);
+    const data = isObject ? sanitizeToolValue(body.data) : {};
+    const tooLarge = JSON.stringify(data).length > TOOL_DATA_LIMITS.maxJson;
+    return { errors, lead, tool, consent: { version: TOOL_CONSENT_VERSION, text }, data, tooLarge };
+}
+
+module.exports = { validateLead, validateToolLead, normalizePhone, isEmail, isLeadId, clean, LEAD_STATUSES, TOOL_SLUGS, TOOL_CONSENT_VERSION };

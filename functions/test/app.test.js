@@ -3,7 +3,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const { createApp } = require('../lib/app');
+const { TOOL_CONSENT_VERSION } = require('../lib/validate');
 const { createDb, FieldValue } = require('./fake-firestore');
 
 const SECRET = 'rzp_secret';
@@ -117,6 +120,112 @@ test('a contact inquiry remains saved on an existing buyer when the alert fails'
     assert.deepEqual(lead.history.map(({ type }) => type), ['contact_inquiry', 'contact_email_failed']);
 });
 
+test('tool leads are rejected without consent, a known tool or valid contact details, before any write', async (ctx) => {
+    const patches = [
+        { website: 'bot' }, { consent: false }, { consent: undefined }, { consentVersion: '2020-01-01' },
+        { consentText: '  ' }, { tool: 'not-a-tool' }, { tool: undefined }, { phone: '12345' }, { email: 'nope' }, { name: 'A' },
+    ];
+    for (let start = 0; start < patches.length; start += 5) {
+        const t = await setup();
+        for (const patch of patches.slice(start, start + 5)) {
+            const result = await t.post('/api/tool-lead', { ...validToolLead, ...patch });
+            assert.equal(result.status, 400, JSON.stringify(patch));
+        }
+        assert.equal(t.db.store.size, 0);
+        assert.equal(t.calls.alerts.length, 0);
+        t.close();
+    }
+});
+
+test('tool lead data is bounded and cleaned before it is stored', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const data = {
+        text: 'x'.repeat(6000), list: Array.from({ length: 150 }, (_, i) => i), 'bad key!': 1, ['__proto__']: { polluted: true },
+        nested: { a: { b: { c: { d: { e: { f: 1 } } } } } }, ok: true, nothing: null, score: 7.5,
+    };
+    const result = await t.post('/api/tool-lead', { ...validToolLead, data });
+    assert.equal(result.status, 201);
+    const [saved] = toolSubmissions(t);
+    assert.equal(saved.data.text.length, 5000);
+    assert.equal(saved.data.list.length, 100);
+    assert.equal(Object.keys(saved.data).includes('bad key!'), false);
+    assert.equal(Object.prototype.hasOwnProperty.call(saved.data, '__proto__'), false);
+    assert.deepEqual(saved.data.nested, { a: { b: { c: { d: {} } } } }, 'anything nested deeper than five levels is dropped');
+    assert.deepEqual([saved.data.ok, saved.data.nothing, saved.data.score], [true, null, 7.5]);
+
+    for (const bad of ['a string', ['array'], 42]) {
+        const response = await t.post('/api/tool-lead', { ...validToolLead, phone: '9123456780', data: bad });
+        assert.equal(response.status, 201);
+        assert.deepEqual(toolSubmissions(t).at(-1).data, {}, 'data that is not an object is stored as empty');
+    }
+    const huge = await t.post('/api/tool-lead', { ...validToolLead, phone: '9123456781', data: { a: 'x'.repeat(5000), b: Array.from({ length: 17 }, () => 'y'.repeat(5000)), c: Array.from({ length: 17 }, () => 'z'.repeat(5000)) } });
+    assert.equal(huge.status, 413);
+    assert.equal(t.db.store.has('leads/919123456781'), false, 'nothing is saved when the data is too large');
+});
+
+test('a tool lead keeps an existing buyer\'s funnel and payment record intact', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const path = 'leads/919876543210';
+    t.db.store.set(path, { name: 'Asha V', email: 'buyer@example.com', phone: '9876543210', status: 'booked', crmStatus: 'converted', planId: 'mock', totalPaid: 349, paidCount: 1, notes: 'called' });
+    await t.post('/api/tool-lead', validToolLead);
+    await t.post('/api/tool-lead', { ...validToolLead, tool: 'placement-planner', data: { hoursPerWeek: 10 } });
+    await t.post('/api/tool-lead', { ...validToolLead, tool: 'placement-planner', data: { hoursPerWeek: 12 } });
+
+    const lead = t.db.store.get(path);
+    assert.deepEqual([lead.status, lead.crmStatus, lead.planId, lead.totalPaid, lead.notes, lead.email], ['booked', 'converted', 'mock', 349, 'called', 'buyer@example.com']);
+    assert.deepEqual(lead.toolLead.tools, ['resume-builder', 'placement-planner']);
+    assert.equal(lead.toolLead.count, 3);
+    assert.equal(toolSubmissions(t).length, 3, 'every consented submission is kept as its own record');
+    assert.equal(t.calls.alerts.length, 2, 'the admin is alerted once per tool, not on every resubmission');
+});
+
+test('a tool lead does not consume the first booking-form conversion', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    await t.post('/api/tool-lead', { ...validToolLead, phone: '+91 98765-43210' });
+
+    const checkout = await t.post('/api/lead', validLead);
+    assert.equal(checkout.status, 200);
+    assert.equal(checkout.body.isNew, true, 'the first real booking attempt still counts as a Lead for ad optimisation');
+    assert.equal(t.calls.meta.length, 1);
+    assert.equal(t.db.store.get('leads/919876543210').status, 'checkout_started');
+    assert.equal((await t.post('/api/lead', validLead)).body.isNew, false);
+});
+
+test('the notice version the browser sends matches the one the server requires', () => {
+    const lead = fs.readFileSync(path.join(__dirname, '..', '..', 'tools', 'lead.js'), 'utf8');
+    assert.ok(lead.includes(`CONSENT_VERSION = '${TOOL_CONSENT_VERSION}'`), 'tools/lead.js and functions/lib/validate.js must change their consent version together');
+});
+
+test('an admin can erase what a student shared through the tools while payment records stay', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    await t.post('/api/tool-lead', validToolLead);
+    await t.post('/api/tool-lead', { ...validToolLead, phone: '9123456780' });
+    t.db.store.set('leads/919123456780', { ...t.db.store.get('leads/919123456780'), status: 'booked', planId: 'mock', totalPaid: 349 });
+    const erase = (id, token) => t.post(`/api/admin/leads/${id}/erase-tool-data`, {}, token ? { Authorization: `Bearer ${token}` } : {});
+
+    assert.equal((await erase('919876543210')).status, 401);
+    assert.equal((await erase('919876543210', 'visitor')).status, 403);
+    assert.equal((await erase('not-an-id', 'admin')).status, 400);
+    assert.equal((await erase('919000000000', 'admin')).status, 404);
+    assert.equal(toolSubmissions(t).length, 2, 'nothing is erased without an admin sign-in');
+
+    const pure = await erase('919876543210', 'admin');
+    assert.deepEqual(pure.body, { erased: 1, leadDeleted: true });
+    assert.equal(t.db.store.has('leads/919876543210'), false, 'a lead that exists only because of a tool is deleted completely');
+    assert.deepEqual(toolSubmissions(t).map((item) => item.leadId), ['919123456780']);
+
+    const buyer = await erase('919123456780', 'admin');
+    assert.deepEqual(buyer.body, { erased: 1, leadDeleted: false });
+    const lead = t.db.store.get('leads/919123456780');
+    assert.deepEqual([lead.status, lead.planId, lead.totalPaid, lead.toolLead, lead.toolLastAt], ['booked', 'mock', 349, undefined, undefined]);
+    assert.equal(lead.history.at(-1).type, 'tool_data_erased');
+    assert.equal(toolSubmissions(t).length, 0);
+});
+
 test('contact inquiries reject spam and invalid input before CRM or email writes', async (ctx) => {
     const t = await setup();
     ctx.after(t.close);
@@ -126,6 +235,46 @@ test('contact inquiries reject spam and invalid input before CRM or email writes
     }
     assert.equal(t.db.store.size, 0);
     assert.equal(t.calls.alerts.length, 0);
+});
+
+const validToolLead = {
+    name: 'Asha Verma', phone: '+91 98765-43210', email: 'Asha@Example.com',
+    consent: true, consentVersion: TOOL_CONSENT_VERSION, consentText: 'I agree that DebugYourCareer may contact me about my resume.',
+    tool: 'resume-builder', data: { template: 'modern', resume: { name: 'Asha Verma', skills: 'Java, SQL' } },
+    attribution: { utm_source: 'google', evil: 'x' },
+};
+const toolSubmissions = (t) => [...t.db.store.entries()].filter(([key]) => key.startsWith('toolSubmissions/')).map(([, value]) => value);
+
+test('a consented tool lead is saved to the CRM with what was entered, without checkout, ads or reminders', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const result = await t.post('/api/tool-lead', validToolLead);
+
+    assert.equal(result.status, 201);
+    assert.deepEqual(result.body, { received: true });
+    const lead = t.db.store.get('leads/919876543210');
+    assert.equal(lead.status, 'tool_lead');
+    assert.equal(lead.crmStatus, 'new');
+    assert.equal(lead.email, 'asha@example.com');
+    assert.deepEqual(lead.toolLead.tools, ['resume-builder']);
+    assert.equal(lead.toolLead.lastTool, 'resume-builder');
+    assert.deepEqual(lead.attribution, { utm_source: 'google' });
+    assert.deepEqual(lead.history.map(({ type }) => type), ['tool_lead']);
+    assert.equal(lead.planId, undefined);
+    assert.equal(lead.reminderDueAt, undefined, 'a free-tool user must not get an unpaid-checkout reminder');
+
+    const [saved, ...others] = toolSubmissions(t);
+    assert.equal(others.length, 0);
+    assert.equal(saved.leadId, '919876543210');
+    assert.equal(saved.tool, 'resume-builder');
+    assert.deepEqual(saved.data, validToolLead.data);
+    assert.equal(saved.consent.version, TOOL_CONSENT_VERSION);
+    assert.equal(saved.consent.text, validToolLead.consentText, 'the exact wording the student agreed to is kept as proof of consent');
+
+    assert.equal(t.calls.orders.length, 0);
+    assert.equal(t.calls.meta.length, 0, 'tool details are never sent to Meta: the consent covers follow-up, not ad matching');
+    assert.equal(t.calls.alerts.length, 1);
+    assert.deepEqual(Object.fromEntries(t.calls.alerts[0].rows), { Name: 'Asha Verma', Phone: '9876543210', Email: 'asha@example.com', Tool: 'resume-builder', Source: 'google' });
 });
 
 test('public catalog exposes the initial purchasable plans without caching', async (ctx) => {

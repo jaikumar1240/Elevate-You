@@ -185,7 +185,7 @@ The repo is configured for **Firebase Hosting** (`firebase.json`). To deploy:
 firebase deploy
 ```
 
-Pages load the minified `styles.min.css`, `theme.min.css`, `script.min.js`, `motion.min.js`, `blog/blog.min.css`, `tools/tools.min.css` and `tools/tools.min.js`; the resume builder page also loads `tools/resume-builder.min.css` and `tools/resume-builder.min.js`. After editing `styles.css`, `theme.css`, `script.js`, `motion.js`, `blog/blog.css`, `tools/tools.css`, `tools/tools.js`, `tools/resume-builder.css` or `tools/resume-builder.js`, run `npm run build` to regenerate them and bump the `?v=` number in the HTML that loads them before you deploy.
+Pages load the minified `styles.min.css`, `theme.min.css`, `script.min.js`, `motion.min.js`, `blog/blog.min.css`, `tools/tools.min.css` and `tools/tools.min.js`; the tool pages also load `tools/lead.min.js`, and the resume builder page also loads `tools/resume-builder.min.css` and `tools/resume-builder.min.js`. After editing `styles.css`, `theme.css`, `script.js`, `motion.js`, `blog/blog.css`, `tools/tools.css`, `tools/tools.js`, `tools/lead.js`, `tools/resume-builder.css` or `tools/resume-builder.js`, run `npm run build` to regenerate them and bump the `?v=` number in the HTML that loads them before you deploy.
 
 ## Free tools (`/tools/`)
 
@@ -194,11 +194,24 @@ Pages load the minified `styles.min.css`, `theme.min.css`, `script.min.js`, `mot
 - The logic (scoring, planning, CSV handling) is plain functions in `tools/tools.js` and is unit-tested in `functions/test/tools.test.js`; the same file wires up the pages.
 - The resume builder lives in its own files, `tools/resume-builder.js` and `tools/resume-builder.css`, so other tool pages do not load them. Resume data is cleaned in `buildResumeModel`, which feeds the on-screen preview, the print/PDF output, the plain-text copy and a hand-written DOCX export (a store-only ZIP, no libraries). Tests are in `functions/test/resume-builder.test.js`.
 - To add a resume template: add a row to `TEMPLATE_DEFS` in `tools/resume-builder.js` (`[id, name, blurb, bestFor, columns, colour, order, side]`; use `columns` 1 unless it truly needs two) and a `.rb-t-<id>` block in `tools/resume-builder.css`; a test fails if a template has no CSS. Keep the print rules (`@page` A4, `.no-print`) intact.
-- Nothing a student types is sent anywhere. The script renders text with `textContent` only and has no network calls (a test enforces both). The tracker stores its list in the browser's `localStorage`, and the resume builder saves a draft there under `dyc-resume-builder-v1` (on by default; a checkbox turns it off and deletes it, and "Clear all my data" wipes the form and the draft).
-- GA4 events (no typed text): `tool_result` (first successful use on a page), `tool_copy`, `tool_download`, `tool_cta_click`. Each carries `tool_name` (the page). Mark `tool_cta_click` and `tool_result` as key events in GA4 to see which tools lead to bookings. The resume builder also sends the chosen `template` and, for downloads, `file_name` (`resume.pdf` or `resume.docx`), never any resume content.
+- What a student types stays in the browser unless they choose to share it (see "Free-tool leads" below). The tool scripts render text with `textContent` only and have no network calls (a test enforces both); the only network call is the consented submit in `tools/lead.js`. The tracker stores its list in the browser's `localStorage`, and the resume builder saves a draft there under `dyc-resume-builder-v1` (on by default; a checkbox turns it off and deletes it, and "Clear all my data" wipes the form and the draft).
+- GA4 events (no typed text): `tool_result` (first successful use on a page), `tool_copy`, `tool_download`, `tool_cta_click`, `tool_lead_submit` (a student chose to share their details; carries only `tool_name`). Each carries `tool_name` (the page). Mark `tool_lead_submit`, `tool_cta_click` and `tool_result` as key events in GA4 to see which tools lead to contacts and bookings. The resume builder also sends the chosen `template` and, for downloads, `file_name` (`resume.pdf` or `resume.docx`), never any resume content.
 - The site stylesheet styles bare `section`, `h1` and `h2` tags. The resume paper and the builder panes reset those in `tools/resume-builder.css`; keep the reset if you restructure the markup (a test checks it).
 - Each new tool needs a page in `tools/`, a card on `tools/index.html`, an entry in `sitemap.xml` and `llms.txt`, and links from the homepage and at least one related guide (tests check all of these).
 - Keep prices out of tool pages. They link to `/#plans`, so the admin catalog stays the single source of truth.
+
+### Free-tool leads (opt-in CRM capture)
+
+After a tool produces a result, `tools/lead.js` shows an optional card: name, mobile, email and one **unticked** consent box. Nothing is sent until the student ticks it and presses the button; "See exactly what will be sent" shows the payload first. This is deliberate: the tool pages promise that typing stays in the browser, and India's DPDP Act 2023 needs free, specific, informed, unconditional and affirmative consent, which the business must be able to prove.
+
+- **Flow:** each tool announces its output with a `dyc:tool-output` event (`{ data }`, already minimised: the tracker sends only status counts, the workbook and template send only that they were used). `lead.js` keeps it in memory, and on submit POSTs `/api/tool-lead` (`functions/lib/app.js`, rate-limited 5 a minute, honeypot field `website`).
+- **Storage:** the student becomes (or updates) a CRM lead with id `91<phone>`, status `tool_lead`, and `toolLead { tools[], lastTool, count }`. An existing buyer's status, plan, payments and notes are never changed. The full submission (what they entered, the consent wording and version, IP and browser, attribution) goes to the `toolSubmissions` collection, which only the admin can read (`firestore.rules`). It is shown on demand in the admin row ("Show what they entered"), so the live leads query stays small.
+- **Never:** no checkout, no Razorpay order, no payment reminder, and nothing goes to Meta or Google Ads.
+- **Consent version:** `CONSENT_VERSION` in `tools/lead.js` must equal `TOOL_CONSENT_VERSION` in `functions/lib/validate.js` (a test enforces it). Change both, bump the date on `/privacy`, and rebuild whenever the consent wording or what a tool shares changes. The server stores the exact wording the student saw.
+- **Erasure:** the admin row has "Erase tool data" (`POST /api/admin/leads/:id/erase-tool-data`, admin ID token). It deletes that lead's submissions, removes the lead if it exists only because of a free tool, and otherwise keeps payment and booking records.
+- **Adding a tool:** add its slug to `TOOL_SLUGS` in `functions/lib/validate.js` and `TOOL_NAMES` in `admin.html`, call `share(...)` with minimal data, load `lead.min.js` on the page and describe what it shares on `privacy.html`. Tests fail if these drift apart.
+- **Limits:** the mobile number and email are not verified (no OTP), and the age check is a self-declaration. The consent wording and `/privacy` are a draft; have a lawyer review them. The retention period is a business decision (the notice currently says "until you ask us to delete them").
+- Deploying this needs functions, hosting **and** `firestore:rules`.
 
 Alternative targets — Vercel, Heroku, or any static-friendly host — work too. Only `server.js` requires Node; the rest is static.
 
@@ -225,6 +238,27 @@ firebase emulators:exec --project demo-elevate-seo --only hosting \
 ```
 
 Replace port `5000` with the Hosting emulator port if configured differently.
+
+### Social preview cards
+
+Every indexable page declares a 1200×630 JPEG card (`og:image` plus width, height and alt), because WhatsApp,
+LinkedIn and X crop a square image. `assets/og-tools.jpg` is used on `/tools/` and each tool; `assets/og-default.jpg`
+is used everywhere else. A test checks that each page's card exists, is 1.91:1 and stays under 300 KB (WhatsApp
+may skip larger images). To change the wording, edit `design/og-card.html` (excluded from Hosting), serve the repo
+root locally, open `/design/og-card.html?tools` or `?default` at a 1200×630 viewport with a device scale factor of 1,
+and save a JPEG screenshot (quality 90) over the matching file in `assets/`. Social platforms cache previews, so use
+LinkedIn's Post Inspector or Facebook's Sharing Debugger to refresh them.
+
+### After a deploy: tell search engines
+
+Search Console's sitemap and URL Inspection are the authoritative route for Google. For Bing, Yandex and other
+IndexNow participants, the key file at the site root is `ce92cad1a05938978650131d22f6fa34.txt`:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" "https://api.indexnow.org/indexnow?url=https://debugyourcareer.in/tools/resume-builder&key=ce92cad1a05938978650131d22f6fa34"
+```
+
+Run it only after the page is live, once per changed URL. A `200` or `202` means the ping was accepted, not that the page is indexed.
 
 ## License
 

@@ -33,7 +33,8 @@
       "**/package.json",
       "**/package-lock.json",
       "**/*-full.png",
-      "**/*-full.jpg"
+      "**/*-full.jpg",
+      "design/**"
     ],
     "rewrites": [
       {
