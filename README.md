@@ -36,6 +36,8 @@ Then open http://localhost:3000.
 ├── script.js                   # Mobile menu, FAQ toggle, Razorpay fallback
 ├── server.js                   # Express + SQLite API
 ├── admin.html                  # Admin dashboard
+├── tools/                      # Free tools hub and tool pages (tools.js logic + UI, tools.css; resume-builder.js/.css for the resume builder)
+├── downloads/                  # Downloadable DOCX resume template and CSV tracker template
 ├── view_db.py                  # CLI utility to inspect the SQLite DB
 ├── personality_sessions.db     # Local SQLite database (auto-created)
 ├── package.json
@@ -183,7 +185,20 @@ The repo is configured for **Firebase Hosting** (`firebase.json`). To deploy:
 firebase deploy
 ```
 
-Pages load the minified `styles.min.css`, `theme.min.css`, `script.min.js`, `motion.min.js` and `blog/blog.min.css`. After editing `styles.css`, `theme.css`, `script.js`, `motion.js` or `blog/blog.css`, run `npm run build` to regenerate them and bump the `?v=` number in the HTML that loads them before you deploy.
+Pages load the minified `styles.min.css`, `theme.min.css`, `script.min.js`, `motion.min.js`, `blog/blog.min.css`, `tools/tools.min.css` and `tools/tools.min.js`; the resume builder page also loads `tools/resume-builder.min.css` and `tools/resume-builder.min.js`. After editing `styles.css`, `theme.css`, `script.js`, `motion.js`, `blog/blog.css`, `tools/tools.css`, `tools/tools.js`, `tools/resume-builder.css` or `tools/resume-builder.js`, run `npm run build` to regenerate them and bump the `?v=` number in the HTML that loads them before you deploy.
+
+## Free tools (`/tools/`)
+
+`/tools/` is a hub for free, client-side tools that earn search traffic and lead students to the paid services: a **resume builder** (`/tools/resume-builder`), a resume checklist, "Tell me about yourself" builder, placement planner, interview rejection quiz, LinkedIn headline generator, job application tracker, a printable interview workbook and a DOCX resume template. The templates live in `downloads/`.
+
+- The logic (scoring, planning, CSV handling) is plain functions in `tools/tools.js` and is unit-tested in `functions/test/tools.test.js`; the same file wires up the pages.
+- The resume builder lives in its own files, `tools/resume-builder.js` and `tools/resume-builder.css`, so other tool pages do not load them. Resume data is cleaned in `buildResumeModel`, which feeds the on-screen preview, the print/PDF output, the plain-text copy and a hand-written DOCX export (a store-only ZIP, no libraries). Tests are in `functions/test/resume-builder.test.js`.
+- To add a resume template: add a row to `TEMPLATE_DEFS` in `tools/resume-builder.js` (`[id, name, blurb, bestFor, columns, colour, order, side]`; use `columns` 1 unless it truly needs two) and a `.rb-t-<id>` block in `tools/resume-builder.css`; a test fails if a template has no CSS. Keep the print rules (`@page` A4, `.no-print`) intact.
+- Nothing a student types is sent anywhere. The script renders text with `textContent` only and has no network calls (a test enforces both). The tracker stores its list in the browser's `localStorage`, and the resume builder saves a draft there under `dyc-resume-builder-v1` (on by default; a checkbox turns it off and deletes it, and "Clear all my data" wipes the form and the draft).
+- GA4 events (no typed text): `tool_result` (first successful use on a page), `tool_copy`, `tool_download`, `tool_cta_click`. Each carries `tool_name` (the page). Mark `tool_cta_click` and `tool_result` as key events in GA4 to see which tools lead to bookings. The resume builder also sends the chosen `template` and, for downloads, `file_name` (`resume.pdf` or `resume.docx`), never any resume content.
+- The site stylesheet styles bare `section`, `h1` and `h2` tags. The resume paper and the builder panes reset those in `tools/resume-builder.css`; keep the reset if you restructure the markup (a test checks it).
+- Each new tool needs a page in `tools/`, a card on `tools/index.html`, an entry in `sitemap.xml` and `llms.txt`, and links from the homepage and at least one related guide (tests check all of these).
+- Keep prices out of tool pages. They link to `/#plans`, so the admin catalog stays the single source of truth.
 
 Alternative targets — Vercel, Heroku, or any static-friendly host — work too. Only `server.js` requires Node; the rest is static.
 

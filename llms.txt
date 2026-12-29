@@ -9,6 +9,19 @@
 - [Mock interview for freshers](https://debugyourcareer.in/services/mock-interview): Interview practice topics, preparation steps and current plan details.
 - [Career blog](https://debugyourcareer.in/blog/): Practical guides on resumes, interviews and placement preparation for students and freshers.
 
+## Free tools and worksheets
+
+- [Free career tools hub](https://debugyourcareer.in/tools/): Free resume, interview and placement tools for students and freshers. They run in the browser and do not collect what users type.
+- [Free resume builder](https://debugyourcareer.in/tools/resume-builder): Build a resume from 13 templates and download it as a PDF or Word file. No sign-up and no watermark; details stay in the browser.
+- [Fresher resume checklist](https://debugyourcareer.in/tools/resume-checklist): A 12-point self-check of layout, evidence and honesty. It does not produce an ATS score.
+- [Tell me about yourself answer builder](https://debugyourcareer.in/tools/tell-me-about-yourself-builder): Builds a present-past-future draft from the user's own facts.
+- [Placement preparation planner](https://debugyourcareer.in/tools/placement-planner): A phased week-by-week plan from a target date and weekly study hours.
+- [Interview rejection quiz](https://debugyourcareer.in/tools/interview-rejection-quiz): Eight questions that point to a likely blocker, with first steps.
+- [LinkedIn headline generator](https://debugyourcareer.in/tools/linkedin-headline-generator): Three headline options with character counts.
+- [Job application tracker](https://debugyourcareer.in/tools/job-application-tracker): A browser-based tracker with follow-up dates and CSV export.
+- [Printable interview prep workbook](https://debugyourcareer.in/tools/interview-prep-workbook): Fill-in frames for introduction, projects, HR questions and STAR stories.
+- [Fresher resume template](https://debugyourcareer.in/tools/fresher-resume-template): A single-column DOCX template with guidance for each section.
+
 ## Resume guides
 
 - [Fresher Resume With No Experience: Template and Guide](https://debugyourcareer.in/blog/how-to-write-a-fresher-resume): An adaptable template, project examples, formatting tips and a checklist.
