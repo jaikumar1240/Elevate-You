@@ -11,33 +11,31 @@ const { TOOL_SLUGS, TOOL_CONSENT_VERSION } = require(path.join(__dirname, '../li
 const ROOT = path.join(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
-test('the form needs a name, a valid Indian mobile, an email and an explicit tick before anything can be sent', () => {
-    const good = { name: ' Asha Nair ', phone: '+91 98765-43210', email: ' Asha@Example.COM ', consent: true };
+test('the form needs a name, a valid Indian mobile, and an email before anything can be sent', () => {
+    const good = { name: ' Asha Nair ', phone: '+91 98765-43210', email: ' Asha@Example.COM ' };
     const ok = lead.validateForm(good);
     assert.equal(ok.ok, true);
     assert.deepEqual(ok.values, { name: 'Asha Nair', phone: '9876543210', email: 'asha@example.com' });
 
-    const bad = lead.validateForm({ name: 'A', phone: '12345', email: 'nope', consent: false });
+    const bad = lead.validateForm({ name: 'A', phone: '12345', email: 'nope' });
     assert.equal(bad.ok, false);
-    assert.deepEqual(Object.keys(bad.errors), ['name', 'phone', 'email', 'consent']);
+    assert.deepEqual(Object.keys(bad.errors), ['name', 'phone', 'email']);
 
-    assert.equal(lead.validateForm({ ...good, consent: 'true' }).errors.consent, 'Tick the box if you want us to contact you.', 'only a real tick counts, never a truthy string');
     assert.equal(lead.validateForm({ ...good, phone: '0 9876543210' }).ok, true, 'a leading 0 is accepted like the booking form');
 });
 
 test('the payload carries the exact wording the student agreed to, and only the fields the server expects', () => {
-    const form = lead.validateForm({ name: 'Asha Nair', phone: '9876543210', email: 'asha@example.com', consent: true });
+    const form = lead.validateForm({ name: 'Asha Nair', phone: '9876543210', email: 'asha@example.com' });
     const payload = lead.buildPayload({
         values: form.values, tool: 'resume-builder', data: { template: 'classic', skills: ['SQL'] },
         attribution: { utm_source: 'meta', landing_page: '/tools/resume-builder' }, website: '',
     });
     assert.deepEqual(Object.keys(payload).sort(), ['attribution', 'consent', 'consentText', 'consentVersion', 'data', 'email', 'name', 'phone', 'tool', 'website']);
     assert.deepEqual([payload.consent, payload.consentVersion, payload.consentText], [true, lead.CONSENT_VERSION, lead.CONSENT_TEXT]);
-    assert.match(lead.CONSENT_TEXT, /^I am 18 or older and I agree that/, 'children need a parent, which this form cannot verify, so it asks for an adult declaration');
-    assert.match(lead.CONSENT_TEXT, /name, mobile number, email/);
-    assert.match(lead.CONSENT_TEXT, /details I entered in this tool/);
-    assert.match(lead.CONSENT_TEXT, /phone, WhatsApp or email/);
-    assert.match(lead.CONSENT_TEXT, /withdraw/);
+    assert.match(lead.CONSENT_TEXT, /18 or older/, 'children need a parent, which this form cannot verify, so it asks for an adult declaration');
+    assert.match(lead.CONSENT_TEXT, /save these details and what I entered in this tool/);
+    assert.match(lead.CONSENT_TEXT, /phone, WhatsApp or email about career guidance/);
+    assert.ok(lead.CONSENT_TEXT.length <= 200, 'one short line');
     assert.deepEqual(payload.data, { template: 'classic', skills: ['SQL'] });
 
     const bare = lead.buildPayload({ values: form.values, tool: 'placement-planner', data: null, attribution: null, website: '' });
@@ -79,17 +77,6 @@ test('submitting sends one JSON POST to the lead endpoint and reports a plain re
     assert.match((await lead.submitLead(async () => { throw new TypeError('offline'); }, payload)).error, /could not send.*connection/i);
 });
 
-test('the preview shows what will be sent, without the hidden spam-trap field', () => {
-    const payload = lead.buildPayload({
-        values: { name: 'Asha', phone: '9876543210', email: 'a@b.co' }, tool: 'placement-planner',
-        data: { hoursPerWeek: 10 }, attribution: { utm_source: 'meta' }, website: 'bot',
-    });
-    const preview = JSON.parse(lead.previewText(payload));
-    assert.deepEqual(Object.keys(preview), ['name', 'phone', 'email', 'tool', 'data', 'attribution']);
-    assert.deepEqual(preview.data, { hoursPerWeek: 10 });
-    assert.match(lead.previewText(payload), /\n  "name": "Asha"/, 'readable, indented text');
-});
-
 test('the lead card only ever sends what the student chose to send, and renders text safely', () => {
     const js = fs.readFileSync(path.join(__dirname, '../../tools/lead.js'), 'utf8');
     assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/, 'render user text with textContent only');
@@ -98,7 +85,9 @@ test('the lead card only ever sends what the student chose to send, and renders 
     assert.equal(js.match(/submitLead\(/g).length, 2, 'defined once, called once (from the form submit handler)');
     assert.match(js, /addEventListener\('dyc:tool-output'/, 'the card only appears after a tool has produced something');
     assert.match(js, /addEventListener\('submit'/);
-    assert.doesNotMatch(js, /\.checked\s*=\s*true|setAttribute\('checked'|\bchecked\b[^\n]*=\s*"?checked/, 'the consent box starts unticked');
+    assert.doesNotMatch(js, /checkbox|See exactly what will be sent/, 'pressing the button is the agreement, so there is no box or preview');
+    assert.match(js, /make\('p', `\$\{CONSENT_TEXT\} `/, 'the card shows the same wording that is stored as consent');
+    assert.match(js, /policy\.href = '\/privacy'/, 'the full notice is one click away');
     assert.match(js, /className = 'tool-lead no-print'/, 'the card is never printed with a resume');
     assert.match(js, /gtag\('event', 'tool_lead_submit', \{ tool_name: slug \}\)/, 'analytics learns that a lead was sent, never who it was');
 });
@@ -109,6 +98,7 @@ test('every tool page loads the built lead card, and the server accepts exactly 
     assert.deepEqual([...slugs].sort(), [...TOOL_SLUGS].sort(), 'tools/*.html and TOOL_SLUGS in functions/lib/validate.js must list the same tools');
     for (const slug of slugs) {
         const html = read(`tools/${slug}.html`);
+        assert.doesNotMatch(html, /tick the optional box/, `${slug} describes the card as it is now`);
         assert.match(html, new RegExp(`<main[^>]* data-tool-page="${slug}"`), `${slug} reports its own slug to the lead card`);
         assert.match(html, /<script src="\/tools\/lead\.min\.js\?v=\d+" defer><\/script>/, `${slug} loads the lead card`);
         assert.match(html, /<script src="\/tools\/tools\.min\.js\?v=\d+" defer><\/script>[\s\S]*lead\.min\.js/, `${slug} loads the tool before the lead card`);
@@ -179,5 +169,6 @@ test('the privacy notice is a standalone page that itemises the data, purposes, 
     ]) assert.match(text, required);
     assert.match(text, /never sent to Meta|not sent to Meta/i, 'states plainly that shared tool details do not go to ad platforms');
     assert.match(text, /(do|does) not check/i, 'is honest that the mobile number and email are not verified');
+    assert.doesNotMatch(text, /consent box|exactly what will be sent/i, 'describes the card as it is now');
     assert.doesNotMatch(text, /nothing you type leaves|never leaves your browser/i, 'no blanket promise that the opt-in contradicts');
 });

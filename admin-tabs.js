@@ -3,7 +3,6 @@
 (() => {
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const panels = [...document.querySelectorAll('[role="tabpanel"]')];
-    const shared = [...document.querySelectorAll('[data-admin-shared]')];
 
     function activate(tab) {
         const panelId = tab.getAttribute('aria-controls');
@@ -12,9 +11,6 @@
             item.tabIndex = item === tab ? 0 : -1;
         });
         panels.forEach((panel) => { panel.hidden = panel.id !== panelId; });
-        shared.forEach((element) => {
-            element.hidden = !element.dataset.adminShared.split(' ').includes(panelId.replace('panel-', ''));
-        });
     }
 
     tabs.forEach((tab, index) => {

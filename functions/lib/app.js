@@ -10,6 +10,9 @@ const { defaultCatalog, readCatalog, publicCatalog, validateCatalog, catalogChan
 const CHECKOUT_EVENTS = new Set(['checkout_opened', 'checkout_closed', 'payment_failed']);
 const newResumeToken = () => crypto.randomBytes(18).toString('base64url');
 
+const sourceName = (a = {}) => a.utm_source || (a.fbclid ? 'facebook' : a.gclid ? 'google' : 'direct');
+const toolName = (slug) => (slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ')).replace(/linkedin/i, 'LinkedIn');
+
 /** Small per-instance rate limiter (best effort; instances are short-lived). */
 function rateLimiter({ windowMs, max }) {
     const hits = new Map();
@@ -226,7 +229,8 @@ function createApp(deps) {
                     customData: { value: result.order.amount, currency: CURRENCY, content_name: result.order.planName, content_ids: [result.order.planId], content_type: 'product', order_id: orderId },
                 }),
                 sendAlert({
-                    adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl,
+                    adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl, leadId: lead.id,
+                    intro: `${lead.name} paid ₹${result.order.amount} for ${result.order.planName}.`,
                     subject: `💰 Paid ₹${result.order.amount} — ${lead.name} (${result.order.planName})`,
                     rows: [['Name', lead.name], ['Phone', lead.phone], ['Email', lead.email], ['Plan', result.order.planName], ['Amount', `₹${result.order.amount}`], ['Payment ID', paymentId], ['Source', lead.attribution?.utm_source || 'direct']],
                 }),
@@ -312,8 +316,9 @@ function createApp(deps) {
 
         const cfg = getConfig();
         const notification = await sendAlert({
-            adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl,
-            subject: 'New website contact inquiry',
+            adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl, leadId: ref.id,
+            subject: `✉️ New message — ${name}`,
+            intro: `${name} sent a message from the contact form.`,
             rows: [['Name', name], ['Phone', phone], ['Email', email], ['Message', message]],
         });
         if (!notification.ok) {
@@ -338,7 +343,7 @@ function createApp(deps) {
         const leadId = `91${phone}`;
         const ref = leads().doc(leadId);
         const client = { ip: clientIp(req), userAgent: clean(req.headers['user-agent'], 400) };
-        const firstForTool = await db.runTransaction(async (tx) => {
+        const again = await db.runTransaction(async (tx) => {
             const snap = await tx.get(ref);
             const prev = snap.exists ? snap.data().toolLead || {} : {};
             const tools = prev.tools || [];
@@ -362,21 +367,20 @@ function createApp(deps) {
                 leadId, tool, data, contact: { name, email }, consent: { ...consent, at: new Date().toISOString() },
                 client, attribution, createdAt: FieldValue.serverTimestamp(),
             });
-            return !tools.includes(tool);
+            return tools.includes(tool);
         });
 
-        if (firstForTool) {
-            const cfg = getConfig();
-            const notification = await sendAlert({
-                adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl,
-                subject: `🆕 Free tool lead — ${name} (${tool})`,
-                rows: [['Name', name], ['Phone', phone], ['Email', email], ['Tool', tool],
-                    ['Source', attribution.utm_source || (attribution.fbclid ? 'facebook' : attribution.gclid ? 'google' : 'direct')]],
-            });
-            if (!notification.ok) {
-                console.warn('Tool lead saved but admin email was not sent', { skipped: Boolean(notification.skipped) });
-                await ref.update({ history: FieldValue.arrayUnion(historyEntry('tool_email_failed')) });
-            }
+        const cfg = getConfig();
+        const label = toolName(tool);
+        const notification = await sendAlert({
+            adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl, leadId,
+            subject: again ? `🔁 Free tool again — ${name} (${label})` : `🆕 Free tool — ${name} (${label})`,
+            intro: `${name} used the ${label}${again ? ' again' : ''} and sent their details.`,
+            rows: [['Name', name], ['Phone', phone], ['Email', email], ['Tool', label], ['Source', sourceName(attribution)]],
+        });
+        if (!notification.ok) {
+            console.warn('Tool lead saved but admin email was not sent', { skipped: Boolean(notification.skipped) });
+            await ref.update({ history: FieldValue.arrayUnion(historyEntry('tool_email_failed')) });
         }
         res.status(201).json({ received: true });
     });
@@ -409,7 +413,7 @@ function createApp(deps) {
             fbc: clean(body.fbc, 400),
         };
 
-        const isNew = await db.runTransaction(async (tx) => {
+        const { isNew, again } = await db.runTransaction(async (tx) => {
             const snap = await tx.get(ref);
             const common = {
                 name: input.name, email: input.email, phone: input.phone,
@@ -431,7 +435,7 @@ function createApp(deps) {
                     // One reminder per lead; a fresh attempt pushes it back.
                     ...(!alreadyPaid && !prev.reminderSentAt && !prev.reminderClaimedAt ? { reminderDueAt } : {}),
                 });
-                return Boolean((prev.contactInquiry || prev.toolLead) && !prev.planId);
+                return { isNew: Boolean((prev.contactInquiry || prev.toolLead) && !prev.planId), again: Boolean(prev.planId) };
             }
             tx.set(ref, {
                 ...common,
@@ -446,23 +450,22 @@ function createApp(deps) {
                 reminderDueAt,
                 createdAt: FieldValue.serverTimestamp(),
             });
-            return true;
+            return { isNew: true, again: false };
         });
 
         const lead = { id: leadId, ...input, client };
         const sourceUrl = input.attribution.landing_page || cfg.siteUrl;
-        const side = [];
+        const side = [sendAlert({
+            adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl, leadId,
+            subject: again ? `🔁 Booking form again — ${input.name} (${plan.name})` : `🆕 Booking form — ${input.name} (${plan.name})`,
+            intro: `${input.name} filled the booking form${again ? ' again' : ''} for ${plan.name}. They haven't paid for it yet. You'll get another email if they do.`,
+            rows: [['Name', input.name], ['Phone', input.phone], ['Email', input.email], ['Status', input.currentStatus], ['Plan', `${plan.name} · ₹${plan.price}`],
+                ['Source', sourceName(input.attribution)], ['Campaign', input.attribution.utm_campaign], ['Ad', input.attribution.utm_content]],
+        })];
         if (isNew) {
             side.push(sendMetaEvent({
                 ...metaArgs(cfg), eventName: 'Lead', eventId: `lead_${leadId}`, lead, sourceUrl,
                 customData: { value: plan.price, currency: CURRENCY, content_name: plan.name, content_ids: [planId] },
-            }));
-            side.push(sendAlert({
-                adminEmail: cfg.adminEmail, appPassword: cfg.gmailAppPassword, siteUrl: cfg.siteUrl,
-                subject: `🆕 New lead — ${input.name} (${plan.name})`,
-                rows: [['Name', input.name], ['Phone', input.phone], ['Email', input.email], ['Status', input.currentStatus], ['Plan', `${plan.name} · ₹${plan.price}`],
-                    ['Source', input.attribution.utm_source || (input.attribution.fbclid ? 'facebook' : input.attribution.gclid ? 'google' : 'direct')],
-                    ['Campaign', input.attribution.utm_campaign], ['Ad', input.attribution.utm_content]],
             }));
         }
 

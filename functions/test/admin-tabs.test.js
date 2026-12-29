@@ -21,15 +21,13 @@ function workspace() {
         return tab;
     });
     const panels = tabs.map((tab) => make(tab.getAttribute('aria-controls')));
-    const shared = make('shared');
-    shared.dataset = { adminShared: 'leads reports' };
     const document = {
-        querySelectorAll: (selector) => selector === '[role="tab"]' ? tabs : selector === '[role="tabpanel"]' ? panels : [shared],
+        querySelectorAll: (selector) => selector === '[role="tab"]' ? tabs : panels,
         getElementById: (id) => panels.find((p) => p.id === id),
     };
     const file = path.join(root, 'admin-tabs.js');
     if (fs.existsSync(file)) vm.runInNewContext(fs.readFileSync(file, 'utf8'), { document });
-    return { tabs, panels, shared };
+    return { tabs, panels };
 }
 
 test('admin separates tasks into labelled panels without duplicating live controls', () => {
@@ -44,18 +42,16 @@ test('admin separates tasks into labelled panels without duplicating live contro
     assert.match(html, /<script src="\/admin-tabs\.js\?v=/);
 });
 
-test('switching tasks keeps drafts in place and shows filters only for leads and reports', () => {
-    const { tabs, panels, shared } = workspace();
+test('switching tasks keeps drafts in place and shows one panel at a time', () => {
+    const { tabs, panels } = workspace();
     assert.equal(typeof tabs[1].listeners.click, 'function');
     assert.deepEqual(panels.map((p) => p.hidden), [false, true, true]);
     panels[1].draft = 'Unsaved price 299';
     tabs[1].listeners.click();
     assert.deepEqual(panels.map((p) => p.hidden), [true, false, true]);
-    assert.equal(shared.hidden, true);
     assert.deepEqual(tabs.map((t) => t.attributes['aria-selected']), ['false', 'true', 'false']);
     assert.deepEqual(tabs.map((t) => t.tabIndex), [-1, 0, -1]);
     tabs[2].listeners.click();
-    assert.equal(shared.hidden, false);
     assert.deepEqual(panels.map((p) => p.hidden), [true, true, false]);
     tabs[1].listeners.click();
     assert.equal(panels[1].draft, 'Unsaved price 299');

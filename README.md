@@ -116,23 +116,21 @@ Use the actual port printed by the Hosting emulator for the second command.
 The production site uses the Firebase Functions API and Firestore, not the legacy SQLite server described above.
 Every plan's **Book now** button opens the booking form, whose **Continue** button creates a Razorpay order
 at the plan's current admin price and opens Razorpay Standard Checkout. Both button texts can be changed under
-**Plans & pricing → Storefront settings** (up to 40 characters each); every change is recorded in the version history. New plans need no separate Razorpay Dashboard
+**Plans → Your website → Button text** (up to 40 characters each); every change is recorded in the version history. New plans need no separate Razorpay Dashboard
 "Payment Button" ID; such embedded buttons would bypass the CRM, price snapshot and booking verification flow.
 Do not edit HTML or Razorpay payment links to change production prices.
 
 1. Open `/admin` on Firebase Hosting and sign in with the configured, verified admin Google account.
-2. Select the **Plans & pricing** tab. **Leads & follow-ups** contains the CRM; **Reports** shows source and campaign performance.
-   Leads and Reports share filters and summary totals; **Export filtered leads** exports that same selection.
-   Use Left/Right Arrow, Home or End on the tab bar for keyboard navigation.
-3. Edit names, INR prices (up to two decimal places), descriptions, features, price suffixes and badges.
-   Use **Move up/down** to set the public display order.
-4. Use **Add plan** for a new offering. New plans start archived: fill in their details and check **Available to buy**.
+2. Open **Plans**. (**Leads** is the CRM; **Reports** shows results by source. Use Left/Right Arrow, Home or End to move between them by keyboard.)
+3. Press **Edit** on a plan to change its name, INR price (up to two decimal places), description, what's included,
+   text after the price and card label. Use the arrows to set the public display order.
+4. Use **Add a plan** for a new offering. New plans start hidden: fill in their details and tick **Show on website**.
    IDs must be unique lowercase letters/numbers/hyphens and cannot change once published.
-5. Uncheck **Available to buy** to archive an offering; check it again to restore it. Existing IDs cannot be removed,
+5. Untick **Show on website** to archive an offering; tick it again to restore it. Existing IDs cannot be removed,
    so historic orders and reminder links keep their identity. Up to 20 plans, including archived plans, are supported.
-6. Optionally set a plain-text announcement (300 characters maximum) or uncheck **Accept new checkouts** to pause sales.
-7. Click **Publish changes**. Edits are drafts until published and stay intact when switching tabs;
-   **Discard edits / reload** loads the last saved version.
+6. Optionally set a plain-text announcement (300 characters maximum) or untick **Take new bookings** to pause sales.
+7. Click **Publish**. Edits are drafts until published and stay intact when switching sections;
+   **Undo changes** loads the last saved version.
    The last 20 saves record who changed what and when. If another admin/tab saved first, your save is rejected;
    preserve your edits, reload the latest version, then reapply them.
    The editor is locked while loading or publishing so a completed request cannot overwrite edits made during the save.
@@ -211,13 +209,13 @@ Pages load the minified `styles.min.css`, `theme.min.css`, `script.min.js`, `mot
 
 ### Free-tool leads (opt-in CRM capture)
 
-After a tool produces a result, `tools/lead.js` shows an optional card: name, mobile, email and one **unticked** consent box. Nothing is sent until the student ticks it and presses the button; "See exactly what will be sent" shows the payload first. This is deliberate: the tool pages promise that typing stays in the browser, and India's DPDP Act 2023 needs free, specific, informed, unconditional and affirmative consent, which the business must be able to prove.
+After a tool produces a result, `tools/lead.js` shows an optional card: name, mobile, email and a "Send my details" button, with one line under it saying what pressing it agrees to and a link to `/privacy`. Nothing is sent until the student presses the button. Keep that line: the tool pages promise that typing stays in the browser, and India's DPDP Act 2023 needs free, specific, informed, unconditional and affirmative consent, which the business must be able to prove.
 
 - **Flow:** each tool announces its output with a `dyc:tool-output` event (`{ data }`, already minimised: the tracker sends only status counts, the workbook and template send only that they were used). `lead.js` keeps it in memory, and on submit POSTs `/api/tool-lead` (`functions/lib/app.js`, rate-limited 5 a minute, honeypot field `website`).
-- **Storage:** the student becomes (or updates) a CRM lead with id `91<phone>`, status `tool_lead`, and `toolLead { tools[], lastTool, count }`. An existing buyer's status, plan, payments and notes are never changed. The full submission (what they entered, the consent wording and version, IP and browser, attribution) goes to the `toolSubmissions` collection, which only the admin can read (`firestore.rules`). It is shown on demand in the admin row ("Show what they entered"), so the live leads query stays small.
+- **Storage:** the student becomes (or updates) a CRM lead with id `91<phone>`, status `tool_lead`, and `toolLead { tools[], lastTool, count }`. An existing buyer's status, plan, payments and notes are never changed. The full submission (what they entered, the consent wording and version, IP and browser, attribution) goes to the `toolSubmissions` collection, which only the admin can read (`firestore.rules`). It is shown on demand in the lead's details ("Show what they entered"), so the live leads query stays small.
 - **Never:** no checkout, no Razorpay order, no payment reminder, and nothing goes to Meta or Google Ads.
 - **Consent version:** `CONSENT_VERSION` in `tools/lead.js` must equal `TOOL_CONSENT_VERSION` in `functions/lib/validate.js` (a test enforces it). Change both, bump the date on `/privacy`, and rebuild whenever the consent wording or what a tool shares changes. The server stores the exact wording the student saw.
-- **Erasure:** the admin row has "Erase tool data" (`POST /api/admin/leads/:id/erase-tool-data`, admin ID token). It deletes that lead's submissions, removes the lead if it exists only because of a free tool, and otherwise keeps payment and booking records.
+- **Erasure:** the lead's details have "Erase tool data" (`POST /api/admin/leads/:id/erase-tool-data`, admin ID token). It deletes that lead's submissions, removes the lead if it exists only because of a free tool, and otherwise keeps payment and booking records.
 - **Adding a tool:** add its slug to `TOOL_SLUGS` in `functions/lib/validate.js` and `TOOL_NAMES` in `admin.html`, call `share(...)` with minimal data, load `lead.min.js` on the page and describe what it shares on `privacy.html`. Tests fail if these drift apart.
 - **Limits:** the mobile number and email are not verified (no OTP), and the age check is a self-declaration. The consent wording and `/privacy` are a draft; have a lawyer review them. The retention period is a business decision (the notice currently says "until you ask us to delete them").
 - Deploying this needs functions, hosting **and** `firestore:rules`.
@@ -371,12 +369,19 @@ For missing credentials, configure the secret and redeploy `bookingSync`; retrya
 ### Admin CRM
 `https://debugyourcareer.in/admin` has:
 - Google sign-in, limited to jaikumar1240@gmail.com.
-- Live leads with funnel stage and source.
+- **Leads**: a list on the left and one person on the right (one at a time on a phone). Every lead is in exactly one list, decided by `groupOf` in `admin.html`:
+  - **To do**: came in within 24 hours and not contacted; paid but no slot; follow-up due today or earlier; not contacted yet.
+  - **In progress**: follow-up planned, or contacted with no follow-up date.
+  - **Finished**: booked, converted, not interested or wrong number.
+- "What to do next" explains each lead in one sentence (`nextStep`). Search looks through every list; the other filters and the CSV download are under **Filters**.
+- **Reports** has its own date and plan filters, separate from Leads.
 - An activity timeline showing the newest 12 events first, with local timestamps, payment amounts, and API-verified versus unverified booking labels. The count indicates when older events are hidden.
-- Call and WhatsApp buttons.
-- CRM status, follow-up date and notes.
-- CSV export.
+- Call, WhatsApp and Email buttons, and one-press logging of what happened.
+- Your status, follow-up date and notes, saved automatically.
+- CSV download of the list on screen.
 
-The homepage contact form submits to `POST /api/contact`. It saves the latest inquiry on the CRM lead matched by Indian mobile number and emails the submitted details to `ADMIN_EMAIL` using `GMAIL_APP_PASSWORD`. It does not create an order or schedule a payment reminder. If the mailer reports a delivery failure, the lead stays saved and the CRM timeline flags that the alert was not sent.
+**Email alerts:** every form sends an email to `ADMIN_EMAIL` from that Gmail account using `GMAIL_APP_PASSWORD`. That covers the contact form, a free-tool "Send my details", the booking form (new and returning people) and a payment. Each email has the person's name in the subject, one sentence about what they did, their details, Call and WhatsApp links, and an **Open in admin** button. The button links to `/admin?lead=91<phone>`, which opens that person in the list they belong to after sign-in, then removes the number from the address bar. Every accepted submission is emailed, including repeats by the same person; retrying a payment reuses the same order, so it is not a new submission. These emails share Gmail's limit of 500 sent emails a day with the payment reminders.
+
+The homepage contact form submits to `POST /api/contact`. It saves the latest inquiry on the CRM lead matched by Indian mobile number and emails the submitted details to `ADMIN_EMAIL` (see Email alerts above). It does not create an order or schedule a payment reminder. If the mailer reports a delivery failure, the lead stays saved and the CRM timeline flags that the alert was not sent.
 
 `server.js` (Express/SQLite) is legacy and is not deployed.

@@ -7,6 +7,14 @@
     let user;
     let catalog;
     let dirty = false;
+    const when = (value) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? value
+            : date.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    };
+    const openPlans = new Set();
+    const UNSAVED = 'You have changes that are not live yet.';
+    const rupees = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 
     function render() {
         $('catalogAnnouncement').value = catalog.announcement;
@@ -14,27 +22,38 @@
         $('catalogPlanButton').value = catalog.buttonLabels.plan;
         $('catalogPaymentButton').value = catalog.buttonLabels.payment;
         $('catalogPlans').innerHTML = catalog.plans.map((plan, index) => `
-            <fieldset class="catalog-plan" data-index="${index}">
-                <legend>${escape(plan.name)}${plan.active ? '' : ' (archived)'}</legend>
-                <div class="catalog-fields">
-                    <label>Plan ID <input name="id" value="${escape(plan.id)}" ${plan.isNew ? '' : 'readonly'}
-                        required pattern="[a-z][a-z0-9-]{0,39}" maxlength="40"></label>
-                    <label>Name <input name="name" value="${escape(plan.name)}" required maxlength="80"></label>
-                    <label>Price (INR) <input name="price" type="number" value="${plan.price}" required min="1" max="1000000" step="0.01"></label>
-                    <label>Price suffix <input name="period" value="${escape(plan.period)}" required maxlength="40"></label>
-                    <label>Badge <input name="badge" value="${escape(plan.badge)}" maxlength="40" placeholder="e.g. Most popular"></label>
-                    <label class="catalog-check"><input name="active" type="checkbox" ${plan.active ? 'checked' : ''}> Available to buy (uncheck to archive)</label>
+            <div class="plan-card" data-index="${index}">
+                <details class="plan-card__box" data-plan="${escape(plan.id)}"${plan.isNew || openPlans.has(plan.id) ? ' open' : ''}>
+                    <summary><span class="plan-card__name">${escape(plan.name)}</span>
+                        <span class="plan-card__price">${rupees(plan.price)}</span>
+                        <span class="plan-card__state${plan.active ? '' : ' is-hidden'}">${plan.active ? 'On website' : 'Hidden'}</span>
+                        <span class="plan-card__edit"></span></summary>
+                    <fieldset class="catalog-plan">
+                        <legend class="visually-hidden">${escape(plan.name)}</legend>
+                        <label class="check"><input name="active" type="checkbox" ${plan.active ? 'checked' : ''}>
+                            <span>Show on website<small>Untick to archive it. People who already bought it are not affected.</small></span></label>
+                        <div class="fields">
+                            <label class="field">Name <input name="name" value="${escape(plan.name)}" required maxlength="80"></label>
+                            <label class="field">Price in rupees <input name="price" type="number" value="${plan.price}" required min="1" max="1000000" step="0.01"></label>
+                        </div>
+                        <label class="field">Short description <textarea name="description" rows="2" required maxlength="600">${escape(plan.description)}</textarea></label>
+                        <label class="field">What's included (one per line, up to 10)
+                            <textarea name="features" rows="4" required>${escape(plan.features.join('\n'))}</textarea></label>
+                        <div class="fields">
+                            <label class="field">Text after the price <input name="period" value="${escape(plan.period)}" required maxlength="40"></label>
+                            <label class="field">Label on the card (optional) <input name="badge" value="${escape(plan.badge)}" maxlength="40" placeholder="Most popular"></label>
+                            <label class="field">${plan.isNew ? "Plan ID (can't be changed after publishing)" : "Plan ID (can't be changed)"} <input name="id" value="${escape(plan.id)}" ${plan.isNew ? '' : 'readonly'}
+                                required pattern="[a-z][a-z0-9-]{0,39}" maxlength="40" title="Small letters, numbers and hyphens only"></label>
+                        </div>
+                    </fieldset>
+                </details>
+                <div class="plan-card__move">
+                    <button type="button" data-move="-1" aria-label="Move ${escape(plan.name)} up" ${index === 0 ? 'disabled' : ''}>&uarr;</button>
+                    <button type="button" data-move="1" aria-label="Move ${escape(plan.name)} down" ${index === catalog.plans.length - 1 ? 'disabled' : ''}>&darr;</button>
                 </div>
-                <label>Description <textarea name="description" rows="2" required maxlength="600">${escape(plan.description)}</textarea></label>
-                <label>Features (one per line, up to 10, 160 characters each)
-                    <textarea name="features" rows="4" required>${escape(plan.features.join('\n'))}</textarea></label>
-                <div class="actions">
-                    <button class="btn btn--sm" type="button" data-move="-1" ${index === 0 ? 'disabled' : ''}>Move up</button>
-                    <button class="btn btn--sm" type="button" data-move="1" ${index === catalog.plans.length - 1 ? 'disabled' : ''}>Move down</button>
-                </div>
-            </fieldset>`).join('');
+            </div>`).join('');
         $('catalogHistory').innerHTML = catalog.history.length
-            ? catalog.history.map((entry) => `<li>Version ${entry.revision} &middot; ${escape(entry.at)}
+            ? catalog.history.map((entry) => `<li>Version ${entry.revision} &middot; ${escape(when(entry.at))}
                 &middot; ${escape(entry.by)}<br>${escape(entry.summary)}</li>`).join('')
             : '<li>No published changes yet.</li>';
     }
@@ -92,7 +111,7 @@
             catalog = saved;
             dirty = false;
             render();
-            $('catalogStatus').textContent = `Published version ${catalog.revision}. Reload the website to see your changes.`;
+            $('catalogStatus').textContent = `Published version ${catalog.revision}. Your website now shows these changes.`;
         } catch (error) {
             if (user === savingUser) $('catalogStatus').textContent = error.message;
         } finally {
@@ -119,7 +138,7 @@
         });
         dirty = true;
         render();
-        $('catalogStatus').textContent = 'New plan added as archived. Fill in the details and enable it when ready.';
+        $('catalogStatus').textContent = 'New plan added. It stays hidden until you tick "Show on website" and publish.';
     });
 
     $('catalogPlans').addEventListener('click', (event) => {
@@ -132,14 +151,39 @@
         [catalog.plans[index], catalog.plans[next]] = [catalog.plans[next], catalog.plans[index]];
         dirty = true;
         render();
+        $('catalogStatus').textContent = UNSAVED;
+        const moved = $('catalogPlans').querySelector?.(`[data-index="${next}"]`);
+        (moved?.querySelector(`[data-move="${button.dataset.move}"]:enabled`) || moved?.querySelector('[data-move]:enabled'))?.focus();
     });
 
+    // "toggle" and "invalid" do not bubble, so listen on the way down.
+    $('catalogPlans').addEventListener('toggle', (event) => {
+        const { plan } = event.target.dataset;
+        if (event.target.open) openPlans.add(plan);
+        else openPlans.delete(plan);
+    }, true);
+    // A browser cannot point at a missing value inside a closed section.
+    $('catalogForm').addEventListener('invalid', (event) => {
+        const section = event.target.closest('details');
+        if (section) section.open = true;
+    }, true);
+
     $('catalogReload').addEventListener('click', () => {
+        if (dirty && !window.confirm('Undo every change you have not published?')) return;
         if (user && (!$('catalogSave').disabled || !catalog)) window.initCatalogAdmin(user);
     });
-    $('catalogForm').addEventListener('input', () => {
+    $('catalogForm').addEventListener('input', (event) => {
         dirty = true;
-        $('catalogStatus').textContent = 'Unsaved edits. Publish changes when ready.';
+        const card = event.target.closest('.plan-card');
+        if (card) {
+            const active = card.querySelector('[name="active"]').checked;
+            const state = card.querySelector('.plan-card__state');
+            card.querySelector('.plan-card__name').textContent = card.querySelector('[name="name"]').value;
+            card.querySelector('.plan-card__price').textContent = rupees(card.querySelector('[name="price"]').value);
+            state.textContent = active ? 'On website' : 'Hidden';
+            state.classList.toggle('is-hidden', !active);
+        }
+        $('catalogStatus').textContent = UNSAVED;
     });
     window.addEventListener('beforeunload', (event) => {
         if (!dirty) return;
@@ -170,7 +214,7 @@
             render();
             $('catalogSave').disabled = false;
             $('catalogFields').disabled = false;
-            $('catalogStatus').textContent = `Version ${catalog.revision}. Changes go live only when you publish.`;
+            $('catalogStatus').textContent = 'Everything here is live.';
         } catch (error) {
             if (user === identity) {
                 $('catalogStatus').textContent = error.message;

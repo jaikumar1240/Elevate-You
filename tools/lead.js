@@ -2,10 +2,9 @@
 
 (function (root) {
     const api = {};
-    const CONSENT_VERSION = '2026-12-29';
-    const CONSENT_TEXT = 'I am 18 or older and I agree that DebugYourCareer may store my name, mobile number, email and the details I entered in this tool, '
-        + 'and may contact me by phone, WhatsApp or email about career guidance and its sessions. '
-        + 'I can withdraw this at any time by writing to jaikumar1240@gmail.com.';
+    const CONSENT_VERSION = '2026-12-29.2';
+    const CONSENT_TEXT = 'By sending, I confirm I am 18 or older and agree that DebugYourCareer may save these details and what I entered in this tool, '
+        + 'and contact me by phone, WhatsApp or email about career guidance.';
 
     function normalizePhone(raw) {
         let digits = String(raw || '').replace(/\D/g, '');
@@ -25,7 +24,6 @@
         if (values.name.length < 2) errors.name = 'Please enter your name.';
         if (!values.phone) errors.phone = 'Enter a valid 10-digit mobile number.';
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) errors.email = 'Enter a valid email address.';
-        if (input.consent !== true) errors.consent = 'Tick the box if you want us to contact you.';
         return { ok: Object.keys(errors).length === 0, errors, values };
     }
 
@@ -68,7 +66,7 @@
         return pick(current);
     }
 
-    /** The only network call in this file, made after the student ticked the box and pressed send. */
+    /** The only network call in this file, made after the student pressed send. */
     async function submitLead(fetchImpl, payload) {
         const failure = (error) => ({ ok: false, error });
         let response;
@@ -86,12 +84,6 @@
         let message = '';
         try { message = (await response.json()).error || ''; } catch (error) { /* no readable body */ }
         return failure(typeof message === 'string' && message ? message : 'We could not send this right now. Please try again in a few minutes.');
-    }
-
-    /** What the browser will send, shown to the student before they decide. */
-    function previewText(payload) {
-        const { name, phone, email, tool, data, attribution } = payload;
-        return JSON.stringify({ name, phone, email, tool, data, attribution }, null, 2);
     }
 
     function initUi(doc, win) {
@@ -135,7 +127,6 @@
             attribution: readAttribution({ stored: readStored(), search: win.location.search, href: win.location.href, referrer: doc.referrer, now: Date.now() }),
             website: refs.website.value,
         });
-        const refreshPreview = () => { if (refs) refs.preview.textContent = previewText(currentPayload()); };
         const setError = (message) => { refs.error.textContent = message; refs.error.hidden = !message; };
 
         function build() {
@@ -156,33 +147,17 @@
             trap.wrap.setAttribute('aria-hidden', 'true');
             [name.wrap, phone.wrap, email.wrap, trap.wrap].forEach((node) => form.appendChild(node));
 
-            const consentRow = make('label', null, 'tool-check tool-field--wide');
-            const consent = make('input');
-            consent.type = 'checkbox';
-            consent.name = 'consent';
-            consentRow.appendChild(consent);
-            consentRow.appendChild(make('span', CONSENT_TEXT));
-            form.appendChild(consentRow);
-
-            const notice = make('p', null, 'tool-hint tool-field--wide');
-            notice.appendChild(doc.createTextNode('See how we use these details in the '));
-            const policy = make('a', 'privacy notice');
-            policy.href = '/privacy';
-            notice.appendChild(policy);
-            notice.appendChild(doc.createTextNode('. Nothing is sent until you press the button.'));
-            form.appendChild(notice);
-
-            const details = make('details', null, 'tool-field--wide');
-            details.appendChild(make('summary', 'See exactly what will be sent'));
-            const preview = make('pre', null, 'tool-lead__preview');
-            details.appendChild(preview);
-            form.appendChild(details);
-
             const actions = make('div', null, 'tool-actions');
             const button = make('button', 'Send my details', 'tool-btn');
             button.type = 'submit';
             actions.appendChild(button);
             form.appendChild(actions);
+
+            const notice = make('p', `${CONSENT_TEXT} `, 'tool-hint tool-field--wide');
+            const policy = make('a', 'Privacy notice');
+            policy.href = '/privacy';
+            notice.appendChild(policy);
+            form.appendChild(notice);
             card.appendChild(form);
 
             const error = make('p', null, 'tool-error');
@@ -194,8 +169,7 @@
             done.hidden = true;
             card.appendChild(done);
 
-            refs = { form, name: name.input, phone: phone.input, email: email.input, website: trap.input, consent, preview, button, error, done };
-            form.addEventListener('input', refreshPreview);
+            refs = { form, name: name.input, phone: phone.input, email: email.input, website: trap.input, button, error, done };
             form.addEventListener('submit', onSubmit);
             section.parentNode.insertBefore(card, section.nextSibling);
         }
@@ -203,8 +177,8 @@
         async function onSubmit(event) {
             event.preventDefault();
             if (sending) return;
-            const form = validateForm({ name: refs.name.value, phone: refs.phone.value, email: refs.email.value, consent: refs.consent.checked });
-            [['name', refs.name], ['phone', refs.phone], ['email', refs.email], ['consent', refs.consent]].forEach(([key, input]) => {
+            const form = validateForm({ name: refs.name.value, phone: refs.phone.value, email: refs.email.value });
+            [['name', refs.name], ['phone', refs.phone], ['email', refs.email]].forEach(([key, input]) => {
                 if (form.errors[key]) input.setAttribute('aria-invalid', 'true');
                 else input.removeAttribute('aria-invalid');
             });
@@ -233,7 +207,6 @@
             const data = event.detail && event.detail.data;
             latest = data && typeof data === 'object' ? data : {};
             if (!card) build();
-            refreshPreview();
         });
     }
 
@@ -243,7 +216,6 @@
     api.buildPayload = buildPayload;
     api.readAttribution = readAttribution;
     api.submitLead = submitLead;
-    api.previewText = previewText;
     api.initUi = initUi;
     if (typeof document !== 'undefined') {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => initUi(document, window));

@@ -67,7 +67,7 @@ const TOOL_SLUGS = [
     'interview-prep-workbook', 'fresher-resume-template',
 ];
 /** Bump whenever the consent wording in tools/lead.js changes. */
-const TOOL_CONSENT_VERSION = '2026-12-29';
+const TOOL_CONSENT_VERSION = '2026-12-29.2';
 
 const TOOL_DATA_LIMITS = { maxDepth: 5, maxString: 5000, maxItems: 100, maxKeys: 60, maxJson: 100000 };
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);

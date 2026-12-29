@@ -178,7 +178,7 @@ test('a tool lead keeps an existing buyer\'s funnel and payment record intact', 
     assert.deepEqual(lead.toolLead.tools, ['resume-builder', 'placement-planner']);
     assert.equal(lead.toolLead.count, 3);
     assert.equal(toolSubmissions(t).length, 3, 'every consented submission is kept as its own record');
-    assert.equal(t.calls.alerts.length, 2, 'the admin is alerted once per tool, not on every resubmission');
+    assert.equal(t.calls.alerts.length, 3, 'the admin is emailed about every submission');
 });
 
 test('a tool lead does not consume the first booking-form conversion', async (ctx) => {
@@ -274,7 +274,52 @@ test('a consented tool lead is saved to the CRM with what was entered, without c
     assert.equal(t.calls.orders.length, 0);
     assert.equal(t.calls.meta.length, 0, 'tool details are never sent to Meta: the consent covers follow-up, not ad matching');
     assert.equal(t.calls.alerts.length, 1);
-    assert.deepEqual(Object.fromEntries(t.calls.alerts[0].rows), { Name: 'Asha Verma', Phone: '9876543210', Email: 'asha@example.com', Tool: 'resume-builder', Source: 'google' });
+    assert.deepEqual(Object.fromEntries(t.calls.alerts[0].rows), { Name: 'Asha Verma', Phone: '9876543210', Email: 'asha@example.com', Tool: 'Resume builder', Source: 'google' });
+});
+
+test('every free-tool submission emails the admin with a link to the person, however soon it follows the last', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    await t.post('/api/tool-lead', validToolLead);
+    assert.equal(t.calls.alerts.length, 1);
+    assert.equal(t.calls.alerts[0].leadId, '919876543210', 'the email opens this person in the admin');
+    assert.match(t.calls.alerts[0].subject, /Asha Verma/);
+    assert.match(t.calls.alerts[0].intro, /Asha Verma used the Resume builder and/);
+
+    await t.post('/api/tool-lead', { ...validToolLead, tool: 'placement-planner', data: { weeks: 8 } });
+    assert.equal(t.calls.alerts.length, 2, 'another tool');
+    assert.match(t.calls.alerts[1].intro, /Placement planner/);
+
+    await t.post('/api/tool-lead', validToolLead);
+    assert.equal(t.calls.alerts.length, 3, 'the same tool again straight away');
+    assert.match(t.calls.alerts[2].subject, /again/i);
+    assert.equal(toolSubmissions(t).length, 3);
+});
+
+test('every contact message and booking form emails the admin with a link to the person, however soon it follows the last', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    await t.post('/api/contact', { ...validLead, message: 'Can you help me?' });
+    assert.equal(t.calls.alerts[0].leadId, '919876543210');
+    assert.match(t.calls.alerts[0].subject, /Asha Verma/);
+    await t.post('/api/contact', { ...validLead, message: 'One more question' });
+    assert.equal(t.calls.alerts.length, 2);
+
+    await t.post('/api/lead', validLead);
+    assert.equal(t.calls.alerts.length, 3);
+    assert.equal(t.calls.alerts[2].leadId, '919876543210');
+    assert.match(t.calls.alerts[2].subject, /^🆕 Booking form — Asha Verma/, 'a first booking, even after a contact message');
+    assert.match(t.calls.alerts[2].intro, /Asha Verma filled the booking form for Mock Interview/);
+
+    const other = await t.post('/api/lead', { ...validLead, planId: 'diagnosis' });
+    assert.equal(t.calls.alerts.length, 4, 'a different plan straight away');
+    assert.match(t.calls.alerts[3].subject, /again.*Asha Verma.*Diagnosis Session/i);
+    assert.match(t.calls.alerts[3].intro, /filled the booking form again for Diagnosis Session/);
+    assert.equal(other.body.isNew, false, 'still not a new lead for Meta');
+    assert.equal(t.calls.meta.length, 1);
+
+    await t.post('/api/lead', { ...validLead, planId: 'diagnosis' });
+    assert.equal(t.calls.alerts.length, 5, 'the same plan again');
 });
 
 test('public catalog exposes the initial purchasable plans without caching', async (ctx) => {
@@ -597,8 +642,9 @@ test('lead: honeypot rejected', async () => {
     t.close();
 });
 
-test('lead: creates lead, fires Lead CAPI + alert once, creates order with server price', async () => {
+test('lead: creates lead, fires Lead CAPI once, alerts on every submission, creates order with server price', async (ctx) => {
     const t = await setup();
+    ctx.after(t.close);
     const r = await t.post('/api/lead', { ...validLead, price: 1 });
     assert.equal(r.status, 200);
     assert.equal(r.body.leadId, '919876543210');
@@ -622,9 +668,8 @@ test('lead: creates lead, fires Lead CAPI + alert once, creates order with serve
     assert.equal(again.body.isNew, false);
     assert.equal(again.body.order.amount, 8900);
     assert.equal(t.calls.meta.length, 1, 'Lead not re-fired for returning lead');
-    assert.equal(t.calls.alerts.length, 1);
+    assert.equal(t.calls.alerts.length, 2, 'a returning lead still emails the admin');
     assert.equal(t.db.store.get('leads/919876543210').submissions, 2);
-    t.close();
 });
 
 test('lead: still captured when Razorpay order fails', async () => {
@@ -658,6 +703,9 @@ test('verify: rejects bad signature, accepts good one idempotently', async () =>
     assert.equal(purchases.length, 1);
     assert.equal(purchases[0].eventId, 'purchase_pay_1');
     assert.equal(purchases[0].customData.value, 349);
+    const paidAlert = t.calls.alerts.find((alert) => alert.subject.startsWith('💰'));
+    assert.equal(paidAlert.leadId, '919876543210', 'the payment email opens this person in the admin');
+    assert.match(paidAlert.intro, /Asha Verma paid ₹349 for Mock Interview/);
 
     const repeat = await t.post('/api/verify', payload);
     assert.equal(repeat.status, 200);

@@ -55,3 +55,20 @@ test('analytics snapshots accept only bounded identifier strings and known conse
     });
     assert.deepEqual(lead.analytics, { adUserData: 'DENIED' });
 });
+
+test('an admin alert links straight to that person in the admin, in both HTML and plain text', () => {
+    const { alertMessage } = require('../lib/mail');
+    const message = alertMessage({
+        adminEmail: 'admin@example.com', siteUrl: 'https://site', leadId: '919876543210',
+        subject: 'New message from Asha', intro: 'Asha <b> sent the contact form.',
+        rows: [['Name', 'Asha <b>'], ['Phone', '9876543210'], ['Email', ''], ['Message', 'Hi']],
+    });
+    assert.equal(message.to, 'admin@example.com');
+    assert.equal(message.subject, 'New message from Asha');
+    assert.match(message.html, /<a href="https:\/\/site\/admin\?lead=919876543210"[^>]*>Open in admin<\/a>/);
+    assert.match(message.html, /Asha &lt;b&gt; sent the contact form\./);
+    assert.doesNotMatch(message.html, /<b> sent|Email<\/td>/, 'escaped, and empty rows are left out');
+    assert.match(message.html, /href="tel:\+919876543210"/);
+    assert.match(message.text, /^Asha <b> sent the contact form\.\n\nName: Asha <b>\nPhone: 9876543210\nMessage: Hi\n\nOpen in admin: https:\/\/site\/admin\?lead=919876543210$/);
+    assert.match(alertMessage({ adminEmail: 'a@b.co', siteUrl: 'https://site', subject: 's', rows: [] }).text, /Open in admin: https:\/\/site\/admin$/, 'no lead, no deep link');
+});

@@ -52,6 +52,19 @@ test('admin catalog loads with an ID token and renders editable fields as escape
     assert.match(t.element('catalogPlans').innerHTML, /&lt;img/);
 });
 
+test('plans are listed closed with name, price and availability, and a new plan opens ready to edit', async () => {
+    const t = editor();
+    await t.context.window.initCatalogAdmin({ getIdToken: async () => 'admin-token' });
+    const cards = t.element('catalogPlans').innerHTML;
+    assert.equal((cards.match(/<details class="plan-card__box"/g) || []).length, defaultCatalog().plans.length);
+    assert.doesNotMatch(cards, /<details[^>]*\bopen\b/);
+    assert.match(cards, /plan-card__name">Resume Review<[\s\S]*?₹[\d,]+[\s\S]*?On website/);
+    t.element('catalogPlans').querySelectorAll = () => [];
+    t.element('catalogAdd').click();
+    assert.match(t.element('catalogPlans').innerHTML, /<details class="plan-card__box"[^>]*\bopen\b/);
+    assert.match(t.element('catalogPlans').innerHTML, /Hidden/);
+});
+
 test('admin can review and publish the website plan and payment button labels', async () => {
     const t = editor();
     await t.context.window.initCatalogAdmin({ getIdToken: async () => 'admin-token' });
@@ -190,9 +203,9 @@ test('a non-JSON service failure leaves the draft intact and provides a retryabl
     assert.equal(t.element('catalogSave').disabled, false);
 });
 
-test('full-length plan names can wrap in admin legends without widening the editor', () => {
+test('full-length plan names can wrap in the plan list without widening the editor', () => {
     const html = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
-    const legendStyle = html.match(/\.catalog-plan legend\s*\{([^}]+)\}/)?.[1] || '';
-    assert.match(legendStyle, /max-width:\s*100%/);
-    assert.match(legendStyle, /overflow-wrap:\s*anywhere/);
+    const nameStyle = html.match(/\.plan-card__name\s*\{([^}]+)\}/)?.[1] || '';
+    assert.match(nameStyle, /max-width:\s*100%/);
+    assert.match(nameStyle, /overflow-wrap:\s*anywhere/);
 });
