@@ -280,7 +280,9 @@ test('contact form catches incomplete mobile numbers before sending and preserve
         *[Symbol.iterator]() { yield* Object.entries(values); }
     };
     let onSubmit, resets = 0, phoneFocused = false;
+    const dataset = {};
     elements.set('contactForm', {
+        dataset,
         elements: { phone: { focus: () => { phoneFocused = true; } } },
         querySelector: (selector) => selector === '[type="submit"]' ? submit : status,
         addEventListener: (_type, callback) => { onSubmit = callback; },
@@ -303,11 +305,13 @@ test('contact form catches incomplete mobile numbers before sending and preserve
     assert.equal(resets, 0);
     assert.match(status.textContent, /try again/i);
     assert.equal(submit.disabled, false);
+    assert.equal(dataset.sent, undefined, 'the postcard is only stamped once the message is confirmed');
 
     await onSubmit({ preventDefault() {} });
     assert.deepEqual(requests[1], { url: '/api/contact', body: { ...values, consent: true, attribution: { utm_source: 'test' } } });
     assert.equal(resets, 1);
     assert.match(status.textContent, /message received/i);
+    assert.equal(dataset.sent, 'true');
     assert.equal(submit.disabled, false);
 });
 
@@ -436,9 +440,9 @@ test('the booking form submit button uses the managed payment label after openin
 
 test('booking copy explains the paid service without judging visitors', () => {
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    const howItWorks = html.match(/<section id="how-it-works"[\s\S]*?<\/section>/)?.[0] || '';
+    const dialog = html.match(/<div id="leadModal"[\s\S]*?<\/form>/)?.[0] || '';
     const faq = html.match(/<section class="faq"[\s\S]*?<\/section>/)?.[0] || '';
-    assert.match(howItWorks, /pay securely/i);
+    assert.match(dialog, /pay securely/i);
     assert.match(faq, /current options and prices before you book/i);
     const judgmentalCopy = html.match(/only serious|serious only|no free slots|aren't committed|wastes both our time|best ₹89 you'll ever spend/i);
     assert.equal(judgmentalCopy?.[0], undefined, 'Avoid judgmental or high-pressure booking copy');

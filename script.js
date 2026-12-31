@@ -61,16 +61,21 @@ function escapeCatalogText(value) {
 }
 
 function planCards(plans, enabled, buttonLabel = DEFAULT_BUTTON_LABELS.plan) {
-    return plans.map((plan) => `
+    return plans.map((plan, i) => `
         <div class="plan-card plan-card--managed">
-            ${plan.badge ? `<div class="plan-tag">${escapeCatalogText(plan.badge)}</div>` : ''}
-            <h3>${escapeCatalogText(plan.name)}</h3>
-            <div class="plan-price"><span class="plan-currency">₹</span><span class="plan-amount">${Number(plan.price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
-                <span class="plan-period">${escapeCatalogText(plan.period)}</span></div>
-            <p class="plan-desc">${escapeCatalogText(plan.description)}</p>
-            <ul class="plan-features">${plan.features.map((feature) => `<li><i class="fas fa-check" aria-hidden="true"></i> ${escapeCatalogText(feature)}</li>`).join('')}</ul>
-            <div class="plan-cta"><button type="button" class="plan-btn plan-btn--secondary book-cta" data-plan-id="${escapeCatalogText(plan.id)}"
-                ${enabled ? '' : 'disabled'}>${escapeCatalogText(buttonLabel)}</button></div>
+            <div class="plan-stub">
+                <div class="plan-stub__top" aria-hidden="true"><span>No. ${String(i + 1).padStart(2, '0')}</span><i class="plan-bars"></i></div>
+                ${plan.badge ? `<div class="plan-tag">${escapeCatalogText(plan.badge)}</div>` : ''}
+                <h3>${escapeCatalogText(plan.name)}</h3>
+                <div class="plan-price"><span class="plan-currency">₹</span><span class="plan-amount">${Number(plan.price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                    <span class="plan-period">${escapeCatalogText(plan.period)}</span></div>
+                <p class="plan-desc">${escapeCatalogText(plan.description)}</p>
+            </div>
+            <div class="plan-body">
+                <ul class="plan-features">${plan.features.map((feature) => `<li><i class="fas fa-check" aria-hidden="true"></i> ${escapeCatalogText(feature)}</li>`).join('')}</ul>
+                <div class="plan-cta"><button type="button" class="plan-btn plan-btn--secondary book-cta" data-plan-id="${escapeCatalogText(plan.id)}"
+                    ${enabled ? '' : 'disabled'}>${escapeCatalogText(buttonLabel)}</button></div>
+            </div>
         </div>`).join('');
 }
 
@@ -310,7 +315,7 @@ function planItem(plan) {
 // ---------------------------------------------------------------------------
 
 function initSmoothScrollNav() {
-    document.querySelectorAll('a.nav-link, a.mobile-link').forEach((link) => {
+    document.querySelectorAll('a.nav-link, a.mobile-link, .cta-button.secondary').forEach((link) => {
         link.addEventListener('click', (e) => {
             const href = link.getAttribute('href');
             if (!href || !href.startsWith('#')) return;
@@ -318,7 +323,8 @@ function initSmoothScrollNav() {
             if (!target) return;
             e.preventDefault();
             const offset = target.getBoundingClientRect().top + window.pageYOffset - 80;
-            window.scrollTo({ top: offset, behavior: 'smooth' });
+            if (window.DYCScroll) window.DYCScroll.scrollTo(offset);
+            else window.scrollTo({ top: offset, behavior: 'smooth' });
         });
     });
 }
@@ -369,11 +375,13 @@ function initContactForm() {
             return;
         }
         submit.disabled = true;
+        delete form.dataset.sent;
         status.textContent = 'Sending your message…';
         try {
             const result = await api('/contact', { ...values, consent: true, attribution: getAttribution() });
             if (result.received !== true) throw new Error('We could not confirm your message. Please try again.');
             form.reset();
+            form.dataset.sent = 'true';
             status.textContent = 'Message received. We’ll be in touch soon.';
         } catch (error) {
             status.textContent = error.status && error.status < 500 ? error.message

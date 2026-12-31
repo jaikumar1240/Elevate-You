@@ -244,6 +244,15 @@ test('public analytics ignores only owned referrals while preserving external so
     }
 });
 
+test('shared analytics configuration never blocks the first paint of any page', () => {
+    for (const file of indexablePages()) {
+        const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+        const tag = html.match(/<script[^>]*src="\/analytics\.js\?v=\d+"[^>]*>/);
+        assert.ok(tag, `${file} loads the shared analytics configuration`);
+        assert.match(tag[0], /\sdefer\b/, `${file} defers analytics.js`);
+    }
+});
+
 test('blog navigation remains available on narrow screens without overflowing the article grid', () => {
     const css = fs.readFileSync(path.join(ROOT, 'blog/blog.css'), 'utf8');
     assert.match(css, /@media\s*\(max-width:\s*767px\)[\s\S]*?\.navbar \.nav-menu\s*\{[^}]*display:\s*flex/);
