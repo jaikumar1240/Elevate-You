@@ -89,18 +89,18 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/dyc-logo-180.png">
     <meta name="theme-color" content="#ecebe7">
 
-    <link rel="stylesheet" href="styles.min.css?v=13">
-    <link rel="stylesheet" href="theme.min.css?v=7">
+    <link rel="stylesheet" href="styles.min.css?v=118">
+    <link rel="stylesheet" href="theme.min.css?v=118">
     <link rel="stylesheet" href="icons.css?v=2" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="icons.css?v=2"></noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&family=Instrument+Serif:ital@1&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&family=Instrument+Serif:ital@1&display=swap"></noscript>
 
     <!-- ANALYTICS — Google Analytics 4 (property: DebugYourCareer) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
-    <script src="/analytics.js?v=1"></script>
+    <script src="/analytics.js?v=1" defer></script>
 
     <!-- ADS — Meta Pixel -->
     <script>
@@ -147,7 +147,6 @@
             </div>
             <div class="nav-menu">
                 <a href="#about-me" class="nav-link">About</a>
-                <a href="#how-it-works" class="nav-link">How It Works</a>
                 <a href="#plans" class="nav-link">Plans</a>
                 <a href="#testimonials" class="nav-link">Reviews</a>
                 <a href="/tools/" class="nav-link">Free tools</a>
@@ -160,7 +159,6 @@
         </div>
         <div class="mobile-menu" id="mobileMenu" inert>
             <a href="#about-me" class="mobile-link" onclick="closeMobileMenu()">About</a>
-            <a href="#how-it-works" class="mobile-link" onclick="closeMobileMenu()">How It Works</a>
             <a href="#plans" class="mobile-link" onclick="closeMobileMenu()">Plans</a>
             <a href="#testimonials" class="mobile-link" onclick="closeMobileMenu()">Reviews</a>
             <a href="/tools/" class="mobile-link">Free tools</a>
@@ -169,135 +167,125 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-container">
-
-            <!-- Left: Headline + CTA -->
+    <!-- Hero: a scroll story. scene.js paints the canvas and moves the beats. -->
+    <div class="hero-scroll">
+    <section class="hero" data-beat="0">
+        <canvas class="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-words">
             <div class="hero-content">
-
                 <span class="hero-note">for students &amp; freshers ✎</span>
                 <h1 class="hero-title">
-                    Getting rejected<br>but don't know <span class="highlight">why?</span>
+                    Getting rejected<br>but don't know <span class="highlight"><em class="serif">why?</em></span>
                 </h1>
-
-                <p class="hero-subtitle">
-                    In one 15-minute session I find your exact blocker — resume, interview, or communication — and tell you precisely what to fix. No generic advice.
-                </p>
-
-                <div class="hero-cta">
-                    <a href="#plans" role="button"
-                       class="cta-button primary book-cta"
-                       data-plan-id="diagnosis">
-                        Book Diagnosis Session
-                        <i class="fas fa-arrow-right"></i>
-                    </a>
-                    <button class="cta-button secondary" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">
-                        How it works
-                    </button>
-                </div>
-
-                <div class="hero-proof">
-                    <div class="hero-proof-item">
-                        <i class="fas fa-check-circle"></i>
-                        <span>Resume feedback</span>
-                    </div>
-                    <div class="hero-proof-item">
-                        <i class="fas fa-check-circle"></i>
-                        <span>Interview technique</span>
-                    </div>
-                    <div class="hero-proof-item">
-                        <i class="fas fa-check-circle"></i>
-                        <span>Professional presence</span>
-                    </div>
-                </div>
-
-                <div class="hero-reassure">
-                    <span><i class="fas fa-lock"></i> Secure Razorpay checkout</span>
-                    <span><i class="fas fa-calendar-check"></i> Pick your slot instantly</span>
-                    <span><i class="fas fa-bolt"></i> Takes under 2 minutes</span>
-                </div>
+                <p class="hero-subtitle">Talk to me for 15 minutes. I'll find what's holding you back and tell you what to fix first.</p>
             </div>
-
-            <!-- Right: Visual diagnosis card -->
-            <div class="hero-visual">
-                <div class="diagnosis-card">
-                    <div class="diagnosis-card__header">
-                        <div class="diagnosis-card__avatar">
-                            <i class="fas fa-user-graduate"></i>
-                        </div>
-                        <div>
-                            <div class="diagnosis-card__name">Your session with Jai</div>
-                            <div class="diagnosis-card__meta">15 min · 1:1 · Today</div>
-                        </div>
-                        <div class="diagnosis-card__live">
-                            <span class="live-dot"></span> Live
-                        </div>
-                    </div>
-
-                    <div class="diagnosis-card__body">
-                        <div class="diagnosis-step diagnosis-step--done">
-                            <div class="ds-icon"><i class="fas fa-check"></i></div>
-                            <div class="ds-text">
-                                <span class="ds-label">Tell me your situation</span>
-                                <span class="ds-desc">What you're applying for, what's happened</span>
-                            </div>
-                        </div>
-                        <div class="diagnosis-step diagnosis-step--active">
-                            <div class="ds-icon"><i class="fas fa-search"></i></div>
-                            <div class="ds-text">
-                                <span class="ds-label">Find your #1 blocker</span>
-                                <span class="ds-desc">Resume · Interview · Communication</span>
-                            </div>
-                        </div>
-                        <div class="diagnosis-step">
-                            <div class="ds-icon"><i class="fas fa-bolt"></i></div>
-                            <div class="ds-text">
-                                <span class="ds-label">Get your action plan</span>
-                                <span class="ds-desc">Specific fixes, not vague advice</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="diagnosis-card__footer">
-                        <div class="diagnosis-pill">
-                            Find your blocker. Get a clear next step.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Floating badges -->
-                <!-- <div class="hero-float hero-float--top">
-                    <i class="fas fa-star" style="color:#fbbf24;"></i>
-                    <span>Loved by students</span>
-                </div>
-                <div class="hero-float hero-float--bottom">
-                    <i class="fas fa-bolt" style="color:#6366f1;"></i>
-                    <span>Same-week slots</span>
-                </div> -->
+            <ol class="story-beats" aria-label="How it can go">
+                <li data-beat="1">
+                    <strong>Forty applications. <em class="serif">Zero calls.</em></strong>
+                    <span>Same resume, sent everywhere. Nobody tells you what's wrong with it.</span>
+                </li>
+                <li data-beat="2">
+                    <strong>Then, one <em class="serif">honest</em> conversation.</strong>
+                    <span>You book a 15-minute video call. Jai looks at your situation and finds your biggest blocker.</span>
+                </li>
+                <li data-beat="3">
+                    <strong>You fix the <em class="serif">right thing.</em></strong>
+                    <span>Your resume, your interview answers or how you come across. Then you apply again.</span>
+                </li>
+                <li data-beat="4">
+                    <strong>And you walk in <em class="serif">ready.</em></strong>
+                    <span>Your road starts with one conversation.</span>
+                </li>
+            </ol>
+        </div>
+        <div class="hero-dock">
+            <div class="hero-cta">
+                <a href="#plans" role="button"
+                   class="cta-button primary book-cta"
+                   data-plan-id="diagnosis">
+                    Book Diagnosis Session
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="#problems" class="cta-button secondary">
+                    Find my blocker
+                </a>
             </div>
-
+            <p class="hero-small">
+                <span class="hero-small__pay"><i class="fas fa-lock" aria-hidden="true"></i> Pay with Razorpay, then pick your slot.</span>
+                <span class="hero-small__story">An illustrated story, not a job guarantee.</span>
+            </p>
+            <span class="hero-scrollhint" aria-hidden="true">Scroll to walk with him<i></i></span>
         </div>
     </section>
+    </div>
 
-    <!-- Sound familiar? -->
-    <section id="problems" class="problems" aria-labelledby="problemsTitle">
+    <!-- What's stopping you? -->
+    <section id="problems" class="paths" aria-labelledby="problemsTitle">
         <div class="container">
-            <div class="section-label">Sound familiar?</div>
-            <h2 id="problemsTitle" class="section-title">You're not short on effort. You're short on feedback.</h2>
-            <p class="problems__lead">Most students we speak to are stuck on one of these, and nobody has told them why.</p>
-            <ul class="problem-chips">
-                <li>Applied to 100+ jobs, zero calls</li>
-                <li>Cleared the test, rejected in HR</li>
-                <li>"We'll get back to you"</li>
-                <li>Is my resume even being read?</li>
-                <li>Freeze on "Tell me about yourself"</li>
-                <li>LinkedIn gets no profile views</li>
-                <li>Not sure which role fits me</li>
-                <li>Placement season is weeks away</li>
-                <li>Friends got offers, I didn't</li>
-            </ul>
-            <p class="problems__answer">Let's find your one real blocker →</p>
+            <div class="section-label">Pick your path</div>
+            <h2 id="problemsTitle" class="section-title"><em class="serif">What’s stopping you?</em></h2>
+            <p class="paths__lead">Choose the one that sounds most like you. Each path has a free tool you can try first.</p>
+            <ol class="path-list">
+                <li class="path-option">
+                    <div class="path-option__art path-art--resume" aria-hidden="true">
+                        <span class="pa-doc"><i></i><i></i><i></i><i></i><i></i></span>
+                        <span class="pa-stamp">0 calls</span>
+                    </div>
+                    <span class="path-option__num" aria-hidden="true">01</span>
+                    <div class="path-option__body">
+                        <h3 class="path-option__title">I apply everywhere but get zero calls</h3>
+                        <p class="path-option__hint">Your resume may be filtered out before a person reads it.</p>
+                        <div class="path-option__actions">
+                            <a href="#plans" role="button" class="path-option__book book-cta" data-plan-id="resume">Book Resume Review <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            <a href="/tools/resume-checklist" class="path-option__free">Free resume checklist</a>
+                        </div>
+                    </div>
+                </li>
+                <li class="path-option">
+                    <div class="path-option__art path-art--interview" aria-hidden="true">
+                        <span class="pa-bubble pa-bubble--q">Tell me about yourself.</span>
+                        <span class="pa-bubble pa-bubble--a"><i></i><i></i><i></i></span>
+                    </div>
+                    <span class="path-option__num" aria-hidden="true">02</span>
+                    <div class="path-option__body">
+                        <h3 class="path-option__title">I clear rounds, then get rejected</h3>
+                        <p class="path-option__hint">It’s usually how you answer, not what you know.</p>
+                        <div class="path-option__actions">
+                            <a href="#plans" role="button" class="path-option__book book-cta" data-plan-id="mock">Book Mock Interview <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            <a href="/tools/interview-rejection-quiz" class="path-option__free">Take the rejection quiz</a>
+                        </div>
+                    </div>
+                </li>
+                <li class="path-option">
+                    <div class="path-option__art path-art--profile" aria-hidden="true">
+                        <span class="pa-views"><b>3</b> profile views</span>
+                        <span class="pa-bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    </div>
+                    <span class="path-option__num" aria-hidden="true">03</span>
+                    <div class="path-option__body">
+                        <h3 class="path-option__title">My LinkedIn gets no profile views</h3>
+                        <p class="path-option__hint">Recruiters check your profile before they shortlist you.</p>
+                        <div class="path-option__actions">
+                            <a href="#plans" role="button" class="path-option__book book-cta" data-plan-id="social">Book Social Profile Review <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            <a href="/tools/linkedin-headline-generator" class="path-option__free">Free headline generator</a>
+                        </div>
+                    </div>
+                </li>
+                <li class="path-option">
+                    <div class="path-option__art path-art--compass" aria-hidden="true">
+                        <span class="pa-compass"><i></i></span>
+                    </div>
+                    <span class="path-option__num" aria-hidden="true">04</span>
+                    <div class="path-option__body">
+                        <h3 class="path-option__title">I don’t know what’s going wrong</h3>
+                        <p class="path-option__hint">Start with 15 minutes to find your #1 blocker.</p>
+                        <div class="path-option__actions">
+                            <a href="#plans" role="button" class="path-option__book book-cta" data-plan-id="diagnosis">Book Diagnosis Session <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            <a href="/tools/placement-planner" class="path-option__free">Free placement planner</a>
+                        </div>
+                    </div>
+                </li>
+            </ol>
         </div>
     </section>
 
@@ -325,95 +313,118 @@
         </div>
     </section>
 
+    <!-- Reels: swipeable phone row -->
+    <section id="reels" class="reels" aria-labelledby="reelsTitle">
+        <div class="container reels__head">
+            <div class="section-label">On Instagram</div>
+            <h2 id="reelsTitle" class="section-title">Sixty seconds, <em class="serif">one blocker fixed.</em></h2>
+            <p class="reels__lead">Short reels on the mistakes I see every week. Swipe through, then send one to a friend who’s job hunting.</p>
+        </div>
+        <ul class="reel-row" aria-label="DebugYourCareer reels">
+            <li class="reel">
+                <a href="https://www.instagram.com/reel/DhkaEGtzWoG/" target="_blank" rel="noopener">
+                    <span class="reel__phone"><img src="/assets/reels/DhkaEGtzWoG.webp" alt="Reel cover: Applied everywhere. Zero calls?" width="360" height="640" loading="lazy" decoding="async"><span class="reel__play" aria-hidden="true"></span></span>
+                    <b>Applied everywhere, zero calls? Check these 4 blockers</b>
+                </a>
+            </li>
+            <li class="reel">
+                <a href="https://www.instagram.com/reel/DgrsszpJ9X4/" target="_blank" rel="noopener">
+                    <span class="reel__phone"><img src="/assets/reels/DgrsszpJ9X4.webp" alt="Reel cover: an application rejection notification" width="360" height="640" loading="lazy" decoding="async"><span class="reel__play" aria-hidden="true"></span></span>
+                    <b>Before you apply to 50 more jobs, ask this</b>
+                </a>
+            </li>
+            <li class="reel">
+                <a href="https://www.instagram.com/reel/Dg9hQfPTOBR/" target="_blank" rel="noopener">
+                    <span class="reel__phone"><img src="/assets/reels/Dg9hQfPTOBR.webp" alt="Reel cover: a candidate marked rejected in an interview" width="360" height="640" loading="lazy" decoding="async"><span class="reel__play" aria-hidden="true"></span></span>
+                    <b>Stop getting rejected. Start debugging.</b>
+                </a>
+            </li>
+            <li class="reel">
+                <a href="https://www.instagram.com/reel/DdyjWwmpIdT/" target="_blank" rel="noopener">
+                    <span class="reel__phone"><img src="/assets/reels/DdyjWwmpIdT.webp" alt="Reel cover: Interview technique" width="360" height="640" loading="lazy" decoding="async"><span class="reel__play" aria-hidden="true"></span></span>
+                    <b>Interview technique: find the real blocker</b>
+                </a>
+            </li>
+            <li class="reel">
+                <a href="https://www.instagram.com/reel/Dftw6olOA2j/" target="_blank" rel="noopener">
+                    <span class="reel__phone"><img src="/assets/reels/Dftw6olOA2j.webp" alt="Reel cover: Jai talking about communication" width="360" height="640" loading="lazy" decoding="async"><span class="reel__play" aria-hidden="true"></span></span>
+                    <b>Why communication decides the offer</b>
+                </a>
+            </li>
+            <li class="reel-follow">
+                <a href="https://www.instagram.com/debugyour.career/" target="_blank" rel="noopener">
+                    <span class="reel__phone reel__phone--follow"><span class="reel-follow__at">@debugyour<br>.career</span><span class="reel-follow__cta">Follow for weekly fixes <i class="fas fa-arrow-right" aria-hidden="true"></i></span></span>
+                    <b>More reels every week</b>
+                </a>
+            </li>
+        </ul>
+    </section>
+
      <!-- About Me -->
-     <section id="about-me" class="about-me">
+    <section id="about-me" class="about-me">
         <div class="container">
             <div class="section-label">About me</div>
-            <h2 class="section-title">Hi, I'm Jai Rajput.</h2>
+            <h2 class="section-title">Hi, I'm Jai. <em class="serif">I debug careers like code.</em></h2>
             <div class="about-me-content">
-                <div class="about-me-image">
-                    <picture>
-                        <source srcset="assets/jai-rajput-about.webp" type="image/webp">
-                        <img src="assets/jai-rajput-about.jpg" alt="Jai Rajput, Senior Software Engineer at Adobe and founder of DebugYourCareer" class="coach-image-img" width="700" height="700" loading="lazy" decoding="async">
-                    </picture>
+                <div class="about-stage">
+                    <figure class="about-badge">
+                        <span class="about-badge__clip" aria-hidden="true"></span>
+                        <picture>
+                            <source srcset="assets/jai-rajput-about.webp" type="image/webp">
+                            <img src="assets/jai-rajput-about.jpg" alt="Jai Rajput, Senior Software Engineer at Adobe and founder of DebugYourCareer" class="coach-image-img" width="700" height="700" loading="lazy" decoding="async">
+                        </picture>
+                        <figcaption class="about-badge__id">
+                            <b>Jai Rajput</b>
+                            <span>Senior Software Engineer, Adobe</span>
+                            <span class="about-badge__role">Founder, DebugYourCareer</span>
+                        </figcaption>
+                    </figure>
+                    <ul class="about-chips" aria-hidden="true">
+                        <li class="about-chip about-chip--a"><i class="fas fa-briefcase"></i> Big-tech engineer</li>
+                        <li class="about-chip about-chip--b"><i class="fas fa-comments"></i> 1:1, never a course</li>
+                        <li class="about-chip about-chip--c"><i class="fas fa-graduation-cap"></i> Freshers &amp; students</li>
+                    </ul>
                 </div>
                 <div class="about-me-text">
-                    <p>I'm a Senior Software Engineer at Adobe, and I help fresh graduates or candidates debug career problems fast — especially when they're getting rejected but don't know why. I focus on practical fixes, not generic motivation.</p>
+                    <p class="about-lead">I'm a Senior Software Engineer at Adobe, and I help fresh graduates debug career problems fast — especially when they're getting rejected but don't know why. Practical fixes, not generic motivation.</p>
 
                     <div class="achievements">
                         <div class="achievement-item">
                             <i class="fas fa-briefcase"></i>
                             <div>
-                                <h3>Senior Software Engineer at Adobe</h3>
-                                <p>I work as a software engineer in big tech every day, so my advice is based on what real engineering teams expect, not on theory.</p>
+                                <h3>Engineer at Adobe</h3>
+                                <p>My advice comes from what real engineering teams expect, not theory.</p>
                             </div>
                         </div>
                         <div class="achievement-item">
                             <i class="fas fa-graduation-cap"></i>
                             <div>
                                 <h3>Built for students</h3>
-                                <p>I work with students and recent grads preparing for internships, placements, and first-job interviews.</p>
+                                <p>Internships, placements and first-job interviews.</p>
                             </div>
                         </div>
                         <div class="achievement-item">
                             <i class="fas fa-bullseye"></i>
                             <div>
-                                <h3>Root cause, not surface fixes</h3>
-                                <p>Most people don't have a skills problem — they have a presentation problem. I find your exact blocker and fix it.</p>
+                                <h3>Root cause first</h3>
+                                <p>Most people have a presentation problem, not a skills problem.</p>
                             </div>
                         </div>
                         <div class="achievement-item">
-                            <i class="fas">₹</i>
+                            <i class="fas fa-credit-card"></i>
                             <div>
                                 <h3>Affordable by design</h3>
-                                <p>Choose a plan with clear pricing and practical feedback to help you take the next step.</p>
+                                <p>Clear pricing before you pay, and feedback you can act on.</p>
                             </div>
                         </div>
                     </div>
-
-                    <div class="my-story">
-                        <h3>Why I do this</h3>
-                        <p>I've personally gone through the same confusion — knowing the subject but struggling to present it. DebugYourCareer exists to make that journey shorter, clearer, and more affordable for every student who deserves a fair shot.</p>
-                    </div>
-                    <p class="about-disclaimer">DebugYourCareer is my independent venture and is not affiliated with or endorsed by Adobe.</p>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <!-- How It Works -->
-    <section id="how-it-works" class="how-it-works">
-        <div class="container">
-            <div class="section-label">The process</div>
-            <h2 class="section-title">How it works</h2>
-            <div class="steps-grid">
-                <div class="step-card">
-                    <div class="step-number">01</div>
-                    <div class="step-icon"><i class="fas fa-credit-card"></i></div>
-                    <h3>Book & Pay</h3>
-                    <p>Pick a plan that matches your need. Add your details and pay securely via Razorpay.</p>
-                </div>
-                <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
-                <div class="step-card">
-                    <div class="step-number">02</div>
-                    <div class="step-icon"><i class="fas fa-search"></i></div>
-                    <h3>Diagnose</h3>
-                    <p>We get on a call. I ask the right questions and pinpoint your exact blocker — resume, interview, or presence.</p>
-                </div>
-                <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
-                <div class="step-card">
-                    <div class="step-number">03</div>
-                    <div class="step-icon"><i class="fas fa-tools"></i></div>
-                    <h3>Fix It</h3>
-                    <p>You leave with a clear, specific action plan — not vague motivation. Summary notes sent afterward.</p>
-                </div>
-                <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
-                <div class="step-card">
-                    <div class="step-number">04</div>
-                    <div class="step-icon"><i class="fas fa-level-up-alt"></i></div>
-                    <h3>Level Up</h3>
-                    <p>Most students return for deeper sessions — resume review, mock interviews, or placement prep packs.</p>
-                </div>
+            <div class="my-story">
+                <h3>Why I do this</h3>
+                <p class="my-story__text">I've been through the same confusion — knowing the subject but struggling to present it. DebugYourCareer exists to make that journey shorter, clearer and more affordable for every student who deserves a fair shot.</p>
+                <p class="about-disclaimer">DebugYourCareer is my independent venture and is not affiliated with or endorsed by Adobe.</p>
             </div>
         </div>
     </section>
@@ -422,19 +433,14 @@
     <section id="plans" class="plans">
         <div class="container">
             <div class="section-label">Plans & Pricing</div>
-            <h2 class="section-title">Pick your starting point.</h2>
+            <h2 class="section-title">Pick your <em class="serif">ticket.</em></h2>
             <p class="section-subtitle">Compare current plans and choose the support that fits your next step.</p>
-            <p class="section-subtitle">Want to understand a service first? <a href="/services/resume-review">Read about resume review</a> or <a href="/services/mock-interview">learn about mock interview practice</a>.</p>
-
-            <div class="urgency-chip">
-                <span class="urgency-dot"></span>
-                Limited 1:1 slots each week — book early to lock your preferred time.
-            </div>
 
             <p id="catalogAnnouncement" class="catalog-notice" hidden></p>
             <p id="catalogMessage" role="status" aria-live="polite">Loading current plans and prices...</p>
             <button type="button" id="catalogRetry" class="plan-btn plan-btn--secondary" hidden>Retry loading plans</button>
             <noscript><p>Enable JavaScript to see current pricing and book a plan, or contact us for help.</p></noscript>
+            <div class="plan-picker" id="planPicker" role="group" aria-label="Jump to a plan" hidden></div>
             <div class="plans-grid" id="plansGrid" hidden>
 
                 <!-- Plan 1: Diagnosis Session -->
@@ -576,8 +582,7 @@
 
             <!-- Comparison note -->
             <div class="plans-note">
-                <i class="fas fa-info-circle"></i>
-                <span>Not sure which to pick? Contact us for help choosing a plan for your specific situation.</span>
+                <p>Not sure which one? <a href="https://wa.me/917827981994">Ask me on WhatsApp</a>, or read how the <a href="/services/resume-review">resume review</a> and the <a href="/services/mock-interview">mock interview</a> work.</p>
             </div>
         </div>
     </section>
@@ -613,55 +618,98 @@
         </div>
     </section>
 
-    <!-- Why DebugYourCareer -->
-    <section id="why" class="why-choose">
+    <!-- Free tools -->
+    <section id="free-tools" class="free-tools" aria-labelledby="freeToolsTitle">
         <div class="container">
-            <div class="section-label">Why DebugYourCareer</div>
-            <h2 class="section-title">Not a course. A conversation.</h2>
-            <div class="why-grid">
-                <div class="why-card">
-                    <div class="why-icon"><i class="fas fa-user-cog"></i></div>
-                    <h3>Tailored to you</h3>
-                    <p>No generic frameworks. Every session starts with your specific situation, your target role, and your actual problems.</p>
-                </div>
-                <div class="why-card">
-                    <div class="why-icon"><i class="fas fa-user-check"></i></div>
-                    <h3>Focused support</h3>
-                    <p>Get dedicated, personalised feedback on your situation and the next step that makes sense for you.</p>
-                </div>
-                <div class="why-card">
-                    <div class="why-icon"><i class="fas fa-check-circle"></i></div>
-                    <h3>Actionable, always</h3>
-                    <p>You'll leave with specific steps — not vague motivation. Summary notes are sent after every session so you don't lose anything.</p>
-                </div>
+            <div class="section-label">Free tools</div>
+            <h2 id="freeToolsTitle" class="section-title">Start with a <em class="serif">free tool.</em></h2>
+            <p class="section-subtitle">Practical checklists, builders and printable worksheets for students and freshers. No sign-up, and what you type stays in your browser unless you choose to share it with us.</p>
+            <div class="tool-fans">
+                <article class="tool-fan">
+                    <div class="fan" aria-hidden="true"><span class="fan__sheet fan__sheet--l2"><span class="pg-hd"></span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-sub"></span><span class="ln"></span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-sub"></span><span class="ln"></span><span class="ln ln--s"></span></span><span class="fan__sheet fan__sheet--r2"><span class="pg-hd"></span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-sub"></span><span class="ln"></span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-sub"></span><span class="ln"></span><span class="ln ln--s"></span></span><span class="fan__sheet fan__sheet--l1"><span class="pg-hd"></span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-sub"></span><span class="ln"></span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-sub"></span><span class="ln"></span><span class="ln ln--s"></span></span><span class="fan__sheet fan__sheet--r1"><span class="pg-hd"></span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-sub"></span><span class="ln"></span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-sub"></span><span class="ln"></span><span class="ln ln--s"></span></span><span class="fan__sheet fan__sheet--cover fan__sheet--lime"><span class="cover__kicker">Free tool</span><span class="cover__name">Resume builder</span><span class="cover__meta">13 templates</span></span></div>
+                    <div class="tool-fan__copy">
+                        <h3>Build a clean resume <em class="serif">in one sitting.</em></h3>
+                        <p>Pick a template, fill in your details and download a PDF or Word file. No sign-up, no watermark.</p>
+                        <a class="tool-fan__cta" href="/tools/resume-builder">Open the resume builder <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
+                <article class="tool-fan">
+                    <div class="fan" aria-hidden="true"><span class="fan__sheet fan__sheet--l2"><span class="pg-sub"></span><span class="ck ck--on"></span><span class="ck ck--on"></span><span class="ck"></span><span class="ck ck--on"></span><span class="ck"></span><span class="ck"></span></span><span class="fan__sheet fan__sheet--r2"><span class="pg-sub"></span><span class="ck ck--on"></span><span class="ck ck--on"></span><span class="ck"></span><span class="ck ck--on"></span><span class="ck"></span><span class="ck"></span></span><span class="fan__sheet fan__sheet--l1"><span class="pg-sub"></span><span class="ck ck--on"></span><span class="ck ck--on"></span><span class="ck"></span><span class="ck ck--on"></span><span class="ck"></span><span class="ck"></span></span><span class="fan__sheet fan__sheet--r1"><span class="pg-sub"></span><span class="ck ck--on"></span><span class="ck ck--on"></span><span class="ck"></span><span class="ck ck--on"></span><span class="ck"></span><span class="ck"></span></span><span class="fan__sheet fan__sheet--cover fan__sheet--peach"><span class="cover__kicker">Free tool</span><span class="cover__name">Resume checklist</span><span class="cover__meta">12 checks</span></span></div>
+                    <div class="tool-fan__copy">
+                        <h3>Find what’s <em class="serif">quietly hurting</em> your resume.</h3>
+                        <p>Tick twelve layout, evidence and honesty checks and see which fixes to make first.</p>
+                        <a class="tool-fan__cta" href="/tools/resume-checklist">Run the checklist <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
+                <article class="tool-fan">
+                    <div class="fan" aria-hidden="true"><span class="fan__sheet fan__sheet--l2"><span class="pg-tag">Present</span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-tag">Past</span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-tag">Future</span><span class="ln"></span></span><span class="fan__sheet fan__sheet--r2"><span class="pg-tag">Present</span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-tag">Past</span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-tag">Future</span><span class="ln"></span></span><span class="fan__sheet fan__sheet--l1"><span class="pg-tag">Present</span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-tag">Past</span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-tag">Future</span><span class="ln"></span></span><span class="fan__sheet fan__sheet--r1"><span class="pg-tag">Present</span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-tag">Past</span><span class="ln"></span><span class="ln ln--s"></span><span class="pg-tag">Future</span><span class="ln"></span></span><span class="fan__sheet fan__sheet--cover fan__sheet--sky"><span class="cover__kicker">Free tool</span><span class="cover__name">Answer builder</span><span class="cover__meta">Present · Past · Future</span></span></div>
+                    <div class="tool-fan__copy">
+                        <h3>Never freeze on <em class="serif">“Tell me about yourself”</em> again.</h3>
+                        <p>Turn a few facts about you into a structured first draft you can practise out loud.</p>
+                        <a class="tool-fan__cta" href="/tools/tell-me-about-yourself-builder">Build my answer <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
+                <article class="tool-fan">
+                    <div class="fan" aria-hidden="true"><span class="fan__sheet fan__sheet--l2"><span class="pg-q"></span><span class="opt"></span><span class="opt opt--on"></span><span class="opt"></span><span class="pg-q"></span><span class="opt"></span><span class="opt"></span></span><span class="fan__sheet fan__sheet--r2"><span class="pg-q"></span><span class="opt"></span><span class="opt opt--on"></span><span class="opt"></span><span class="pg-q"></span><span class="opt"></span><span class="opt"></span></span><span class="fan__sheet fan__sheet--l1"><span class="pg-q"></span><span class="opt"></span><span class="opt opt--on"></span><span class="opt"></span><span class="pg-q"></span><span class="opt"></span><span class="opt"></span></span><span class="fan__sheet fan__sheet--r1"><span class="pg-q"></span><span class="opt"></span><span class="opt opt--on"></span><span class="opt"></span><span class="pg-q"></span><span class="opt"></span><span class="opt"></span></span><span class="fan__sheet fan__sheet--cover fan__sheet--orange"><span class="cover__kicker">Free tool</span><span class="cover__name">Rejection quiz</span><span class="cover__meta">2 minutes</span></span></div>
+                    <div class="tool-fan__copy">
+                        <h3>Rejected after interviews? <em class="serif">Find out why.</em></h3>
+                        <p>Answer a few honest questions and get the most likely reason, plus what to fix next.</p>
+                        <a class="tool-fan__cta" href="/tools/interview-rejection-quiz">Take the quiz <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
             </div>
+            <p class="section-subtitle">More: <a href="/tools/placement-planner">placement planner</a> · <a href="/tools/interview-rejection-quiz">interview rejection quiz</a> · <a href="/tools/linkedin-headline-generator">LinkedIn headline generator</a> · <a href="/tools/job-application-tracker">application tracker</a> · <a href="/tools/interview-prep-workbook">printable interview workbook</a> · <a href="/tools/fresher-resume-template">resume template</a> · <a href="/tools/">see all free tools</a></p>
         </div>
     </section>
 
-    <!-- Free tools -->
-    <section id="free-tools" class="why-choose" aria-labelledby="freeToolsTitle">
+    <!-- Guides: dark story cards -->
+    <section id="guides" class="guides" aria-labelledby="guidesTitle">
         <div class="container">
-            <div class="section-label">Free tools</div>
-            <h2 id="freeToolsTitle" class="section-title">Start with a free tool.</h2>
-            <p class="section-subtitle">Practical checklists, builders and printable worksheets for students and freshers. No sign-up, and what you type stays in your browser unless you choose to share it with us.</p>
-            <div class="why-grid">
-                <div class="why-card">
-                    <div class="why-icon"><i class="fas fa-file-alt"></i></div>
-                    <h3><a href="/tools/resume-builder">Free resume builder</a></h3>
-                    <p>Pick from 13 templates, add your details and download a PDF or Word resume. No sign-up, no watermark.</p>
-                </div>
-                <div class="why-card">
-                    <div class="why-icon"><i class="fas fa-check-circle"></i></div>
-                    <h3><a href="/tools/resume-checklist">Fresher resume checklist</a></h3>
-                    <p>Tick twelve layout, evidence and honesty checks and see which fixes to make first.</p>
-                </div>
-                <div class="why-card">
-                    <div class="why-icon"><i class="fas fa-tools"></i></div>
-                    <h3><a href="/tools/tell-me-about-yourself-builder">Interview answer builder</a></h3>
-                    <p>Turn a few facts about you into a present, past and future “Tell me about yourself” draft.</p>
-                </div>
+            <div class="section-label">Free guides</div>
+            <h2 id="guidesTitle" class="section-title">Read it once. <em class="serif">Fix it for good.</em></h2>
+            <div class="story-grid">
+                <article class="story story--wide">
+                    <div class="story__art story__art--rejected" aria-hidden="true"><span class="art-stamp">Rejected</span><span class="art-stamp art-stamp--fix">Debugged</span></div>
+                    <h3 class="story__line">You cleared the test. <em class="serif">Then HR said no.</em></h3>
+                    <div class="story__foot">
+                        <p><b>Why you keep getting rejected</b><span>3 min read, free</span></p>
+                        <a class="story__btn" href="/blog/why-you-keep-getting-rejected-in-interviews">Read<span class="visually-hidden"> Why you keep getting rejected</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
+                <article class="story story--tall">
+                    <div class="story__art story__art--ats" aria-hidden="true"><span class="art-doc"><span></span><span></span><span></span><span></span><span></span></span><span class="art-timer">6s</span></div>
+                    <h3 class="story__line">Your resume gets <em class="serif">six seconds.</em></h3>
+                    <div class="story__foot">
+                        <p><b>ATS resume for freshers</b><span>3 min read, free</span></p>
+                        <a class="story__btn" href="/blog/ats-resume-for-freshers">Read<span class="visually-hidden"> ATS resume for freshers</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
+                <article class="story story--tall">
+                    <div class="story__art story__art--linkedin" aria-hidden="true"><span class="art-profile"><span class="art-avatar"></span><span></span><span></span></span><span class="art-lens"></span></div>
+                    <h3 class="story__line">Recruiters look you up. <em class="serif">What do they find?</em></h3>
+                    <div class="story__foot">
+                        <p><b>LinkedIn profile tips</b><span>3 min read, free</span></p>
+                        <a class="story__btn" href="/blog/linkedin-profile-tips-for-freshers">Read<span class="visually-hidden"> LinkedIn profile tips</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
+                <article class="story story--wide">
+                    <div class="story__art story__art--tmay" aria-hidden="true"><span class="art-bubble">Tell me about yourself…</span><span class="art-bubble art-bubble--me">Present → Past → Future</span></div>
+                    <h3 class="story__line">Two minutes that <em class="serif">set the whole interview.</em></h3>
+                    <div class="story__foot">
+                        <p><b>Tell me about yourself</b><span>4 min read, free</span></p>
+                        <a class="story__btn" href="/blog/tell-me-about-yourself-answer-for-freshers">Read<span class="visually-hidden"> Tell me about yourself</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
+                <article class="story story--full">
+                    <div class="story__art story__art--roadmap" aria-hidden="true"><span class="art-path"><span>M1</span><span>M2</span><span>M3</span><span>M4</span><span>M5</span><span>M6</span></span></div>
+                    <h3 class="story__line">Placement season is a project. <em class="serif">Plan it like one.</em></h3>
+                    <div class="story__foot">
+                        <p><b>Campus placement roadmap</b><span>6-month plan, free</span></p>
+                        <a class="story__btn" href="/blog/campus-placement-preparation-roadmap">Read<span class="visually-hidden"> Campus placement roadmap</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
             </div>
-            <p class="section-subtitle">More: <a href="/tools/placement-planner">placement planner</a> · <a href="/tools/interview-rejection-quiz">interview rejection quiz</a> · <a href="/tools/linkedin-headline-generator">LinkedIn headline generator</a> · <a href="/tools/job-application-tracker">application tracker</a> · <a href="/tools/interview-prep-workbook">printable interview workbook</a> · <a href="/tools/fresher-resume-template">resume template</a> · <a href="/tools/">see all free tools</a></p>
+            <p class="guides__more"><a href="/blog/">See all guides</a></p>
         </div>
     </section>
 
@@ -727,54 +775,81 @@
     <section class="faq">
         <div class="container">
             <div class="section-label">FAQs</div>
-            <h2 class="section-title">Common questions.</h2>
+            <h2 class="section-title">Ask me <em class="serif">anything.</em></h2>
+            <p class="section-subtitle">Tap a question and I'll answer it.</p>
             <div class="faq-list">
-                <div class="faq-item">
-                    <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-paid" onclick="toggleFaq(this)">
+                <div class="faq-item open">
+                    <button type="button" class="faq-question" aria-expanded="true" aria-controls="faq-paid" onclick="toggleFaq(this)">
                         <span>Why are sessions paid?</span>
-                        <i class="fas fa-plus" aria-hidden="true"></i>
                     </button>
-                    <div class="faq-answer" id="faq-paid" inert>
-                        <p>Paid sessions give me dedicated time to understand your situation and offer personalised feedback. See Plans &amp; Pricing for current options and prices before you book.</p>
+                    <div class="faq-answer" id="faq-paid">
+                        <div class="faq-reply">
+                            <img src="assets/jai-rajput-144.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+                            <div class="faq-bubble">
+                                <span class="faq-typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <p>Paid sessions give me dedicated time to understand your situation and offer personalised feedback. See Plans &amp; Pricing for current options and prices before you book.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-plan" onclick="toggleFaq(this)">
                         <span>Which plan should I start with?</span>
-                        <i class="fas fa-plus" aria-hidden="true"></i>
                     </button>
                     <div class="faq-answer" id="faq-plan" inert>
-                        <p>Compare the current plans above, or contact us to discuss your goals. We'll help you decide whether a resume review, mock interview, or a pack makes more sense for you.</p>
+                        <div class="faq-reply">
+                            <img src="assets/jai-rajput-144.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+                            <div class="faq-bubble">
+                                <span class="faq-typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <p>Compare the current plans above, or contact us to discuss your goals. We'll help you decide whether a resume review, mock interview, or a pack makes more sense for you.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-booking" onclick="toggleFaq(this)">
                         <span>How do I choose and book a session?</span>
-                        <i class="fas fa-plus" aria-hidden="true"></i>
                     </button>
                     <div class="faq-answer" id="faq-booking" inert>
-                        <p>Exactly the same way — click the booking button on the plan you want and pay securely via Razorpay. Right after payment you'll be able to pick a time slot, and you'll get a confirmation by email. Most sessions happen within 24–48 hours of booking.</p>
+                        <div class="faq-reply">
+                            <img src="assets/jai-rajput-144.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+                            <div class="faq-bubble">
+                                <span class="faq-typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <p>Press the booking button on the plan you want and pay securely through Razorpay. You pick a time slot right after payment and get a confirmation by email. Most sessions happen within 24–48 hours of booking.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-year" onclick="toggleFaq(this)">
-                        <span>I'm in 2nd year — is it too early?</span>
-                        <i class="fas fa-plus" aria-hidden="true"></i>
+                        <span>I'm in 2nd year. Is it too early?</span>
                     </button>
                     <div class="faq-answer" id="faq-year" inert>
-                        <p>Not at all. Building your resume and communication skills early gives you a massive advantage. Many students only start when placement season hits — by then it's rushed. Starting now means you can prepare properly.</p>
+                        <div class="faq-reply">
+                            <img src="assets/jai-rajput-144.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+                            <div class="faq-bubble">
+                                <span class="faq-typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <p>Not at all. Many students only start when placement season hits, and by then it's rushed. Building your resume and communication skills early gives you time to prepare properly.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-diagnosis" onclick="toggleFaq(this)">
                         <span>What happens in the 15-minute Diagnosis Session?</span>
-                        <i class="fas fa-plus" aria-hidden="true"></i>
                     </button>
                     <div class="faq-answer" id="faq-diagnosis" inert>
-                        <p>I ask you 3–4 targeted questions about your situation — what you're applying for, what's happened so far, and what you think the issue is. Then I tell you your #1 blocker and one specific thing you can do immediately. You also get session notes after the call.</p>
+                        <div class="faq-reply">
+                            <img src="assets/jai-rajput-144.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+                            <div class="faq-bubble">
+                                <span class="faq-typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <p>I ask you 3–4 targeted questions: what you're applying for, what's happened so far and what you think the issue is. Then I tell you your #1 blocker and one specific thing you can do immediately. You also get session notes after the call.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+            <p class="faq-more"><a href="https://wa.me/917827981994"><i class="fab fa-whatsapp" aria-hidden="true"></i> Ask your own on WhatsApp</a></p>
         </div>
     </section>
 
@@ -782,30 +857,35 @@
     <section id="contact" class="contact">
         <div class="container">
             <div class="section-label">Contact</div>
-            <h2 class="section-title">Have questions?</h2>
-            <form id="contactForm" class="contact-form" method="post" action="/api/contact" aria-labelledby="contactFormTitle">
-                <h3 id="contactFormTitle" class="lead-form__title">Send us a message</h3>
-                <label class="lead-field">
-                    <span>Full name</span>
-                    <input type="text" name="name" autocomplete="name" required minlength="2" maxlength="80">
-                </label>
-                <label class="lead-field">
-                    <span>Email</span>
-                    <input type="email" name="email" autocomplete="email" required maxlength="254">
-                </label>
-                <label class="lead-field">
-                    <span>Phone / WhatsApp (10-digit)</span>
-                    <input type="tel" name="phone" autocomplete="tel" inputmode="tel" required maxlength="24">
-                </label>
-                <label class="lead-field">
-                    <span>How can we help?</span>
-                    <textarea name="message" rows="4" required maxlength="2000"></textarea>
-                </label>
-                <input type="text" name="website" class="lead-form__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-                <p class="lead-form__consent" id="contactFormConsent">By sending this message, you agree that we may contact you about your inquiry.</p>
-                <button type="submit" class="plan-btn plan-btn--primary lead-form__submit" aria-describedby="contactFormConsent">Send message</button>
-                <p class="contact-form__status" role="status"></p>
-            </form>
+            <h2 class="section-title">Drop me a <em class="serif">postcard.</em></h2>
+            <p class="section-subtitle">Tell me where you're stuck. It comes straight to me.</p>
+            <div class="postcard">
+                <div class="postcard__stamp" aria-hidden="true"><span class="postcard__face"><img src="assets/jai-rajput-144.webp" alt="" width="72" height="72" loading="lazy" decoding="async"></span><span class="postcard__mark"><b>Career</b>help desk</span></div>
+                <form id="contactForm" class="contact-form" method="post" action="/api/contact" aria-labelledby="contactFormTitle">
+                    <h3 id="contactFormTitle" class="postcard__to"><span>To</span> Jai Rajput</h3>
+                    <label class="lead-field">
+                        <span>Full name</span>
+                        <input type="text" name="name" autocomplete="name" required minlength="2" maxlength="80">
+                    </label>
+                    <label class="lead-field">
+                        <span>Email</span>
+                        <input type="email" name="email" autocomplete="email" required maxlength="254">
+                    </label>
+                    <label class="lead-field">
+                        <span>Phone / WhatsApp (10-digit)</span>
+                        <input type="tel" name="phone" autocomplete="tel" inputmode="tel" required maxlength="24">
+                    </label>
+                    <label class="lead-field">
+                        <span>How can we help?</span>
+                        <textarea name="message" rows="4" required maxlength="2000"></textarea>
+                    </label>
+                    <input type="text" name="website" class="lead-form__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <p class="lead-form__consent" id="contactFormConsent">By sending this message, you agree that we may contact you about your inquiry.</p>
+                    <button type="submit" class="plan-btn plan-btn--primary lead-form__submit" aria-describedby="contactFormConsent">Send message</button>
+                    <span class="postcard__sent" aria-hidden="true">Sent</span>
+                    <p class="contact-form__status" role="status"></p>
+                </form>
+            </div>
             <div class="contact-cards">
                 <div class="contact-card">
                     <div class="contact-icon"><i class="fas fa-envelope"></i></div>
@@ -826,18 +906,50 @@
     </section>
 
     <!-- Footer -->
-    <footer class="footer">
+    <footer class="footer site-end">
+        <div class="end-scene">
+            <canvas class="end-canvas" aria-hidden="true"></canvas>
+            <div class="container end-words">
+                <h2 class="end-title">The light's <em class="serif">on.</em><br>Your turn.</h2>
+                <a href="#plans" role="button" class="cta-button primary book-cta" data-plan-id="diagnosis">Book Diagnosis Session <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
         <div class="container">
-            <div class="footer-inner">
+            <nav class="end-links" aria-label="Footer">
+                <div>
+                    <h3>Resume &amp; job search</h3>
+                    <a href="/blog/how-to-write-a-fresher-resume">Fresher Resume Guide</a>
+                    <a href="/blog/ats-resume-for-freshers">ATS Resume Guide</a>
+                    <a href="/blog/resume-mistakes-freshers-make">Resume Mistakes</a>
+                    <a href="/blog/career-objective-for-freshers">Career Objective</a>
+                    <a href="/blog/linkedin-profile-tips-for-freshers">LinkedIn Tips</a>
+                    <a href="/blog/off-campus-job-search-for-freshers">Off-Campus Job Search</a>
+                    <a href="/blog/ai-skills-for-freshers">AI Skills for Freshers</a>
+                </div>
+                <div>
+                    <h3>Interviews</h3>
+                    <a href="/blog/tell-me-about-yourself-answer-for-freshers">Tell Me About Yourself</a>
+                    <a href="/blog/why-should-we-hire-you-answer-for-freshers">Why Should We Hire You</a>
+                    <a href="/blog/common-hr-interview-questions-for-freshers">HR Interview Questions</a>
+                    <a href="/blog/why-you-keep-getting-rejected-in-interviews">Interview Rejections</a>
+                    <a href="/blog/campus-placement-preparation-roadmap">Placement Roadmap</a>
+                    <a href="/blog/">All of the Career Blog</a>
+                </div>
+                <div>
+                    <h3>Free tools</h3>
+                    <a href="/tools/resume-checklist">Resume Checklist</a>
+                    <a href="/tools/placement-planner">Placement Planner</a>
+                    <a href="/tools/interview-prep-workbook">Interview Workbook</a>
+                    <a href="/tools/fresher-resume-template">Resume Template</a>
+                    <a href="/tools/">All Free Career Tools</a>
+                </div>
+            </nav>
+            <div class="end-base">
                 <div class="footer-logo">
                     <img src="assets/dyc-logo-96.png" alt="DebugYourCareer logo" class="footer-logo__img" width="32" height="32" loading="lazy" decoding="async">
                     Debug<span class="logo-accent">Your</span>Career
                 </div>
-                <p class="footer-links"><a href="/blog/ai-skills-for-freshers">AI Skills for Freshers</a> | <a href="/blog/ats-resume-for-freshers">ATS Resume Guide</a> | <a href="/blog/off-campus-job-search-for-freshers">Off-Campus Job Search</a></p>
-                <p class="footer-links"><a href="/blog/">Career Blog</a> · <a href="/blog/how-to-write-a-fresher-resume">Fresher Resume Guide</a> · <a href="/blog/resume-mistakes-freshers-make">Resume Mistakes</a> · <a href="/blog/career-objective-for-freshers">Career Objective</a> · <a href="/blog/linkedin-profile-tips-for-freshers">LinkedIn Tips</a></p>
-                <p class="footer-links"><a href="/blog/tell-me-about-yourself-answer-for-freshers">Tell Me About Yourself</a> · <a href="/blog/why-should-we-hire-you-answer-for-freshers">Why Should We Hire You</a> · <a href="/blog/common-hr-interview-questions-for-freshers">HR Interview Questions</a> · <a href="/blog/why-you-keep-getting-rejected-in-interviews">Interview Rejections</a> · <a href="/blog/campus-placement-preparation-roadmap">Placement Roadmap</a></p>
-                <p class="footer-links"><a href="/tools/">Free Career Tools</a> · <a href="/tools/resume-checklist">Resume Checklist</a> · <a href="/tools/placement-planner">Placement Planner</a> · <a href="/tools/interview-prep-workbook">Interview Workbook</a> · <a href="/tools/fresher-resume-template">Resume Template</a></p>
-                <p class="footer-links"><a href="https://www.instagram.com/debugyour.career/">Instagram</a> · <a href="https://www.linkedin.com/company/debugyourcareer">LinkedIn</a> · <a href="https://www.youtube.com/@DebugYour.Career">YouTube</a></p>
+                <p class="end-social"><a href="https://www.instagram.com/debugyour.career/">Instagram</a> <a href="https://www.linkedin.com/company/debugyourcareer">LinkedIn</a> <a href="https://www.youtube.com/@DebugYour.Career">YouTube</a></p>
                 <p class="footer-copy">&copy; 2026 DebugYourCareer. All rights reserved. <a href="/privacy">Privacy notice</a></p>
             </div>
         </div>
@@ -952,8 +1064,10 @@
         </div>
     </div>
 
-    <script src="script.min.js?v=20"></script>
-    <script src="motion.min.js?v=3" defer></script>
+    <script src="script.min.js?v=118"></script>
+    <script src="scroll.min.js?v=118" defer></script>
+    <script src="scene.min.js?v=118" defer></script>
+    <script src="motion.min.js?v=118" defer></script>
     <script>
         // Mobile menu
         const hamburger = document.getElementById('hamburger');
@@ -993,8 +1107,8 @@
             const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const targets = document.querySelectorAll(
                 '.section-label, .section-title, .section-subtitle, ' +
-                '.trust-item, .step-card, .plan-card, .why-card, .testimonial-card, .faq-item, ' +
-                '.contact-card, .achievement-item, .my-story, .about-me-image, .plans-note, .urgency-chip'
+                '.trust-item, .plan-card, .testimonial-card, ' +
+                '.achievement-item, .my-story, .about-me-image, .plans-note'
             );
             if (reduce || !('IntersectionObserver' in window)) return;
             targets.forEach((el, i) => {
@@ -1062,10 +1176,13 @@
             const hero = document.querySelector('.hero');
             if (!sticky) return;
             if (!hero || !('IntersectionObserver' in window)) { sticky.classList.add('show'); return; }
+            // The story and the footer have their own booking button, and the bar must not cover the contact form.
+            const inView = new Set();
             const io = new IntersectionObserver((entries) => {
-                sticky.classList.toggle('show', !entries[0].isIntersecting);
+                entries.forEach((e) => inView[e.isIntersecting ? 'add' : 'delete'](e.target));
+                sticky.classList.toggle('show', !inView.size);
             }, { threshold: 0, rootMargin: '-60% 0px 0px 0px' });
-            io.observe(hero);
+            document.querySelectorAll('.hero, .postcard, .end-scene').forEach((el) => io.observe(el));
         })();
 </script>
 </body>
