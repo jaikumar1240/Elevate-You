@@ -42,6 +42,9 @@
 - [Campus Placement Preparation Roadmap](https://debugyourcareer.in/blog/campus-placement-preparation-roadmap): A six-month plan covering aptitude, coding, resume, communication and mock interviews.
 - [Off-Campus Job Search for Freshers](https://debugyourcareer.in/blog/off-campus-job-search-for-freshers): Verify vacancies, tailor applications, request referrals and track interviews weekly.
 - [AI Skills for Freshers](https://debugyourcareer.in/blog/ai-skills-for-freshers): Which AI skills to practise and a four-week preparation plan.
+- [How to Use AI to Get a Job as a Fresher](https://debugyourcareer.in/blog/how-to-use-ai-to-get-a-job): Six honest ways to use AI in a job search, with prompts and mistakes to avoid.
+- [AI Mock Interview Practice for Freshers](https://debugyourcareer.in/blog/ai-mock-interview-practice-for-freshers): A mock interview prompt, a feedback checklist, a seven-day plan and advice on employer AI interviews.
+- [Will AI Replace Fresher Jobs?](https://debugyourcareer.in/blog/will-ai-replace-fresher-jobs): What employer research says about AI and entry-level work, and five steps for students.
 
 ## Policies
 
