@@ -308,9 +308,9 @@ test('tools are discoverable: sitemap, navigation, homepage, hub and the guides 
     for (const file of blogArticles.filter((f) => /href="\/tools\/[a-z-]+"/.test(read(`blog/${f}`)))) {
         const html = read(`blog/${file}`);
         const modified = html.match(/"dateModified":\s*"(\d{4}-\d{2}-\d{2})"/)?.[1];
-        assert.equal(modified, '2026-12-29', `${file} dateModified should reflect the new tool link`);
+        assert.ok(modified >= '2026-12-29', `${file} dateModified should reflect the tool link`);
         assert.ok(sitemap.includes(`<loc>${ORIGIN}/blog/${file.replace(/\.html$/, '')}</loc><lastmod>${modified}</lastmod>`), `${file} sitemap lastmod`);
         const visible = html.match(/<p class="blog-meta">[^<]*Updated (\d+ \w+ \d{4})/)?.[1];
-        if (visible) assert.equal(visible, '29 December 2026', `${file} visible date`);
+        if (visible) assert.equal(visible, new Date(modified).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), `${file} visible date`);
     }
 });

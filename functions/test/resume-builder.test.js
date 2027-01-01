@@ -407,5 +407,8 @@ test('the resume builder is discoverable from the hub, sitemap, llms.txt, homepa
 
     const guides = fs.readdirSync(path.join(ROOT, 'blog')).filter((f) => f.endsWith('.html') && f !== 'index.html' && read(`blog/${f}`).includes('href="/tools/resume-builder"'));
     assert.ok(guides.length >= 2, 'link the builder from the resume guides');
-    for (const guide of guides) assert.match(read(`blog/${guide}`), /"dateModified":\s*"2026-12-29"/, `${guide} dateModified`);
+    for (const guide of guides) {
+        const modified = read(`blog/${guide}`).match(/"dateModified":\s*"(\d{4}-\d{2}-\d{2})"/)?.[1];
+        assert.ok(modified >= '2026-12-29', `${guide} dateModified`);
+    }
 });

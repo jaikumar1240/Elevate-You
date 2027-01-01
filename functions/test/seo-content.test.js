@@ -192,6 +192,25 @@ test('AI skills guide gives freshers a sourced practice plan and a discoverable 
     assert.ok(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').includes(`/blog/${slug}`));
 });
 
+test('the blog has an AI and careers hub with honest, sourced guides students can act on', () => {
+    const guides = {
+        'how-to-use-ai-to-get-a-job': [/id="prompts"/, /hidden text/i, /https:\/\/news\.linkedin\.com\/2026\/LinkedIn-Research-Talent-2026/],
+        'ai-mock-interview-practice-for-freshers': [/id="mock-interview-prompt"/, /during a live interview|live interview or test/i],
+        'will-ai-replace-fresher-jobs': [/https:\/\/www\.weforum\.org\/publications\/the-future-of-jobs-report-2025\//, /78 million/],
+    };
+    const blogIndex = fs.readFileSync(path.join(ROOT, 'blog/index.html'), 'utf8');
+    const hub = blogIndex.match(/<section class="hub-group" aria-labelledby="ai-careers">[\s\S]*?<\/section>/)?.[0] || '';
+    assert.ok(hub, 'blog index should group the AI guides');
+    for (const [slug, checks] of Object.entries(guides)) {
+        assert.ok(blogArticles().includes(slug), `missing AI guide: ${slug}`);
+        const html = fs.readFileSync(path.join(ROOT, 'blog', `${slug}.html`), 'utf8');
+        for (const check of checks) assert.match(html, check, `${slug}: ${check}`);
+        assert.match(html, /AI-assisted/i, `${slug} discloses AI assistance`);
+        assert.ok(hub.includes(`href="/blog/${slug}"`), `${slug} in the AI hub`);
+    }
+    assert.ok(hub.includes('href="/blog/ai-skills-for-freshers"'), 'the existing AI skills plan belongs in the hub');
+});
+
 test('ATS guide teaches truthful job-description tailoring without promising a score', () => {
     const slug = 'ats-resume-for-freshers';
     assert.ok(blogArticles().includes(slug), 'missing ATS resume guide');
