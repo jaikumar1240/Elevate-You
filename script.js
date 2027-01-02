@@ -92,6 +92,8 @@ async function loadCatalog() {
         for (const id of Object.keys(PLANS)) delete PLANS[id];
         // Free plans are booked on /free-call, never beside the paid plans.
         const plans = catalog.plans.filter((plan) => plan.price > 0);
+        const freeCall = document.getElementById('footerFreeCall');
+        if (freeCall) freeCall.hidden = !catalog.plans.some((plan) => plan.price === 0);
         for (const plan of plans) {
             Object.defineProperty(PLANS, plan.id, { value: plan, configurable: true, enumerable: true, writable: true });
         }
@@ -574,6 +576,19 @@ const LeadFunnel = {
         });
         this.resumePendingBooking();
         this.resumeFromReminder();
+        this.bookFromLink();
+    },
+
+    /** `/?book=<plan-id>` from a free tool: open that plan's booking form once prices load. */
+    async bookFromLink() {
+        const params = new URLSearchParams(window.location.search);
+        const planId = params.get('book');
+        if (!planId) return;
+        params.delete('book');
+        const qs = params.toString();
+        window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+        await Catalog.loading;
+        this.open(planId, 'free_tool');
     },
 
     /** `?resume=<token>` from the payment-reminder email: reopen the form prefilled. */

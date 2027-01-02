@@ -5,26 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>/* canonical-host */if(/\.(web\.app|firebaseapp\.com)$/.test(location.hostname))location.replace('https://debugyourcareer.in'+location.pathname+location.search+location.hash);</script>
     <title>LinkedIn Headline Generator for Freshers | DebugYourCareer</title>
-    <meta name="description" content="Free LinkedIn headline generator for students and freshers. Enter your role and skills to get three honest headline options with character counts.">
+    <meta name="description" content="Free LinkedIn headline generator for students and freshers, with an About section draft, skill ideas by role and a ready AI prompt.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://debugyourcareer.in/tools/linkedin-headline-generator">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DebugYourCareer">
     <meta property="og:locale" content="en_IN">
     <meta property="og:title" content="LinkedIn Headline Generator for Freshers">
-    <meta property="og:description" content="Enter your target role and skills to get three honest headline options with character counts.">
+    <meta property="og:description" content="Three honest headline options, an About section draft and skill ideas for your target role.">
     <meta property="og:url" content="https://debugyourcareer.in/tools/linkedin-headline-generator">
     <meta property="og:image" content="https://debugyourcareer.in/assets/og-tools.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="DebugYourCareer free career tools for freshers: resume builder, checklist and interview prep">
+    <meta property="og:image:alt" content="DebugYourCareer free career tools for freshers: resume builder, checker and interview prep">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" sizes="96x96" href="/assets/dyc-logo-96.png">
     <link rel="stylesheet" href="/styles.min.css?v=123">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=123">
     <link rel="stylesheet" href="/blog/blog.min.css?v=7">
-    <link rel="stylesheet" href="/tools/tools.min.css?v=4">
+    <link rel="stylesheet" href="/tools/tools.min.css?v=6">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
     <script type="application/ld+json">
@@ -33,10 +33,10 @@
       "@type": "WebPage",
       "name": "LinkedIn Headline Generator for Freshers",
       "url": "https://debugyourcareer.in/tools/linkedin-headline-generator",
-      "description": "Free LinkedIn headline generator for students and freshers. Enter your role and skills to get three honest headline options with character counts.",
+      "description": "Free LinkedIn headline generator for students and freshers, with an About section draft, skill ideas by role and a ready AI prompt.",
       "inLanguage": "en-IN",
       "isAccessibleForFree": true,
-      "dateModified": "2026-12-29",
+      "dateModified": "2027-01-02",
       "isPartOf": {
         "@id": "https://debugyourcareer.in/#website"
       },
@@ -51,8 +51,9 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1" defer></script>
     <script src="/motion.min.js?v=123" defer></script>
-    <script src="/tools/tools.min.js?v=3" defer></script>
-    <script src="/tools/lead.min.js?v=2" defer></script>
+    <script src="/tools/tools.min.js?v=5" defer></script>
+    <script src="/tools/lead.min.js?v=4" defer></script>
+    <script src="/tools/next-step.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar no-print" aria-label="Main navigation"><div class="nav-container">
@@ -65,8 +66,8 @@
             <header class="page-head">
                 <span class="hand page-note">free tool ✎</span>
                 <h1 class="blog-title">LinkedIn Headline Generator for Freshers</h1>
-                <p class="blog-meta">By Jai Rajput · Free tool · No sign-up · Updated 29 December 2026</p>
-                <p class="blog-lead">Your LinkedIn headline is the line recruiters see next to your name in search results. Enter your target role and your real skills to get three honest options that fit the 220-character limit.</p>
+                <p class="blog-meta">By Jai Rajput · Free tool · No sign-up · Updated 2 January 2027</p>
+                <p class="blog-lead">Your LinkedIn headline is the line recruiters see next to your name in search results. Enter your target role and your real skills to get three honest headline options, a draft About section, skill ideas for the role and a prompt for your AI tool.</p>
                 <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
             </header>
 
@@ -77,12 +78,30 @@
                     <div class="tool-field"><label for="hl-role">Role you want</label><input id="hl-role" name="role" type="text" maxlength="60" placeholder="frontend developer" required></div>
                     <div class="tool-field"><label for="hl-skills">Your top skills</label><input id="hl-skills" name="skills" type="text" maxlength="160" placeholder="React, JavaScript, CSS" required><p class="tool-hint">Separate with commas. Add only skills you could demonstrate in an interview.</p></div>
                     <div class="tool-field"><label for="hl-proof">One proof point <span class="tool-optional">(optional)</span></label><input id="hl-proof" name="proof" type="text" maxlength="80" placeholder="Built 3 web apps"></div>
-                    <div class="tool-actions"><button class="tool-btn" type="submit">Generate headlines</button><button class="tool-btn tool-btn--ghost" type="reset">Clear</button></div>
+                    <div class="tool-field tool-field--wide"><label for="hl-work">A project, internship or task you did <span class="tool-optional">(optional, used in the About draft)</span></label><input id="hl-work" name="work" type="text" maxlength="200" placeholder="Built a library booking app with two classmates"></div>
+                    <div class="tool-actions"><button class="tool-btn" type="submit">Generate headline and About</button><button class="tool-btn tool-btn--ghost" type="reset">Clear</button></div>
                 </form>
                 <p class="tool-error" data-error role="alert" hidden></p>
-                <div class="tool-result" data-result hidden role="status" aria-live="polite">
-                    <h3>Your headline options</h3>
+                <div class="tool-result" data-result hidden>
+                    <h3 role="status">Your headline options</h3>
                     <ul class="tool-options" data-out="options"></ul>
+
+                    <h4>Your About section draft</h4>
+                    <p class="tool-output tool-output--lines" data-out="about"></p>
+                    <p class="tool-hint" data-out="about-tip"></p>
+                    <div class="tool-actions"><button class="tool-btn tool-btn--ghost" type="button" data-copy-about>Copy About draft</button></div>
+
+                    <div data-skills>
+                        <h4>Skills often asked for this kind of role</h4>
+                        <p class="tool-hint">Add one only if it is true for you and you can show it in an interview. Check two or three real job posts too.</p>
+                        <ul class="tool-chips" data-out="skills"></ul>
+                    </div>
+
+                    <h4>Improve it with AI</h4>
+                    <p class="tool-hint">Copy this prompt into ChatGPT, Claude or Gemini. It tells the AI to use only your facts. Check every line before you use it.</p>
+                    <label class="visually-hidden" for="hl-prompt">AI prompt</label>
+                    <textarea id="hl-prompt" class="tool-prompt" data-out="prompt" rows="8" readonly></textarea>
+                    <div class="tool-actions"><button class="tool-btn tool-btn--ghost" type="button" data-copy-prompt>Copy AI prompt</button></div>
                 </div>
             </section>
 
@@ -97,6 +116,9 @@
                 <li><strong>Aspiring role, skills, proof:</strong> shows direction and one fact about your work.</li>
                 <li><strong>Proof first:</strong> leads with the strongest thing you have actually done.</li>
             </ul>
+            <h2>Writing your About section</h2>
+            <p>The About section can hold 2,600 characters, but on a phone only the first few lines show before "see more". Start with who you are and the role you want, then add one thing you have really done: a project, an internship, a college event you ran or a problem you solved. End by saying what you are open to. A short, true About section reads better than a long one full of adjectives.</p>
+            <p>The draft here uses only what you typed. Rewrite it in your own words before you publish it, so you can talk about every line in an interview.</p>
             <h2>Things to avoid</h2>
             <ul>
                 <li>Words like "expert" or "guru" before you have the experience to back them up.</li>
@@ -104,7 +126,7 @@
                 <li>Skills you have only watched a tutorial about.</li>
                 <li>Anything over 220 characters. LinkedIn cuts it off, and the tool flags options that are too long.</li>
             </ul>
-            <p>After you choose a headline, update your About section and featured projects so they support it. Our LinkedIn guide covers each section.</p>
+            <p>After you choose a headline and About section, add featured projects that support them. Our LinkedIn guide covers each section.</p>
             <h2 class="no-print">Your privacy</h2>
             <p class="no-print">Everything runs in your browser. We record only that a tool was used. What you type is saved with us only if you send us your details to be contacted; see the <a href="/privacy">privacy notice</a>.</p>
 
@@ -129,7 +151,7 @@
                 <li><a href="/blog/how-to-write-a-fresher-resume">Fresher resume with no experience: template and guide</a></li>
                 <li><a href="/blog/off-campus-job-search-for-freshers">Off-campus job search for freshers</a></li>
                 <li><a href="/tools/tell-me-about-yourself-builder">Tell me about yourself builder</a></li>
-                <li><a href="/tools/resume-checklist">Fresher resume checklist</a></li>
+                <li><a href="/tools/resume-checklist">Free resume checker</a></li>
             </ul></div>
             </div>
         </article>

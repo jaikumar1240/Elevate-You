@@ -137,8 +137,7 @@ test('every tool announces its output to the lead card, with minimal data and on
     assert.equal(tools.match(/new win\.CustomEvent\('dyc:tool-output'/g).length, 1, 'one announcement helper');
     for (const expected of [
         /share\(\{ inputs: Object\.fromEntries\(new FormData\(form\)\), answer: result\.text \}\)/, // intro
-        /share\(\{ checked, passed: result\.passed, total: result\.total \}\)/, // checklist
-        /share\(\{ targetDate: form\.elements\.target\.value, hoursPerWeek: Number\(form\.elements\.hours\.value\), weeks: plan\.weeks \}\)/, // planner
+        /share\(\{ targetDate: form\.elements\.target\.value, hoursPerWeek: Number\(form\.elements\.hours\.value\), weeks: plan\.weeks \}, \{ firstTask/, // planner
         /share\(\{ answers, primary: result\.primary, secondary: result\.secondary \}\)/, // quiz
         /share\(\{ inputs: Object\.fromEntries\(new FormData\(form\)\), options: result\.options\.map/, // headlines
         /share\(trackerSummary\(rows\)\)/, // tracker

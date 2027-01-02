@@ -14,13 +14,14 @@
 
 - [Free career tools hub](https://debugyourcareer.in/tools/): Free resume, interview and placement tools for students and freshers. They run in the browser; what users type is saved only if they choose to share it after a result (see https://debugyourcareer.in/privacy).
 - [Free resume builder](https://debugyourcareer.in/tools/resume-builder): Build a resume from 13 templates and download it as a PDF or Word file. No sign-up and no watermark; details stay in the browser unless the user chooses to share them.
-- [Fresher resume checklist](https://debugyourcareer.in/tools/resume-checklist): A 12-point self-check of layout, evidence and honesty. It does not produce an ATS score.
+- [Free resume checker for freshers](https://debugyourcareer.in/tools/resume-checklist): Upload a PDF or Word resume, or paste its text, to see which lines to fix and how it compares with a job post. The file is read in the browser and no ATS score is produced.
 - [Tell me about yourself answer builder](https://debugyourcareer.in/tools/tell-me-about-yourself-builder): Builds a present-past-future draft from the user's own facts.
-- [Placement preparation planner](https://debugyourcareer.in/tools/placement-planner): A phased week-by-week plan from a target date and weekly study hours.
+- [Placement preparation planner](https://debugyourcareer.in/tools/placement-planner): A staged plan from a target date, weekly study hours and field, with weekly tasks to tick off and calendar reminders.
 - [Interview rejection quiz](https://debugyourcareer.in/tools/interview-rejection-quiz): Eight questions that point to a likely blocker, with first steps.
-- [LinkedIn headline generator](https://debugyourcareer.in/tools/linkedin-headline-generator): Three headline options with character counts.
-- [Job application tracker](https://debugyourcareer.in/tools/job-application-tracker): A browser-based tracker with follow-up dates and CSV export.
-- [Printable interview prep workbook](https://debugyourcareer.in/tools/interview-prep-workbook): Fill-in frames for introduction, projects, HR questions and STAR stories.
+- [LinkedIn headline generator](https://debugyourcareer.in/tools/linkedin-headline-generator): Headline options, an About section draft, skill ideas by role and a ready AI prompt.
+- [Job application tracker](https://debugyourcareer.in/tools/job-application-tracker): A browser-based tracker with follow-up messages, calendar reminders and CSV export.
+- [Printable interview prep workbook](https://debugyourcareer.in/tools/interview-prep-workbook): Frames for introduction, projects, HR questions and STAR stories that can be typed on the page or printed; typed answers stay in the browser.
+- [Interview practice](https://debugyourcareer.in/tools/interview-practice): Answer fresher interview questions aloud with a timer, optional on-device recording, a self-check and a prep plan. It does not score or grade answers.
 - [Fresher resume template](https://debugyourcareer.in/tools/fresher-resume-template): A single-column DOCX template with guidance for each section.
 
 ## Resume guides

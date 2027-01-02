@@ -293,6 +293,27 @@ test('the renderer builds each template as safe DOM, in one or two columns', () 
     assert.deepEqual(collect(two.children[1], (n) => n.tag === 'h2').map((n) => n.textContent), ['Summary', 'Education', 'Projects', 'Experience']);
 });
 
+test('"Check this resume" hands the text to the checker in a new tab, or this one if pop-ups are blocked', () => {
+    const run = ({ popup, blocked }) => {
+        const store = new Map();
+        const seen = [];
+        const win = {
+            sessionStorage: {
+                setItem: (key, value) => { if (blocked) throw new Error('blocked'); store.set(key, value); },
+                removeItem: (key) => store.delete(key),
+            },
+            open: (url, target) => { seen.push(['open', url, target, store.get('dyc-check-resume')]); return popup; },
+            location: { assign: (url) => seen.push(['assign', url, store.get('dyc-check-resume')]) },
+        };
+        return { opened: rb.openInChecker(win, 'My resume'), seen, left: store.size };
+    };
+
+    assert.deepEqual(run({ popup: {} }), { opened: true, seen: [['open', '/tools/resume-checklist', '_blank', 'My resume']], left: 0 });
+    assert.deepEqual(run({ popup: null }).seen.at(-1), ['assign', '/tools/resume-checklist', 'My resume'], 'the text stays for this tab to read');
+    assert.deepEqual(run({ blocked: true }), { opened: false, seen: [], left: 0 });
+    assert.match(read('tools/resume-builder.html'), /data-rb-action="check"/);
+});
+
 test('saved drafts and download names are sanitised, and the sample works in every template', () => {
     assert.equal(rb.fileBase('  Asha  Nair '), 'Asha-Nair-Resume');
     assert.equal(rb.fileBase('../../etc/passwd'), 'etc-passwd-Resume');

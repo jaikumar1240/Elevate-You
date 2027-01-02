@@ -17,14 +17,14 @@
     <meta property="og:image" content="https://debugyourcareer.in/assets/og-tools.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="DebugYourCareer free career tools for freshers: resume builder, checklist and interview prep">
+    <meta property="og:image:alt" content="DebugYourCareer free career tools for freshers: resume builder, checker and interview prep">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" sizes="96x96" href="/assets/dyc-logo-96.png">
     <link rel="stylesheet" href="/styles.min.css?v=123">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=123">
     <link rel="stylesheet" href="/blog/blog.min.css?v=7">
-    <link rel="stylesheet" href="/tools/tools.min.css?v=4">
+    <link rel="stylesheet" href="/tools/tools.min.css?v=6">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
     <script type="application/ld+json">
@@ -33,10 +33,10 @@
       "@type": "WebPage",
       "name": "Placement Preparation Planner",
       "url": "https://debugyourcareer.in/tools/placement-planner",
-      "description": "Free placement planner for students: enter your drive date and weekly study hours to get a phased, week-by-week preparation plan with hours per area.",
+      "description": "Free placement planner for students: enter your drive date, weekly study hours and field to get a staged plan with weekly tasks you can tick off.",
       "inLanguage": "en-IN",
       "isAccessibleForFree": true,
-      "dateModified": "2026-12-29",
+      "dateModified": "2027-01-02",
       "isPartOf": {
         "@id": "https://debugyourcareer.in/#website"
       },
@@ -51,8 +51,9 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1" defer></script>
     <script src="/motion.min.js?v=123" defer></script>
-    <script src="/tools/tools.min.js?v=3" defer></script>
-    <script src="/tools/lead.min.js?v=2" defer></script>
+    <script src="/tools/tools.min.js?v=5" defer></script>
+    <script src="/tools/lead.min.js?v=4" defer></script>
+    <script src="/tools/next-step.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar no-print" aria-label="Main navigation"><div class="nav-container">
@@ -65,8 +66,8 @@
             <header class="page-head">
                 <span class="hand page-note">free tool ✎</span>
                 <h1 class="blog-title">Placement Preparation Planner</h1>
-                <p class="blog-meta">By Jai Rajput · Free tool · No sign-up · Updated 29 December 2026</p>
-                <p class="blog-lead">Enter the date of your placement drive or job target and how many hours you can study each week. You get a phased plan with the weeks, dates and hours for each focus area, based on the same stages as our six-month roadmap.</p>
+                <p class="blog-meta">By Jai Rajput · Free tool · No sign-up · Updated 2 January 2027</p>
+                <p class="blog-lead">Enter the date of your placement drive or job target, the hours you can study each week and your field. You get a stage-by-stage plan with tasks for every week that you can tick off and add to your calendar, based on the same stages as our six-month roadmap.</p>
                 <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
             </header>
 
@@ -75,12 +76,36 @@
                 <form class="tool-form" novalidate>
                     <div class="tool-field"><label for="plan-date">Placement drive or job target date</label><input id="plan-date" name="target" type="date" required></div>
                     <div class="tool-field"><label for="plan-hours">Study hours you can give each week</label><input id="plan-hours" name="hours" type="number" min="1" max="60" step="1" value="10" required><p class="tool-hint">Be realistic. Ten steady hours beat thirty you cannot keep up.</p></div>
+                    <div class="tool-field tool-field--wide"><label for="plan-field">Your field <span class="tool-optional">(changes the subject, skill and project tasks)</span></label>
+                        <select id="plan-field" name="field">
+                            <option value="">Any branch or course</option>
+                            <option value="software">Software and IT</option>
+                            <option value="data">Data and analytics</option>
+                            <option value="core">Core engineering</option>
+                            <option value="commerce">Commerce and finance</option>
+                            <option value="marketing">Marketing and sales</option>
+                        </select>
+                    </div>
                     <div class="tool-actions"><button class="tool-btn" type="submit">Build my plan</button></div>
                 </form>
                 <p class="tool-error" data-error role="alert" hidden></p>
-                <div class="tool-result" data-result hidden role="status" aria-live="polite">
-                    <h3 data-out="headline"></h3>
-                    <p data-out="note" class="tool-meta"></p>
+                <div class="tool-result" data-result hidden>
+                    <div role="status">
+                        <h3 data-out="headline"></h3>
+                        <p data-out="note" class="tool-meta"></p>
+                    </div>
+                    <h4 data-out="week-title" class="tool-week-title" role="status"></h4>
+                    <fieldset class="tool-fieldset"><legend>Tick each task when it is done</legend><div data-out="tasks"></div></fieldset>
+                    <p data-out="progress" class="tool-meta" role="status"></p>
+                    <div class="tool-actions tool-week-nav">
+                        <button class="tool-btn tool-btn--ghost" type="button" data-prev>Previous week</button>
+                        <button class="tool-btn tool-btn--ghost" type="button" data-next>Next week</button>
+                    </div>
+                    <div class="tool-actions">
+                        <button class="tool-btn" type="button" data-calendar>Add the weeks to my calendar</button>
+                        <button class="tool-btn tool-btn--ghost" type="button" data-reset>Delete plan and start over</button>
+                    </div>
+                    <h4>The stages until your date</h4>
                     <div class="tool-phases" data-out="phases"></div>
                     <p class="tool-next">Review the plan every Sunday and move hours to the area where you are weakest.</p>
                 </div>
@@ -99,8 +124,12 @@
             </ul>
             <p>If you have fewer than four weeks left, the planner switches to a short sprint that focuses on your resume, mock interviews and applications instead of new topics.</p>
 
+            <h2>Using your weekly tasks</h2>
+            <p>The planner opens on the current week. Tick each task when it is done, and use "Previous week" to finish anything you missed. Your plan and ticks are saved only in this browser, so they will be there when you come back on the same device. "Add the weeks to my calendar" downloads one reminder for each remaining week, with that week's tasks in it, which you can open in Google Calendar, Outlook or your phone.</p>
+            <p>If you change only your study hours, your ticks are kept. A new date or field builds a fresh plan from today, and the planner asks before clearing anything.</p>
+
             <h2>Adjust the plan for your branch</h2>
-            <p>The plan uses neutral labels so that it works for engineering, commerce, arts and science students. Replace "role-skill practice" with what your target job asks for: coding problems, Excel and SQL, case studies, sales pitches or writing samples. Read two or three real job posts and list the five skills that appear most often.</p>
+            <p>Choose your field to get subject, skill and project tasks for software and IT, data and analytics, core engineering, commerce and finance, or marketing and sales. Aptitude, communication, resume and interview tasks are the same for everyone. Whatever you study, read two or three real job posts and list the five skills that appear most often, then swap in what your target job asks for.</p>
 
             <h2>What this plan cannot do</h2>
             <p>It cannot see your current level, your college's selection process or the company you are targeting. Use it as a starting structure, check your drive's eligibility and rounds with your placement cell, and adjust each week.</p>
@@ -128,7 +157,7 @@
                 <li><a href="/blog/off-campus-job-search-for-freshers">Off-campus job search for freshers</a></li>
                 <li><a href="/blog/why-you-keep-getting-rejected-in-interviews">Why you keep getting rejected in interviews</a></li>
                 <li><a href="/tools/tell-me-about-yourself-builder">Tell me about yourself builder</a></li>
-                <li><a href="/tools/resume-checklist">Fresher resume checklist</a></li>
+                <li><a href="/tools/resume-checklist">Free resume checker</a></li>
             </ul></div>
             </div>
         </article>

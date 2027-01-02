@@ -469,10 +469,21 @@
         return node;
     };
 
+    // The checker page reads this once. A new tab starts with a copy of this tab's session storage.
+    function openInChecker(win, text) {
+        const key = 'dyc-check-resume';
+        const url = '/tools/resume-checklist';
+        try { win.sessionStorage.setItem(key, text); } catch (error) { return false; }
+        if (win.open(url, '_blank')) win.sessionStorage.removeItem(key);
+        else win.location.assign(url);
+        return true;
+    }
+
     const api = {
         LIMITS, SECTION_TITLES, DEFAULT_ORDER, TEMPLATES, ACCENTS, DEFAULT_ACCENT, ENTRY_KEYS, TEXT_CAPS, SAMPLE_DATA,
         bulletsFromText, skillGroupsFromText, safeUrl, isEmail, phoneHref, validateResume, buildResumeModel, isBlank, templateById, arrangeSections,
         resumeToPlainText, normalizeAccent, crc32, buildDocx, renderResume, emptyData, sanitizeData, fileBase, blankEntry, markDecorative,
+        openInChecker,
     };
 
     const PERSONAL_FIELDS = [
@@ -841,6 +852,15 @@
             area.select();
             try { if (doc.execCommand('copy')) done(); else setStatus('Your browser blocked copying. Use the Word download instead.', true); } catch (error) { setStatus('Your browser blocked copying. Use the Word download instead.', true); }
             doc.body.removeChild(area);
+        });
+        app.querySelector('[data-rb-action="check"]').addEventListener('click', () => {
+            const model = ready();
+            if (!model) return;
+            if (!openInChecker(win, resumeToPlainText(model, templateNow()))) {
+                setStatus('Could not open the checker. Use "Copy as text" and paste it there.', true);
+                return;
+            }
+            track('tool_check', { template: state.template });
         });
         app.querySelector('[data-rb-action="sample"]').addEventListener('click', () => {
             if (!isBlank(state.data) && !win.confirm('Replace what you have typed with the sample details?')) return;

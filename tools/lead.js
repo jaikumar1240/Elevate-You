@@ -2,7 +2,7 @@
 
 (function (root) {
     const api = {};
-    const CONSENT_VERSION = '2026-12-29.2';
+    const CONSENT_VERSION = '2027-01-02.2';
     const CONSENT_TEXT = 'By sending, I confirm I am 18 or older and agree that DebugYourCareer may save these details and what I entered in this tool, '
         + 'and contact me by phone, WhatsApp or email about career guidance.';
 

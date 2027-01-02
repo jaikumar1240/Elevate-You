@@ -196,7 +196,7 @@ Pages load the minified `styles.min.css`, `theme.min.css`, `script.min.js`, `mot
 
 ## Free tools (`/tools/`)
 
-`/tools/` is a hub for free, client-side tools that earn search traffic and lead students to the paid services: a **resume builder** (`/tools/resume-builder`), a resume checklist, "Tell me about yourself" builder, placement planner, interview rejection quiz, LinkedIn headline generator, job application tracker, a printable interview workbook and a DOCX resume template. The templates live in `downloads/`.
+`/tools/` is a hub for free, client-side tools that earn search traffic and lead students to the paid services: a **resume builder** (`/tools/resume-builder`), a resume checker (`/tools/resume-checklist`, reads PDF or Word files in the browser), "Tell me about yourself" builder, placement planner, interview rejection quiz, LinkedIn headline generator, job application tracker, a printable interview workbook and a DOCX resume template. The templates live in `downloads/`.
 
 - The logic (scoring, planning, CSV handling) is plain functions in `tools/tools.js` and is unit-tested in `functions/test/tools.test.js`; the same file wires up the pages.
 - The resume builder lives in its own files, `tools/resume-builder.js` and `tools/resume-builder.css`, so other tool pages do not load them. Resume data is cleaned in `buildResumeModel`, which feeds the on-screen preview, the print/PDF output, the plain-text copy and a hand-written DOCX export (a store-only ZIP, no libraries). Tests are in `functions/test/resume-builder.test.js`.

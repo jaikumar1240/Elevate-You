@@ -1226,3 +1226,36 @@ test('the homepage has labelled resume and profile link forms for paid reviews',
     }
     assert.doesNotMatch(html, /You pick a time slot right after payment/, 'Written reviews have no time slot');
 });
+
+test('the homepage free-call link appears only while the catalog offers a free call', async () => {
+    assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /<div id="footerFreeCall" hidden><a href="\/free-call">/);
+    const { context, elements } = browser(true);
+    const plan = (id, price) => ({ id, name: id, price, period: '', description: 'd', features: ['f'], badge: '' });
+    let plans = [plan('free-intro', 0), plan('diagnosis', 89)];
+    context.fetch = async () => ({ ok: true, json: async () => ({ checkoutEnabled: true, announcement: '', plans }) });
+    await vm.runInContext('loadCatalog()', context);
+    assert.equal(elements.get('footerFreeCall').hidden, false);
+    plans = [plan('diagnosis', 89)];
+    await vm.runInContext('loadCatalog()', context);
+    assert.equal(elements.get('footerFreeCall').hidden, true);
+});
+
+test('a book link from a free tool opens that plan after pricing loads and leaves a clean address', async () => {
+    const { context } = browser(true);
+    context.window.location = { search: '?book=resume&utm_source=x', pathname: '/', hash: '' };
+    let address;
+    context.window.history = { replaceState: (_state, _title, url) => { address = url; } };
+    let release;
+    context.catalogLoading = new Promise((resolve) => { release = resolve; });
+    vm.runInContext('Catalog.loading = catalogLoading;', context);
+    let opened;
+    context.funnel.open = (plan, source) => { opened = [plan, source]; };
+    const booking = context.funnel.bookFromLink();
+    assert.equal(address, '/?utm_source=x');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(opened, undefined);
+    release();
+    await booking;
+    assert.deepEqual(opened, ['resume', 'free_tool']);
+    assert.match(source, /this\.bookFromLink\(\);/);
+});

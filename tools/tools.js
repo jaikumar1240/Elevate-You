@@ -30,29 +30,6 @@
         return { ok: true, text, words, seconds, warnings };
     }
 
-    const RESUME_CHECKS = [
-        { id: 'single-column', group: 'Layout', text: 'Single-column layout with no tables, text boxes or icons holding key details', fix: 'Move key details out of tables and text boxes into plain headings and bullets.', link: '/blog/ats-resume-for-freshers' },
-        { id: 'headings', group: 'Layout', text: 'Standard headings: Education, Projects, Skills, Experience', fix: 'Rename creative headings to standard ones so recruiters find sections quickly.', link: '/blog/how-to-write-a-fresher-resume' },
-        { id: 'one-page', group: 'Layout', text: 'One page (two only with substantial relevant work)', fix: 'Cut weaker bullets until your strongest evidence fits on one page.', link: '/blog/resume-mistakes-freshers-make' },
-        { id: 'pdf-text', group: 'Layout', text: 'Saved as a PDF where the text can be selected and copied', fix: 'Export from your editor as PDF instead of a scanned image or screenshot.', link: '/blog/ats-resume-for-freshers' },
-        { id: 'contact', group: 'Basics', text: 'Professional email, phone number and a working LinkedIn or GitHub link', fix: 'Use a name-based email and test every link in your resume.', link: '/blog/how-to-write-a-fresher-resume' },
-        { id: 'private-data', group: 'Basics', text: 'No ID numbers, date of birth or full home address (city is enough)', fix: 'Remove personal details that are not needed to screen you for the job.', link: '/blog/resume-mistakes-freshers-make' },
-        { id: 'project-bullets', group: 'Evidence', text: 'Each project bullet shows what you did, the tools you used and the result', fix: 'Rewrite each bullet as action + tool + result, such as "Built X using Y so that Z".', link: '/blog/how-to-write-a-fresher-resume' },
-        { id: 'true-numbers', group: 'Evidence', text: 'Numbers appear only where you can prove them', fix: 'Replace invented figures with facts you can show, such as users, files or test cases.', link: '/blog/resume-mistakes-freshers-make' },
-        { id: 'job-match', group: 'Evidence', text: 'Skills and keywords reflect the job description, and only ones you really have', fix: 'Compare one job post with your resume and add only the skills you can discuss.', link: '/blog/ats-resume-for-freshers' },
-        { id: 'summary', group: 'Evidence', text: 'A short role-specific summary instead of a generic objective', fix: 'Replace "seeking a challenging role" with one line naming your target role and strongest skills.', link: '/blog/resume-mistakes-freshers-make' },
-        { id: 'explainable', group: 'Honesty', text: 'You can explain every line in an interview', fix: 'Delete or practise anything you could not explain for two minutes.', link: '/blog/why-you-keep-getting-rejected-in-interviews' },
-        { id: 'proofread', group: 'Honesty', text: 'Spelling, tenses and dates are consistent and someone else has read it', fix: 'Read it aloud, fix tenses and dates, and ask a friend to proofread.', link: '/blog/resume-mistakes-freshers-make' },
-    ];
-
-    function scoreResumeChecklist(checkedIds) {
-        const checked = new Set(checkedIds);
-        const passed = RESUME_CHECKS.filter((check) => checked.has(check.id)).length;
-        const total = RESUME_CHECKS.length;
-        const level = passed >= 11 ? 'strong' : passed >= 8 ? 'close' : 'fix-first';
-        return { passed, total, level, fixNext: RESUME_CHECKS.filter((check) => !checked.has(check.id)) };
-    }
-
     const DAY = 864e5;
     const PHASES = [
         { name: 'Foundations', share: 0.3, focus: [['Aptitude and reasoning', 0.35], ['Core subject fundamentals', 0.4], ['Spoken communication', 0.25]] },
@@ -64,6 +41,10 @@
 
     const parseDate = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value || '') ? Date.parse(value) : NaN);
     const isoDate = (ms) => new Date(ms).toISOString().slice(0, 10);
+    const isRealDate = (value) => !Number.isNaN(parseDate(value)) && isoDate(parseDate(value)) === value;
+    const formatDate = (iso, month = 'short') => (isRealDate(iso)
+        ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month, year: 'numeric', timeZone: 'UTC' }).format(parseDate(iso))
+        : iso);
 
     function splitHours(focus, hoursPerWeek) {
         const items = focus.map(([area, share]) => ({ area, hours: Math.round(share * hoursPerWeek * 2) / 2 }));
@@ -106,6 +87,95 @@
         return { ok: true, weeks, note, phases };
     }
 
+    const WEAK_TASKS = ['Pick your weakest topic from recent practice and revise it twice', 'Write better answers for the three questions you handled worst'];
+    const AREA_TASKS = {
+        'Aptitude and reasoning': ['Solve 20 percentage, ratio and average questions against a timer', 'Solve 20 time, work and speed questions and redo the ones you missed', 'Practise series, coding-decoding and seating puzzles', 'Take one timed aptitude section and list your two weakest topics'],
+        'Core subject fundamentals': ['List the topics your target job posts mention most and revise two', 'Revise two more topics and explain each aloud without notes', 'Answer ten questions on the topics you have revised so far'],
+        'Spoken communication': ['Record a one-minute introduction, listen back and fix one habit', 'Explain one topic you studied aloud for two minutes without notes', 'Read one article aloud and summarise it in five spoken sentences'],
+        'Role-skill practice': ['Read three real job posts and practise the skill that appears most', 'Do one timed practice task for your target role', 'Redo a task you struggled with and note what changed'],
+        'Aptitude revision': ['Take one timed aptitude mock and review every wrong answer', 'Redo the questions you got wrong in earlier practice'],
+        'Resume rewrite': ['List your projects, roles and results that are true, with numbers where you have them', 'Rewrite your bullets to say what you did, the tool and the result', 'Run the free resume checker and fix what it finds', 'Match the top of your resume to one real job post, using only skills you have'],
+        'LinkedIn and Naukri profiles': ['Write your LinkedIn headline and About section', 'Complete your Naukri profile: key skills, projects and resume headline', 'Ask a classmate or senior what is unclear in your profiles'],
+        'Mock interviews': ['Answer five common HR questions aloud with a timer', 'Practise "Tell me about yourself" until it sounds like speech', 'Explain your main project to someone and answer their follow-up questions', 'Do one full mock interview and write down what you could not answer'],
+        'Applications and referrals': ['Apply to five roles that match your skills and log them in the tracker', 'Send a short, specific referral request to two seniors or alumni', 'Follow up on older applications and note what changed'],
+        'Fix weak areas': WEAK_TASKS,
+        'Revise weak areas': WEAK_TASKS,
+        'Resume and profiles': ['Run the free resume checker, fix what it finds and update your profiles', 'Check your resume and profiles show the same dates, titles and skills'],
+    };
+    const PROJECT_STEPS = ['Pick one small project your target job would care about and write the problem in two lines', 'Build the smallest version that works', 'Improve one thing and note why you chose it', 'Write it up: the problem, your role, one decision and the result'];
+    // Fields replace only the tasks that differ by branch; the rest stay common.
+    const FIELDS = {
+        software: {
+            label: 'Software and IT',
+            'Core subject fundamentals': ['Revise OOP and explain each idea with your own example', 'Revise databases: keys, normalisation and joins', 'Revise operating systems: processes, threads and memory', 'Revise networks: what happens when a browser requests a page'],
+            'Role-skill practice': ['Solve five array and string problems and note the pattern in each', 'Solve five problems on hashing and two pointers', 'Solve four problems on stacks, queues and linked lists', 'Solve four problems on trees and recursion'],
+            project: ['Pick a small app idea and list its three core features', 'Build the smallest working version and push it to GitHub', 'Add error handling and a short README', 'Record a demo and practise explaining one trade-off'],
+        },
+        data: {
+            label: 'Data and analytics',
+            'Core subject fundamentals': ['Revise averages, median, spread and percentages on real numbers', 'Revise probability basics and what a correlation does not prove', 'Revise SQL joins, grouping and subqueries'],
+            'Role-skill practice': ['Write ten SQL queries on a public dataset', 'Build one Excel pivot table and chart and explain what it shows', 'Clean a messy dataset and write down each decision', 'Build a one-page dashboard that answers one question'],
+            project: ['Pick one question and a public dataset that can answer it', 'Clean and explore the data', 'Chart the findings and write what they do and do not show', 'Write a short summary and practise explaining it'],
+        },
+        core: {
+            label: 'Core engineering',
+            'Core subject fundamentals': ['Revise two core subjects of your branch from your syllabus', 'Explain three principles of your branch aloud with an example each', 'Solve exam-style questions for one core subject'],
+            'Role-skill practice': ['Practise the design or analysis software your target job posts name', 'Work one problem from your branch end to end and note your assumptions', 'Read how one plant or product in your target industry works'],
+            project: ['Pick one problem from your branch and write it in two lines', 'Do the design, calculation or simulation', 'Check the result and note its limits', 'Write it up and practise explaining it'],
+        },
+        commerce: {
+            label: 'Commerce and finance',
+            'Core subject fundamentals': ['Revise journal entries and the three financial statements', 'Revise ratio analysis and what each ratio tells you', 'Revise the GST and tax basics your target roles mention'],
+            'Role-skill practice': ['Practise Excel lookups, pivot tables and conditional sums', 'Read one company annual report summary and note three observations', 'Work one business case: what you would check first and why'],
+            project: ['Pick a company and one question about its performance', 'Collect three years of its numbers in a sheet', 'Analyse the trend and write what may explain it', 'Make a one-page summary and practise presenting it'],
+        },
+        marketing: {
+            label: 'Marketing and sales',
+            'Core subject fundamentals': ['Revise audience, positioning and the sales funnel', 'Take one brand campaign and write what it tried to change'],
+            'Role-skill practice': ['Practise a two-minute sales pitch and answer three objections', 'Draft three posts or ads for one product and say who each is for', 'Work out reach, click and conversion rates from sample numbers'],
+            project: ['Pick a small business or college event and set one goal', 'Write the plan: audience, message and channel', 'Run a small version or mock it up', 'Write what happened, using real numbers only'],
+        },
+    };
+
+    function weeklyTasks(plan, field) {
+        const bank = Object.assign({ project: PROJECT_STEPS }, AREA_TASKS, Object.prototype.hasOwnProperty.call(FIELDS, field) ? FIELDS[field] : null);
+        const end = plan.phases[plan.phases.length - 1].endDate;
+        return plan.phases.flatMap((phase) => {
+            const length = phase.endWeek - phase.startWeek + 1;
+            return Array.from({ length }, (unused, i) => {
+                const startDate = isoDate(parseDate(phase.startDate) + i * 7 * DAY);
+                const weekEnd = isoDate(parseDate(startDate) + 6 * DAY);
+                const tasks = phase.focus.map(({ area }) => {
+                    if (area !== 'One portfolio project') return `${area}: ${bank[area][i % bank[area].length]}`;
+                    // Spread the project steps over the stage, combining steps when it is short.
+                    const from = Math.floor((i * bank.project.length) / length);
+                    const to = Math.max(from + 1, Math.floor(((i + 1) * bank.project.length) / length));
+                    return `${area}: ${bank.project.slice(from, to).join('; then ')}`;
+                });
+                return { week: phase.startWeek + i, phase: phase.name, startDate, endDate: weekEnd < end ? weekEnd : end, tasks };
+            });
+        });
+    }
+
+    function nextPlanner(saved, input, today) {
+        const same = Boolean(saved) && saved.targetDate === input.targetDate && saved.field === input.field;
+        return { ...input, start: same ? saved.start : today, done: same ? saved.done : [] };
+    }
+
+    function readPlanner(text) {
+        let saved;
+        try { saved = JSON.parse(text); } catch (error) { return null; }
+        if (!saved || !isRealDate(saved.start) || typeof saved.field !== 'string') return null;
+        if (!planPlacement({ targetDate: saved.targetDate, today: saved.start, hoursPerWeek: saved.hoursPerWeek }).ok) return null;
+        return { ...saved, done: Array.isArray(saved.done) ? saved.done : [] };
+    }
+
+    const planEvents = (weeks, today) => weeks.filter((week) => week.endDate >= today).map((week) => ({
+        date: week.startDate < today ? today : week.startDate,
+        title: `Placement prep week ${week.week}: ${week.phase}`,
+        description: week.tasks.join('\n'),
+    }));
+
     const REJECTION_BLOCKERS = {
         shortlisting: { title: 'Your resume and applications are not getting shortlisted', steps: ['Run the resume self-check and fix every item you could not tick.', 'Tailor the top third of your resume to each job post, using only skills you really have.', 'Apply to fewer, better-matched roles and track every application.'], link: '/blog/ats-resume-for-freshers', service: '/services/resume-review' },
         introduction: { title: 'Your first minute is not landing', steps: ['Build a 60-second answer with the Tell me about yourself builder.', 'Practise it aloud and record yourself until it sounds like speech, not reading.', 'Lead with the strengths that matter for the role, not your school history.'], link: '/blog/tell-me-about-yourself-answer-for-freshers', service: '/services/mock-interview' },
@@ -138,17 +208,78 @@
         return { ok: true, counts, primary: ranked[0] || null, secondary: ranked[1] || null };
     }
 
-    function buildHeadlines(input) {
-        const role = trimEnd(input.role);
-        const status = trimEnd(input.status);
-        const proof = trimEnd(input.proof);
+    function parseSkills(value) {
         const seen = new Set();
-        const skills = String(input.skills == null ? '' : input.skills).split(/[,\n·|]+/).map(trimEnd).filter((skill) => {
+        return String(value == null ? '' : value).split(/[,\n·|]+/).map(trimEnd).filter((skill) => {
             const key = skill.toLowerCase();
             if (!skill || seen.has(key)) return false;
             seen.add(key);
             return true;
-        }).slice(0, 5);
+        });
+    }
+
+    const sentence = (text) => (text ? `${text.charAt(0).toUpperCase()}${text.slice(1)}.` : '');
+    const listWords = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0] || '');
+
+    function buildAbout(input) {
+        const role = trimEnd(input.role);
+        const skills = parseSkills(input.skills).slice(0, 5);
+        if (!role || !skills.length) return '';
+        const intro = [
+            sentence(trimEnd(input.status)),
+            `I am aiming for ${role} roles.`,
+            `My main ${skills.length === 1 ? 'skill is' : 'skills are'} ${listWords(skills)}.`,
+        ].filter(Boolean).join(' ');
+        const done = [trimEnd(input.work), trimEnd(input.proof)].map(sentence).filter(Boolean).join(' ');
+        return [intro, done, `If you are hiring or can share advice about ${role} roles, I would be glad to connect.`].filter(Boolean).join('\n\n');
+    }
+
+    // Order matters: a branch or finance word beats the more general "design" or "analyst".
+    const SKILL_IDEAS = [
+        [/mechanic|automobile|production/i, ['AutoCAD', 'SolidWorks', 'Engineering drawing', 'Manufacturing processes', 'Quality control', 'Excel']],
+        [/civil|construction|site engineer/i, ['AutoCAD', 'STAAD.Pro', 'Quantity estimation', 'Site supervision', 'Surveying', 'Excel']],
+        [/electric|electronic|embedded/i, ['Circuit analysis', 'MATLAB', 'PCB design', 'PLC basics', 'Embedded C', 'Testing and debugging']],
+        [/\bhr\b|human resource|recruit|talent/i, ['Recruitment', 'Resume screening', 'Interview scheduling', 'Excel', 'Employee onboarding', 'Communication']],
+        [/sales|business development|\bbd[ea]\b/i, ['Lead generation', 'CRM basics', 'Cold calling', 'Negotiation', 'Product demos', 'Excel']],
+        [/market|\bseo\b|content|social media/i, ['SEO', 'Google Analytics', 'Content writing', 'Social media marketing', 'Canva', 'Email campaigns']],
+        [/account|financ|audit|bank|\btax/i, ['Advanced Excel', 'Tally', 'GST basics', 'Financial statements', 'Bank reconciliation', 'Financial modelling']],
+        [/data|analy|business intelligence/i, ['Excel', 'SQL', 'Python', 'Power BI', 'Statistics', 'Data cleaning']],
+        [/design|\bui\b|\bux\b/i, ['Figma', 'Wireframing', 'Prototyping', 'User research', 'Visual design', 'Design systems']],
+        [/front.?end|react|angular|\bweb\b/i, ['JavaScript', 'HTML', 'CSS', 'React', 'Git', 'Responsive design', 'REST APIs']],
+        [/develop|software|program|back.?end|full.?stack|java|python|android|\bios\b|cloud|devops|test|\bqa\b/i, ['Data structures and algorithms', 'Git', 'SQL', 'REST APIs', 'Object-oriented programming', 'Unit testing']],
+    ];
+
+    function skillIdeas(role, listed) {
+        const match = SKILL_IDEAS.find(([pattern]) => pattern.test(String(role || '')));
+        if (!match) return [];
+        const have = new Set(parseSkills(listed).map((skill) => skill.toLowerCase()));
+        return match[1].filter((skill) => !have.has(skill.toLowerCase())).slice(0, 6);
+    }
+
+    function profilePrompt(input) {
+        const facts = [
+            ['Current status', input.status],
+            ['Role I want', input.role],
+            ['Skills', input.skills],
+            ['A project or task I did', input.work],
+            ['Proof', input.proof],
+        ].filter(([, value]) => clean(value)).map(([label, value]) => `- ${label}: ${clean(value)}`);
+        return [
+            'Help me improve my LinkedIn profile. I am a student or fresher in India.',
+            'Use only these facts about me:',
+            ...facts,
+            '',
+            'Write 3 headline options under 220 characters, and an About section under 1,500 characters whose first two lines are the strongest.',
+            'Do not invent experience, numbers, tools or achievements. If something important is missing, ask me before writing.',
+            'Write in plain, simple English. Do not use words like "passionate", "expert" or "guru".',
+        ].join('\n');
+    }
+
+    function buildHeadlines(input) {
+        const role = trimEnd(input.role);
+        const status = trimEnd(input.status);
+        const proof = trimEnd(input.proof);
+        const skills = parseSkills(input.skills).slice(0, 5);
         const missing = [];
         if (!role) missing.push('role');
         if (!skills.length) missing.push('skills');
@@ -208,6 +339,21 @@
         return rows.filter((r) => r.some((value) => value.trim() !== ''));
     }
 
+    // Spreadsheets in India often save 2027-01-05 back as 05-01-2027.
+    const readDate = (value) => {
+        const match = /^\s*(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})\s*$/.exec(value || '');
+        const iso = match && `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
+        return iso && isRealDate(iso) ? iso : value;
+    };
+
+    /** Saved rows may hold day-month-year dates from a spreadsheet import made before dates were converted. */
+    function readSavedRows(raw) {
+        const rows = JSON.parse(raw || '[]');
+        if (!Array.isArray(rows)) return [];
+        return rows.filter((row) => row && typeof row === 'object')
+            .map((row) => ({ ...row, applied: readDate(row.applied || ''), followUp: readDate(row.followUp || '') }));
+    }
+
     function parseTrackerCsv(text) {
         const [header, ...body] = parseCsvRows(text);
         if (!header) return [];
@@ -222,14 +368,82 @@
                 row[column] = raw.replace(/^'(?=[=+\-@\t\r])/, '');
             });
             row.status = TRACKER_STATUSES.find((status) => status.toLowerCase() === row.status.trim().toLowerCase()) || 'Saved';
+            row.applied = readDate(row.applied);
+            row.followUp = readDate(row.followUp);
             return row;
         });
     }
 
     function followUpsDue(rows, today) {
         return rows
-            .filter((row) => row.followUp && row.followUp <= today && FOLLOW_UP_STATUSES.includes(row.status))
+            .filter((row) => isRealDate(row.followUp) && row.followUp <= today && FOLLOW_UP_STATUSES.includes(row.status))
             .sort((a, b) => (a.followUp < b.followUp ? -1 : a.followUp > b.followUp ? 1 : 0));
+    }
+
+    function followUpEvents(rows, today) {
+        return rows
+            .filter((row) => isRealDate(row.followUp) && row.followUp >= today && FOLLOW_UP_STATUSES.includes(row.status))
+            .map((row) => ({
+                date: row.followUp,
+                title: `Follow up: ${row.company}, ${row.role}`,
+                description: 'Open your tracker: https://debugyourcareer.in/tools/job-application-tracker',
+            }));
+    }
+
+    function followUpMessage({ company, role, applied, status }) {
+        const write = (subject, greeting, body) => `Subject: ${subject}\n\n${greeting}\n\n${body}\n\nThank you,\n[Your name]`;
+        if (status === 'Applied') {
+            const when = Number.isNaN(parseDate(applied)) ? '' : ` on ${formatDate(applied, 'long')}`;
+            return write(`Following up on my ${role} application`, 'Hello,', `I applied for the ${role} role at ${company}${when}. I am still interested and can share anything else that helps. Could you tell me the current status of my application?`);
+        }
+        if (status === 'Referral asked') {
+            return write(`Following up on my referral request for the ${role} role`, 'Hi [their name],', `I wanted to check whether you could look at my request to refer me for the ${role} role at ${company}. It is completely fine if that is not possible. I can send my resume and the job link again if that helps.`);
+        }
+        if (status === 'Interviewing') {
+            return write(`Following up on my ${role} interview`, 'Hello,', `Thank you for considering me for the ${role} role at ${company}. I am still interested. Could you tell me about the next step and when I can expect to hear from you?`);
+        }
+        return '';
+    }
+
+    function buildCalendar(events, today) {
+        const compact = (iso) => iso.replace(/-/g, '');
+        const escape = (value) => String(value == null ? '' : value).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+        const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DebugYourCareer//Free tools//EN'];
+        // The ID comes from the entry itself: calendars overwrite events that share one.
+        const uid = (title) => [...String(title)].reduce((hash, char) => Math.imul(hash ^ char.codePointAt(0), 16777619) >>> 0, 2166136261).toString(16);
+        events.filter((item) => !Number.isNaN(parseDate(item.date))).forEach((item) => {
+            lines.push(
+                'BEGIN:VEVENT',
+                `UID:${compact(item.date)}-${uid(item.title)}@debugyourcareer.in`,
+                `DTSTAMP:${compact(today)}T000000Z`,
+                `DTSTART;VALUE=DATE:${compact(item.date)}`,
+                `DTEND;VALUE=DATE:${compact(isoDate(parseDate(item.date) + DAY))}`,
+                `SUMMARY:${escape(item.title)}`,
+                `DESCRIPTION:${escape(item.description)}`,
+                'END:VEVENT',
+            );
+        });
+        const fold = (line) => {
+            let folded = '';
+            let size = 0;
+            for (const char of line) {
+                const code = char.codePointAt(0);
+                const bytes = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+                if (size + bytes > 75) { folded += '\r\n '; size = 1; }
+                folded += char;
+                size += bytes;
+            }
+            return folded;
+        };
+        return lines.concat('END:VCALENDAR').map(fold).concat('').join('\r\n');
+    }
+
+    function trackerHint(rows) {
+        const sent = rows.filter((row) => row.status !== 'Saved');
+        if (sent.length < 10) return '';
+        const reached = sent.filter((row) => row.status === 'Interviewing' || row.status === 'Offer').length;
+        if (!reached) return `${sent.length} applications sent and none is marked Interviewing or Offer. That often points to the resume or the fit: tailor the top of your resume to one job post and compare the replies.`;
+        return `${reached} of ${sent.length} applications are marked Interviewing or Offer. Check what those had in common, such as the role, the source or a referral, and do more of that.`;
     }
 
     /** The only thing the tracker ever offers to share: how many applications, by status. */
@@ -242,9 +456,19 @@
         return { applications: rows.length, byStatus };
     }
 
+    // The practice page reads this once. A new tab starts with a copy of this tab's session storage.
+    function rehearseIntro(win, text) {
+        const key = 'dyc-practice-intro';
+        const url = '/tools/interview-practice';
+        try { win.sessionStorage.setItem(key, text); } catch (error) { /* practice still opens without the draft */ }
+        if (!win.open(url, '_blank')) { win.location.assign(url); return; }
+        try { win.sessionStorage.removeItem(key); } catch (error) { /* storage blocked */ }
+    }
+
     const api = {
-        buildIntroAnswer, RESUME_CHECKS, scoreResumeChecklist, planPlacement, REJECTION_BLOCKERS, REJECTION_QUESTIONS, diagnoseRejection, buildHeadlines,
-        TRACKER_COLUMNS, TRACKER_STATUSES, trackerToCsv, parseTrackerCsv, followUpsDue, trackerSummary,
+        rehearseIntro,
+        buildIntroAnswer, planPlacement, weeklyTasks, nextPlanner, readPlanner, planEvents, FIELDS, REJECTION_BLOCKERS, REJECTION_QUESTIONS, diagnoseRejection, buildHeadlines, buildAbout, skillIdeas, profilePrompt,
+        TRACKER_COLUMNS, TRACKER_STATUSES, trackerToCsv, parseTrackerCsv, followUpsDue, trackerSummary, followUpMessage, buildCalendar, trackerHint, followUpEvents, readSavedRows,
     };
 
     function initUi(doc, win) {
@@ -255,7 +479,6 @@
         };
         const pad = (n) => String(n).padStart(2, '0');
         const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-        const formatDate = (iso) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
         const make = (tag, text, className) => {
             const node = doc.createElement(tag);
             if (text != null) node.textContent = text;
@@ -263,7 +486,6 @@
             return node;
         };
         const out = (root, name) => root.querySelector(`[data-out="${name}"]`);
-        const joinWords = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0] || '');
         const showPanel = (panel) => {
             panel.hidden = false;
             if (panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest' });
@@ -281,6 +503,16 @@
             if (!box) return;
             box.textContent = message;
             box.hidden = !message;
+        };
+        const download = (name, parts, type) => {
+            const url = win.URL.createObjectURL(new Blob(parts, { type }));
+            const a = make('a');
+            a.href = url;
+            a.download = name;
+            doc.body.appendChild(a);
+            a.click();
+            doc.body.removeChild(a);
+            win.setTimeout(() => win.URL.revokeObjectURL(url), 1000);
         };
         const copy = (text, button) => {
             const done = () => {
@@ -308,7 +540,8 @@
             return () => { if (!sent) { sent = true; track('tool_result'); } };
         })();
         // Tells the optional lead card what was produced; nothing leaves the page unless the student ticks consent and sends it.
-        const share = (data) => { doc.dispatchEvent(new win.CustomEvent('dyc:tool-output', { detail: { data } })); };
+        // `hint` only steers the on-page next step; the lead card sends `data` alone.
+        const share = (data, hint) => { doc.dispatchEvent(new win.CustomEvent('dyc:tool-output', { detail: { data, hint } })); };
 
         doc.addEventListener('click', (event) => {
             const target = event.target.closest ? event.target.closest('[data-tool-cta], [data-tool-download]') : null;
@@ -331,7 +564,7 @@
                     const result = buildIntroAnswer(Object.fromEntries(new FormData(form)));
                     const panel = root.querySelector('[data-result]');
                     if (!result.ok) {
-                        showError(root, `Please add ${joinWords(result.missing.map((key) => labels[key]))}.`);
+                        showError(root, `Please add ${listWords(result.missing.map((key) => labels[key]))}.`);
                         panel.hidden = true;
                         form.elements[result.missing[0]].focus();
                         return;
@@ -348,64 +581,126 @@
                 });
                 form.addEventListener('reset', () => { root.querySelector('[data-result]').hidden = true; showError(root, ''); });
                 root.querySelector('[data-copy="text"]').addEventListener('click', (event) => copy(out(root, 'text').textContent, event.currentTarget));
-            },
-
-            'resume-check'(root) {
-                const form = root.querySelector('form');
-                const messages = {
-                    strong: 'Your resume covers the basics well. Ask a person to read it, and tailor it to each job post.',
-                    close: 'You are close. Fix the items below, then run the checklist again.',
-                    'fix-first': 'Start with the items below. They are the quickest improvements to make.',
-                };
-                const update = () => {
-                    const checked = Array.from(form.querySelectorAll('input[name="check"]:checked'), (input) => input.value);
-                    const result = scoreResumeChecklist(checked);
-                    setOut(root, 'headline', `${result.passed} of ${result.total} checks ticked`);
-                    setOut(root, 'message', checked.length ? messages[result.level] : 'Tick the statements that are true to see what to fix first.');
-                    const list = out(root, 'fixes');
-                    clear(list);
-                    if (checked.length) {
-                        result.fixNext.slice(0, 3).forEach((check) => {
-                            const item = make('li');
-                            item.appendChild(make('strong', `${check.text}. `));
-                            item.appendChild(doc.createTextNode(`${check.fix} `));
-                            item.appendChild(link(check.link, 'Read the guide'));
-                            list.appendChild(item);
-                        });
-                        onFirstUse();
-                        share({ checked, passed: result.passed, total: result.total });
-                    }
-                };
-                form.addEventListener('change', update);
+                root.querySelector('[data-rehearse]').addEventListener('click', () => {
+                    track('tool_next_step', { step: 'rehearse' });
+                    rehearseIntro(win, out(root, 'text').textContent);
+                });
             },
 
             planner(root) {
+                const KEY = 'dyc-placement-plan-v1';
                 const form = root.querySelector('form');
+                const panel = root.querySelector('[data-result]');
+                let saved = null;
+                let persist = true;
+                let viewing = 1;
+                let weeks = [];
+                try { saved = readPlanner(win.localStorage.getItem(KEY)); } catch (error) { persist = false; }
                 form.elements.target.min = localToday();
-                form.addEventListener('submit', (event) => {
-                    event.preventDefault();
-                    const plan = planPlacement({ targetDate: form.elements.target.value, today: localToday(), hoursPerWeek: form.elements.hours.value });
-                    const panel = root.querySelector('[data-result]');
-                    if (!plan.ok) { showError(root, plan.error); panel.hidden = true; return; }
-                    showError(root, '');
-                    setOut(root, 'headline', `${plan.weeks} ${plan.weeks === 1 ? 'week' : 'weeks'} to go, at ${form.elements.hours.value} hours a week`);
+                const save = () => {
+                    if (!persist) return;
+                    try { win.localStorage.setItem(KEY, JSON.stringify(saved)); } catch (error) {
+                        persist = false;
+                        showError(root, 'Your browser is blocking storage, so ticks will be lost when you leave this page.');
+                    }
+                };
+
+                const showProgress = () => {
+                    const total = weeks.reduce((sum, week) => sum + week.tasks.length, 0);
+                    const done = weeks.reduce((sum, week) => sum + week.tasks.filter((task, i) => saved.done.includes(`${week.week}-${i}`)).length, 0);
+                    setOut(root, 'progress', `${done} of ${total} tasks done`);
+                };
+                const showWeek = () => {
+                    const week = weeks[viewing - 1];
+                    setOut(root, 'week-title', `Week ${week.week} · ${week.phase} · ${formatDate(week.startDate)} to ${formatDate(week.endDate)}`);
+                    const box = out(root, 'tasks');
+                    clear(box);
+                    week.tasks.forEach((task, i) => {
+                        const key = `${week.week}-${i}`;
+                        const label = make('label', null, 'tool-check');
+                        const input = make('input');
+                        input.type = 'checkbox';
+                        input.checked = saved.done.includes(key);
+                        input.addEventListener('change', () => {
+                            saved.done = saved.done.filter((item) => item !== key).concat(input.checked ? [key] : []);
+                            save();
+                            showProgress();
+                        });
+                        label.appendChild(input);
+                        label.appendChild(make('span', task));
+                        box.appendChild(label);
+                    });
+                    root.querySelector('[data-prev]').disabled = viewing === 1;
+                    root.querySelector('[data-next]').disabled = viewing === weeks.length;
+                };
+
+                const render = () => {
+                    const today = localToday();
+                    const plan = planPlacement({ targetDate: saved.targetDate, today: saved.start, hoursPerWeek: saved.hoursPerWeek });
+                    weeks = weeklyTasks(plan, saved.field);
+                    viewing = weeks.filter((week) => week.startDate <= today).length || 1;
+                    const left = Math.ceil((parseDate(saved.targetDate) - parseDate(today)) / (7 * DAY));
+                    setOut(root, 'headline', left > 0
+                        ? `${left} ${left === 1 ? 'week' : 'weeks'} to go, at ${saved.hoursPerWeek} hours a week`
+                        : 'Your target date has arrived. Choose a new date to build a fresh plan.');
                     setOut(root, 'note', plan.note);
                     const container = out(root, 'phases');
                     clear(container);
                     plan.phases.forEach((phase) => {
                         const card = make('div', null, 'tool-phase');
                         card.appendChild(make('h4', phase.name));
-                        const weeks = phase.startWeek === phase.endWeek ? `Week ${phase.startWeek}` : `Weeks ${phase.startWeek} to ${phase.endWeek}`;
-                        card.appendChild(make('p', `${weeks} · ${formatDate(phase.startDate)} to ${formatDate(phase.endDate)}`));
+                        const span = phase.startWeek === phase.endWeek ? `Week ${phase.startWeek}` : `Weeks ${phase.startWeek} to ${phase.endWeek}`;
+                        card.appendChild(make('p', `${span} · ${formatDate(phase.startDate)} to ${formatDate(phase.endDate)}`));
                         const list = make('ul');
                         phase.focus.forEach((item) => list.appendChild(make('li', `${item.area}: ${item.hours} hours a week`)));
                         card.appendChild(list);
                         container.appendChild(card);
                     });
+                    showWeek();
+                    showProgress();
+                    panel.hidden = false;
+                    return plan;
+                };
+
+                form.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    const input = { targetDate: form.elements.target.value, hoursPerWeek: Number(form.elements.hours.value), field: form.elements.field.value };
+                    const plan = planPlacement({ targetDate: input.targetDate, today: localToday(), hoursPerWeek: input.hoursPerWeek });
+                    if (!plan.ok) { showError(root, plan.error); panel.hidden = true; return; }
+                    const next = nextPlanner(saved, input, localToday());
+                    if (saved && saved.done.length && !next.done.length && !win.confirm('This builds a new plan from today and clears your ticks. Continue?')) return;
+                    showError(root, '');
+                    saved = next;
+                    save();
+                    render();
                     showPanel(panel);
                     onFirstUse();
-                    share({ targetDate: form.elements.target.value, hoursPerWeek: Number(form.elements.hours.value), weeks: plan.weeks });
+                    share({ targetDate: form.elements.target.value, hoursPerWeek: Number(form.elements.hours.value), weeks: plan.weeks }, { firstTask: plan.phases[0].focus[0].area });
                 });
+                root.querySelector('[data-prev]').addEventListener('click', () => { viewing -= 1; showWeek(); });
+                root.querySelector('[data-next]').addEventListener('click', () => { viewing += 1; showWeek(); });
+                root.querySelector('[data-calendar]').addEventListener('click', () => {
+                    const events = planEvents(weeks, localToday());
+                    if (!events.length) { showError(root, 'Your target date has passed. Choose a new date first.'); return; }
+                    showError(root, '');
+                    download('placement-plan.ics', [buildCalendar(events, localToday())], 'text/calendar;charset=utf-8');
+                    track('tool_download', { file_name: 'placement-plan.ics' });
+                });
+                root.querySelector('[data-reset]').addEventListener('click', () => {
+                    if (!win.confirm('Delete this plan and its ticks from this device?')) return;
+                    saved = null;
+                    try { win.localStorage.removeItem(KEY); } catch (error) { /* storage blocked */ }
+                    form.reset();
+                    panel.hidden = true;
+                    showError(root, '');
+                });
+
+                if (saved) {
+                    form.elements.target.value = saved.targetDate;
+                    form.elements.hours.value = saved.hoursPerWeek;
+                    form.elements.field.value = saved.field;
+                    render();
+                }
             },
 
             quiz(root) {
@@ -454,13 +749,17 @@
 
             headline(root) {
                 const form = root.querySelector('form');
+                const panel = root.querySelector('[data-result]');
                 const labels = { role: 'the role you want', skills: 'at least one skill' };
+                const aboutBox = () => out(root, 'about').textContent;
+                root.querySelector('[data-copy-about]').addEventListener('click', (event) => copy(aboutBox(), event.currentTarget));
+                root.querySelector('[data-copy-prompt]').addEventListener('click', (event) => copy(out(root, 'prompt').value, event.currentTarget));
                 form.addEventListener('submit', (event) => {
                     event.preventDefault();
-                    const result = buildHeadlines(Object.fromEntries(new FormData(form)));
-                    const panel = root.querySelector('[data-result]');
+                    const input = Object.fromEntries(new FormData(form));
+                    const result = buildHeadlines(input);
                     if (!result.ok) {
-                        showError(root, `Please add ${joinWords(result.missing.map((key) => labels[key]))}.`);
+                        showError(root, `Please add ${listWords(result.missing.map((key) => labels[key]))}.`);
                         panel.hidden = true;
                         form.elements[result.missing[0]].focus();
                         return;
@@ -478,6 +777,16 @@
                         item.appendChild(button);
                         list.appendChild(item);
                     });
+                    setOut(root, 'about', buildAbout(input));
+                    setOut(root, 'about-tip', String(input.work || '').trim() || String(input.proof || '').trim()
+                        ? ''
+                        : 'Add a project or task you did and generate again. It is the strongest line in an About section.');
+                    const ideas = skillIdeas(input.role, input.skills);
+                    const ideaList = out(root, 'skills');
+                    clear(ideaList);
+                    ideas.forEach((skill) => ideaList.appendChild(make('li', skill)));
+                    root.querySelector('[data-skills]').hidden = !ideas.length;
+                    out(root, 'prompt').value = profilePrompt(input);
                     showPanel(panel);
                     onFirstUse();
                     share({ inputs: Object.fromEntries(new FormData(form)), options: result.options.map((option) => option.text) });
@@ -491,10 +800,36 @@
                 const form = root.querySelector('form');
                 let rows = [];
                 let persist = true;
-                try { rows = JSON.parse(win.localStorage.getItem(KEY) || '[]'); } catch (error) { persist = false; }
-                if (!Array.isArray(rows)) rows = [];
+                try { rows = readSavedRows(win.localStorage.getItem(KEY)); } catch (error) { persist = false; }
+                let editing = null;
+                const submit = form.querySelector('[type="submit"]');
+                const addLabel = submit.textContent;
+                const cancel = root.querySelector('[data-cancel]');
                 const save = () => { if (persist) { try { win.localStorage.setItem(KEY, JSON.stringify(rows)); } catch (error) { persist = false; } } };
                 const safeUrl = (value) => { try { const url = new URL(value); return /^https?:$/.test(url.protocol) ? url.href : ''; } catch (error) { return ''; } };
+                const button = (text, label, onClick) => {
+                    const node = make('button', text, 'tool-btn tool-btn--ghost');
+                    node.type = 'button';
+                    node.setAttribute('aria-label', label);
+                    node.addEventListener('click', () => onClick(node));
+                    return node;
+                };
+                const resetForm = () => {
+                    editing = null;
+                    form.reset();
+                    form.elements.status.value = 'Applied';
+                    submit.textContent = addLabel;
+                    cancel.hidden = true;
+                };
+                const startEdit = (row) => {
+                    editing = row;
+                    TRACKER_COLUMNS.forEach((column) => { form.elements[column].value = row[column] || ''; });
+                    submit.textContent = 'Save changes';
+                    cancel.hidden = false;
+                    showError(root, '');
+                    form.scrollIntoView({ block: 'nearest' });
+                    form.elements.company.focus();
+                };
 
                 const render = () => {
                     const body = out(root, 'rows');
@@ -528,18 +863,29 @@
                             option.selected = status === row.status;
                             select.appendChild(option);
                         });
-                        select.addEventListener('change', () => { row.status = select.value; save(); renderDue(); share(trackerSummary(rows)); });
+                        select.addEventListener('change', () => {
+                            row.status = select.value;
+                            if (row === editing) form.elements.status.value = row.status;
+                            save();
+                            render();
+                            share(trackerSummary(rows));
+                        });
                         statusCell.appendChild(select);
                         tr.appendChild(statusCell);
                         tr.appendChild(make('td', row.applied ? formatDate(row.applied) : ''));
                         tr.appendChild(make('td', row.followUp ? formatDate(row.followUp) : ''));
                         tr.appendChild(make('td', row.notes));
-                        const actions = make('td');
-                        const remove = make('button', 'Remove', 'tool-btn tool-btn--ghost');
-                        remove.type = 'button';
-                        remove.setAttribute('aria-label', `Remove ${row.company}`);
-                        remove.addEventListener('click', () => { rows.splice(index, 1); save(); render(); share(trackerSummary(rows)); });
-                        actions.appendChild(remove);
+                        const actions = make('td', null, 'tool-row-actions');
+                        actions.appendChild(button('Edit', `Edit ${row.company}`, () => startEdit(row)));
+                        const message = followUpMessage(row);
+                        if (message) actions.appendChild(button('Copy follow-up', `Copy follow-up message for ${row.company}`, (node) => copy(message, node)));
+                        actions.appendChild(button('Remove', `Remove ${row.company}`, () => {
+                            rows.splice(index, 1);
+                            if (row === editing) resetForm();
+                            save();
+                            render();
+                            share(trackerSummary(rows));
+                        }));
                         tr.appendChild(actions);
                         body.appendChild(tr);
                     });
@@ -552,40 +898,45 @@
                     clear(list);
                     due.forEach((row) => list.appendChild(make('li', `${row.company}, ${row.role}: follow-up date was ${formatDate(row.followUp)}.`)));
                     panel.hidden = !due.length;
+                    const hint = trackerHint(rows);
+                    setOut(root, 'hint', hint);
+                    root.querySelector('[data-hint]').hidden = !hint;
                 };
                 const normalise = (row) => {
                     const trimmed = {};
                     TRACKER_COLUMNS.forEach((column) => { trimmed[column] = String(row[column] || '').slice(0, 300); });
                     return trimmed;
                 };
-
                 form.addEventListener('submit', (event) => {
                     event.preventDefault();
-                    const data = normalise(Object.fromEntries(new FormData(form)));
+                    const data = normalise(Object.fromEntries(TRACKER_COLUMNS.map((column) => [column, form.elements[column].value])));
                     if (!data.company.trim() || !data.role.trim()) { showError(root, 'Please add the company and the role.'); return; }
-                    if (rows.length >= MAX_ROWS) { showError(root, `The tracker holds up to ${MAX_ROWS} applications. Export and clear it first.`); return; }
+                    if (!editing && rows.length >= MAX_ROWS) { showError(root, `The tracker holds up to ${MAX_ROWS} applications. Export and clear it first.`); return; }
                     showError(root, '');
-                    rows.unshift(data);
+                    if (editing) {
+                        // The date box shows nothing for a date it cannot read, so keep what was saved.
+                        ['applied', 'followUp'].forEach((key) => { if (!data[key] && !isRealDate(editing[key])) data[key] = editing[key] || ''; });
+                        Object.assign(editing, data);
+                    } else rows.unshift(data);
                     save();
-                    form.reset();
-                    form.elements.status.value = 'Applied';
+                    resetForm();
                     render();
                     onFirstUse();
                     share(trackerSummary(rows));
                 });
+                cancel.addEventListener('click', () => { resetForm(); showError(root, ''); });
                 root.querySelector('[data-export]').addEventListener('click', () => {
                     if (!rows.length) { showError(root, 'Add an application before exporting.'); return; }
                     showError(root, '');
-                    const blob = new Blob(['\ufeff', trackerToCsv(rows)], { type: 'text/csv;charset=utf-8' });
-                    const url = win.URL.createObjectURL(blob);
-                    const a = make('a');
-                    a.href = url;
-                    a.download = `job-applications-${localToday()}.csv`;
-                    doc.body.appendChild(a);
-                    a.click();
-                    doc.body.removeChild(a);
-                    win.setTimeout(() => win.URL.revokeObjectURL(url), 1000);
+                    download(`job-applications-${localToday()}.csv`, ['\ufeff', trackerToCsv(rows)], 'text/csv;charset=utf-8');
                     track('tool_download', { file_name: 'job-applications.csv' });
+                });
+                root.querySelector('[data-calendar]').addEventListener('click', () => {
+                    const events = followUpEvents(rows, localToday());
+                    if (!events.length) { showError(root, 'Add a follow-up date of today or later to an open application first.'); return; }
+                    showError(root, '');
+                    download('follow-ups.ics', [buildCalendar(events, localToday())], 'text/calendar;charset=utf-8');
+                    track('tool_download', { file_name: 'follow-ups.ics' });
                 });
                 root.querySelector('[data-import]').addEventListener('change', (event) => {
                     const file = event.target.files[0];
@@ -595,6 +946,7 @@
                         const imported = parseTrackerCsv(String(reader.result)).filter((row) => row.company.trim() && row.role.trim()).map(normalise);
                         if (!imported.length) { showError(root, 'No applications found. Use the tracker template columns: Company, Role, Status and so on.'); return; }
                         showError(root, '');
+                        resetForm();
                         rows = imported.concat(rows).slice(0, MAX_ROWS);
                         save();
                         render();
@@ -604,13 +956,40 @@
                     event.target.value = '';
                 });
                 root.querySelector('[data-clear]').addEventListener('click', () => {
-                    if (rows.length && win.confirm('Remove every application from this browser? Export a copy first if you need one.')) { rows = []; save(); render(); }
+                    if (rows.length && win.confirm('Remove every application from this browser? Export a copy first if you need one.')) { rows = []; resetForm(); save(); render(); }
                 });
                 if (!persist) showError(root, 'Your browser is blocking local storage, so this list will be lost when you leave the page. Export it before you go.');
+                cancel.hidden = true;
                 render();
             },
 
             workbook(root) {
+                const KEY = 'dyc-workbook-v1';
+                const fields = [...root.querySelectorAll('textarea[data-wb]')];
+                const grow = (field) => {
+                    field.style.height = 'auto';
+                    field.style.height = field.value ? `${field.scrollHeight}px` : '';
+                };
+                let answers = {};
+                try { answers = JSON.parse(win.localStorage.getItem(KEY)) || {}; } catch (error) { /* nothing usable saved */ }
+                fields.forEach((field) => {
+                    field.value = typeof answers[field.dataset.wb] === 'string' ? answers[field.dataset.wb] : '';
+                    grow(field);
+                    field.addEventListener('input', () => {
+                        answers[field.dataset.wb] = field.value;
+                        grow(field);
+                        try { win.localStorage.setItem(KEY, JSON.stringify(answers)); } catch (error) {
+                            showError(root, 'Your browser is blocking storage, so print or save a PDF before you leave this page.');
+                        }
+                    });
+                });
+                win.addEventListener('beforeprint', () => fields.forEach(grow));
+                root.querySelector('[data-clear]').addEventListener('click', () => {
+                    if (!win.confirm('Clear every answer typed into this workbook on this device?')) return;
+                    answers = {};
+                    try { win.localStorage.removeItem(KEY); } catch (error) { /* storage blocked */ }
+                    fields.forEach((field) => { field.value = ''; grow(field); });
+                });
                 root.querySelector('[data-print]').addEventListener('click', () => { track('tool_result', { action: 'print' }); share({ action: 'print' }); win.print(); });
             },
         };

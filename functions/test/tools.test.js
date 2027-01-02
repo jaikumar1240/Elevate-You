@@ -39,27 +39,6 @@ test('intro builder assembles a present-past-future answer from only what the st
     assert.deepEqual(fine.warnings, []);
 });
 
-test('resume self-check counts honest formatting and evidence checks, never an ATS score', () => {
-    assert.equal(tools.RESUME_CHECKS.length, 12);
-    const ids = tools.RESUME_CHECKS.map((check) => check.id);
-    assert.equal(new Set(ids).size, 12);
-    for (const check of tools.RESUME_CHECKS) {
-        assert.ok(check.text && check.fix && /^\/blog\//.test(check.link), check.id);
-    }
-
-    const all = tools.scoreResumeChecklist(ids);
-    assert.deepEqual([all.passed, all.total, all.level, all.fixNext.length], [12, 12, 'strong', 0]);
-
-    const close = tools.scoreResumeChecklist(ids.slice(0, 9).concat('not-a-check'));
-    assert.deepEqual([close.passed, close.level], [9, 'close']);
-    assert.deepEqual(close.fixNext.map((check) => check.id), ids.slice(9));
-
-    const none = tools.scoreResumeChecklist([]);
-    assert.deepEqual([none.passed, none.level], [0, 'fix-first']);
-    assert.equal(none.fixNext.length, 12);
-    assert.doesNotMatch(JSON.stringify(none), /ATS score/i);
-});
-
 test('placement planner splits the weeks before a drive into phases and weekly hours', () => {
     const plan = tools.planPlacement({ targetDate: '2027-06-30', today: '2026-12-29', hoursPerWeek: 10 });
     assert.equal(plan.ok, true);
@@ -147,6 +126,145 @@ test('headline generator offers honest LinkedIn headlines within the 220 charact
     assert.deepEqual(tools.buildHeadlines({ role: 'analyst', skills: ' , ' }), { ok: false, missing: ['skills'] });
 });
 
+test('"Rehearse this answer" carries the draft to the practice page, in a new tab or this one', () => {
+    const run = ({ popup, blocked }) => {
+        const store = new Map();
+        const seen = [];
+        const win = {
+            sessionStorage: {
+                setItem: (key, value) => { if (blocked) throw new Error('blocked'); store.set(key, value); },
+                removeItem: (key) => store.delete(key),
+            },
+            open: (url) => { seen.push([url, store.get('dyc-practice-intro')]); return popup; },
+            location: { assign: (url) => seen.push(['assign', url, store.get('dyc-practice-intro')]) },
+        };
+        tools.rehearseIntro(win, 'Hi, I am Asha.');
+        return { seen, left: store.size };
+    };
+
+    assert.deepEqual(run({ popup: {} }), { seen: [['/tools/interview-practice', 'Hi, I am Asha.']], left: 0 });
+    assert.deepEqual(run({ popup: null }).seen.at(-1), ['assign', '/tools/interview-practice', 'Hi, I am Asha.']);
+    assert.equal(run({ blocked: true }).seen.at(-1)[1], '/tools/interview-practice', 'practice still opens without the draft');
+});
+
+test('workbook answers are saved on this device, come back, and are only cleared on request', () => {
+    const store = {};
+    const open = ({ confirm = true } = {}) => {
+        const el = (extra) => Object.assign({
+            listeners: {}, value: '', style: {}, scrollHeight: 90, dataset: {},
+            addEventListener(type, fn) { this.listeners[type] = fn; },
+        }, extra);
+        const fields = [el({ dataset: { wb: 'intro' } }), el({ dataset: { wb: 'p1-role' } })];
+        const print = el();
+        const clear = el();
+        const root = el({
+            dataset: { tool: 'workbook' },
+            querySelector: (selector) => ({ '[data-print]': print, '[data-clear]': clear }[selector] || null),
+            querySelectorAll: () => fields,
+        });
+        const shared = [];
+        tools.initUi({
+            querySelector: () => ({ dataset: { toolPage: 'interview-prep-workbook' } }),
+            querySelectorAll: () => [root],
+            addEventListener() {},
+            dispatchEvent: (event) => shared.push(event.detail.data),
+        }, {
+            CustomEvent: class { constructor(type, init) { this.detail = init.detail; } },
+            confirm: () => confirm,
+            print() {},
+            addEventListener() {},
+            localStorage: { getItem: (key) => store[key] ?? null, setItem: (key, value) => { store[key] = value; }, removeItem: (key) => { delete store[key]; } },
+        });
+        const type = (field, value) => { field.value = value; field.listeners.input(); };
+        return { fields, print, clear, shared, type };
+    };
+
+    const first = open();
+    first.type(first.fields[0], 'My answer');
+    assert.equal(first.fields[0].style.height, '90px', 'the box grows so nothing is cut off when printed');
+    first.print.listeners.click();
+    assert.deepEqual(first.shared, [{ action: 'print' }], 'typed answers are never shared');
+
+    const again = open({ confirm: false });
+    assert.deepEqual(again.fields.map((f) => f.value), ['My answer', '']);
+    again.clear.listeners.click();
+    assert.equal(again.fields[0].value, 'My answer');
+
+    const last = open();
+    last.clear.listeners.click();
+    assert.deepEqual(open().fields.map((f) => f.value), ['', '']);
+});
+
+test('editing an application changes it in place and keeps a date the date box cannot show', () => {
+    const element = () => ({
+        children: [], listeners: {}, dataset: {}, style: {}, value: '', hidden: false,
+        appendChild(child) { this.children.push(child); return child; },
+        removeChild(child) { this.children.splice(this.children.indexOf(child), 1); return child; },
+        get firstChild() { return this.children[0] || null; },
+        setAttribute() {}, focus() {}, scrollIntoView() {},
+        addEventListener(type, fn) { this.listeners[type] = fn; },
+    });
+    const dateInput = () => {
+        let value = '';
+        return Object.defineProperty(element(), 'value', { get: () => value, set: (next) => { value = /^\d{4}-\d{2}-\d{2}$/.test(next) ? next : ''; } });
+    };
+    const store = { 'dyc-job-tracker-v1': JSON.stringify([{ company: 'Acme', role: 'Analyst', status: 'Applied', followUp: 'next week' }]) };
+    const submit = Object.assign(element(), { textContent: 'Add to my tracker' });
+    const form = Object.assign(element(), {
+        elements: Object.fromEntries(tools.TRACKER_COLUMNS.map((column) => [column, ['applied', 'followUp'].includes(column) ? dateInput() : element()])),
+        querySelector: () => submit,
+        reset() { Object.values(this.elements).forEach((field) => { field.value = ''; }); },
+    });
+    const nodes = { form };
+    const root = Object.assign(element(), { dataset: { tool: 'tracker' }, querySelector: (selector) => (nodes[selector] ||= element()) });
+    tools.initUi({
+        body: element(),
+        createElement: element,
+        querySelector: () => ({ dataset: { toolPage: 'job-application-tracker' } }),
+        querySelectorAll: () => [root],
+        addEventListener() {},
+        dispatchEvent() {},
+    }, {
+        CustomEvent: class {},
+        localStorage: { getItem: (key) => store[key] ?? null, setItem: (key, value) => { store[key] = value; } },
+    });
+    const rows = () => JSON.parse(store['dyc-job-tracker-v1']);
+    const edit = nodes['[data-out="rows"]'].children[0].children.at(-1).children.find((button) => button.textContent === 'Edit');
+
+    edit.listeners.click();
+    assert.equal(form.elements.company.value, 'Acme');
+    assert.equal(submit.textContent, 'Save changes');
+    form.elements.company.value = 'Acme Ltd';
+    form.listeners.submit({ preventDefault() {} });
+
+    assert.equal(rows().length, 1);
+    assert.equal(rows()[0].company, 'Acme Ltd');
+    assert.equal(rows()[0].followUp, 'next week');
+    assert.equal(submit.textContent, 'Add to my tracker');
+});
+
+test('dates already saved as day-month-year are read as real dates when the tracker opens', () => {
+    assert.deepEqual(tools.readSavedRows('[{"company":"A","applied":"29-12-2026","followUp":"05/01/2027"},{"company":"B","followUp":"next week"}]'), [
+        { company: 'A', applied: '2026-12-29', followUp: '2027-01-05' },
+        { company: 'B', applied: '', followUp: 'next week' },
+    ]);
+    assert.deepEqual(tools.readSavedRows('{"not":"a list"}'), []);
+    assert.deepEqual(tools.readSavedRows(null), []);
+});
+
+test('every writing space in the workbook can be typed into', () => {    const html = fs.readFileSync(path.join(__dirname, '../../tools/interview-prep-workbook.html'), 'utf8');
+    const areas = html.match(/<textarea[^>]*>/g) || [];
+    const keys = areas.map((tag) => tag.match(/data-wb="([\w-]+)"/)?.[1]);
+    assert.ok(areas.length >= 45, `found ${areas.length}`);
+    assert.equal(new Set(keys).size, areas.length, 'keys are present and unique');
+    assert.doesNotMatch(html, /<div class="wb-lines/);
+    for (const tag of areas) {
+        const labelled = /aria-label="[^"]{3,}"/.test(tag) || new RegExp(`<label>[^<]*(<strong>[^<]*</strong>[^<]*)?${tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(html);
+        assert.ok(labelled, `${tag} needs a label`);
+    }
+    assert.match(html, /data-clear/);
+});
+
 test('application tracker exports a spreadsheet-safe CSV, imports it back and finds due follow-ups', () => {
     assert.deepEqual(tools.TRACKER_COLUMNS, ['company', 'role', 'link', 'applied', 'status', 'followUp', 'notes']);
     const rows = [
@@ -176,12 +294,250 @@ test('application tracker exports a spreadsheet-safe CSV, imports it back and fi
     assert.deepEqual(due.map((row) => row.company), ['D', 'A']);
 });
 
+test('the follow-up message fits the application status and uses only the saved details', () => {
+    const row = { company: 'Acme', role: 'Analyst', applied: '2026-12-20', status: 'Applied' };
+    const applied = tools.followUpMessage(row);
+    assert.match(applied, /^Subject: Following up on my Analyst application/);
+    assert.match(applied, /Analyst role at Acme on 20 December 2026/);
+    assert.match(applied, /\[Your name\]$/);
+    assert.match(tools.followUpMessage({ ...row, applied: '' }), /Analyst role at Acme\./);
+    assert.match(tools.followUpMessage({ ...row, status: 'Referral asked' }), /refer/i);
+    assert.match(tools.followUpMessage({ ...row, status: 'Interviewing' }), /interview/i);
+    for (const status of ['Saved', 'Offer', 'Rejected', 'No response']) assert.equal(tools.followUpMessage({ ...row, status }), '', status);
+});
+
+test('the calendar file has one all-day entry per dated item and escapes the text', () => {
+    const ics = tools.buildCalendar([{ date: '2027-01-31', title: 'Follow up: Acme, Inc; Analyst', description: 'Line one\nLine two' }, { date: '', title: 'no date' }], '2027-01-02');
+    assert.match(ics, /^BEGIN:VCALENDAR\r\nVERSION:2\.0\r\n/);
+    assert.match(ics, /END:VEVENT\r\nEND:VCALENDAR\r\n$/);
+    assert.equal(ics.match(/BEGIN:VEVENT/g).length, 1);
+    assert.match(ics, /\r\nUID:\S+\r\nDTSTAMP:20270102T000000Z\r\nDTSTART;VALUE=DATE:20270131\r\nDTEND;VALUE=DATE:20270201\r\n/);
+    assert.match(ics, /\r\nSUMMARY:Follow up: Acme\\, Inc\\; Analyst\r\nDESCRIPTION:Line one\\nLine two\r\n/);
+});
+
+test('long calendar lines are folded to 75 bytes and unfold back to the same text', () => {
+    const title = 'Foundations: aptitude, fundamentals and ₹ rupee practice '.repeat(4).trim();
+    const ics = tools.buildCalendar([{ date: '2027-01-31', title }], '2027-01-02');
+    for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line, 'utf8') <= 75, line);
+    assert.ok(ics.replace(/\r\n /g, '').includes(`SUMMARY:${title.replace(/,/g, '\\,')}`));
+});
+
+test('the tracker describes a pattern only after ten sent applications', () => {
+    const rows = (status, count) => Array.from({ length: count }, () => ({ status }));
+    assert.equal(tools.trackerHint(rows('Applied', 9).concat(rows('Saved', 5))), '');
+    assert.match(tools.trackerHint(rows('Applied', 6).concat(rows('No response', 4))), /^10 applications sent and none is marked Interviewing or Offer\. .*resume/);
+    assert.match(tools.trackerHint(rows('Applied', 8).concat(rows('Interviewing', 2))), /^2 of 10 applications are marked Interviewing or Offer\./);
+});
+
+test('CSV dates a spreadsheet rewrote as day-month-year become real dates, and other text is kept', () => {
+    const [row, other] = tools.parseTrackerCsv('Company,Role,Date applied,Follow up on\r\nA,B,29-12-2026,5/1/2027\r\nC,D,next week,31/02/2027');
+    assert.equal(row.applied, '2026-12-29');
+    assert.equal(row.followUp, '2027-01-05');
+    assert.equal(other.applied, 'next week');
+    assert.equal(other.followUp, '31/02/2027');
+});
+
+test('calendar reminders cover upcoming follow-ups only, and unreadable dates are never treated as due', () => {
+    const row = (company, status, followUp) => ({ company, role: 'Analyst', status, followUp });
+    const rows = [
+        row('Today', 'Applied', '2027-01-02'), row('Later', 'Referral asked', '2027-01-09'),
+        row('Past', 'Applied', '2027-01-01'), row('Closed', 'Rejected', '2027-01-09'), row('Text', 'Applied', '15/30/2027'),
+    ];
+    const events = tools.followUpEvents(rows, '2027-01-02');
+    assert.deepEqual(events.map((event) => [event.date, event.title]), [['2027-01-02', 'Follow up: Today, Analyst'], ['2027-01-09', 'Follow up: Later, Analyst']]);
+    assert.deepEqual(tools.followUpsDue(rows, '2027-01-02').map((due) => due.company), ['Past', 'Today']);
+});
+
+test('a calendar entry keeps the same ID when the list is reordered, so a second import cannot overwrite another reminder', () => {
+    const acme = { date: '2027-01-09', title: 'Follow up: Acme, Analyst' };
+    const beta = { date: '2027-01-09', title: 'Follow up: Beta, Analyst' };
+    const ids = (events) => tools.buildCalendar(events, '2027-01-02').match(/UID:\S+/g);
+    const [first, second] = ids([acme, beta]);
+    assert.notEqual(first, second);
+    assert.deepEqual(ids([beta, acme]), [second, first]);
+});
+
+test('every week of a plan has one task per focus area, with its stage and dates', () => {
+    const plan = tools.planPlacement({ targetDate: '2027-06-30', today: '2026-12-29', hoursPerWeek: 10 });
+    const weeks = tools.weeklyTasks(plan);
+    assert.equal(weeks.length, plan.weeks);
+    assert.deepEqual([weeks[0].week, weeks[0].phase, weeks[0].startDate], [1, 'Foundations', '2026-12-29']);
+    assert.equal(weeks.at(-1).endDate, '2027-06-30');
+    assert.equal(weeks[0].tasks.length, plan.phases[0].focus.length);
+    assert.equal(new Set(weeks[0].tasks).size, weeks[0].tasks.length);
+    assert.notDeepEqual(weeks[0].tasks, weeks[1].tasks, 'tasks rotate from week to week');
+});
+
+test('the chosen field changes the subject, skill and project tasks but not the common ones', () => {
+    const plan = tools.planPlacement({ targetDate: '2027-06-30', today: '2026-12-29', hoursPerWeek: 10 });
+    const general = tools.weeklyTasks(plan);
+    const software = tools.weeklyTasks(plan, 'software');
+    const skill = (weeks) => weeks.find((w) => w.phase === 'Projects and practice').tasks.join(' ');
+    assert.match(skill(software), /array|string|GitHub/i);
+    assert.doesNotMatch(skill(general), /array|GitHub/i);
+    assert.equal(software[0].tasks[0], general[0].tasks[0], 'aptitude is common to every field');
+    assert.deepEqual(tools.weeklyTasks(plan, 'nonsense'), general);
+    Object.keys(tools.FIELDS).forEach((field) => {
+        assert.notDeepEqual(tools.weeklyTasks(plan, field), general, field);
+    });
+});
+
+test('changing only the hours keeps the start date and ticks; a new date or field starts again', () => {
+    const saved = { targetDate: '2027-06-30', hoursPerWeek: 10, field: 'software', start: '2026-12-29', done: ['1-0'] };
+    const input = { targetDate: '2027-06-30', hoursPerWeek: 20, field: 'software' };
+    assert.deepEqual(tools.nextPlanner(saved, input, '2027-02-01'), { ...saved, hoursPerWeek: 20 });
+    assert.deepEqual(tools.nextPlanner(saved, { ...input, field: 'data' }, '2027-02-01'), { ...input, field: 'data', start: '2027-02-01', done: [] });
+    assert.equal(tools.nextPlanner(saved, { ...input, targetDate: '2027-07-30' }, '2027-02-01').start, '2027-02-01');
+    assert.deepEqual(tools.nextPlanner(null, input, '2027-02-01'), { ...input, start: '2027-02-01', done: [] });
+});
+
+test('a saved plan is restored only when it is complete and readable', () => {
+    const saved = { targetDate: '2027-06-30', hoursPerWeek: 10, field: '', start: '2026-12-29', done: ['1-0'] };
+    assert.deepEqual(tools.readPlanner(JSON.stringify(saved)), saved);
+    assert.equal(tools.readPlanner(null), null);
+    assert.equal(tools.readPlanner('{broken'), null);
+    assert.equal(tools.readPlanner('"text"'), null);
+    assert.equal(tools.readPlanner(JSON.stringify({ ...saved, start: 'soon' })), null);
+    assert.equal(tools.readPlanner(JSON.stringify({ ...saved, hoursPerWeek: 900 })), null);
+    assert.deepEqual(tools.readPlanner(JSON.stringify({ ...saved, done: 'all' })).done, []);
+});
+
+test('calendar entries cover the current and later weeks, never a past date', () => {
+    const plan = tools.planPlacement({ targetDate: '2027-02-28', today: '2026-12-29', hoursPerWeek: 10 });
+    const weeks = tools.weeklyTasks(plan);
+    const events = tools.planEvents(weeks, '2027-01-07');
+    assert.equal(events.length, weeks.length - 1);
+    assert.equal(events[0].date, '2027-01-07', 'the week already under way is dated today');
+    assert.match(events[0].title, /week 2/i);
+    assert.equal(events[0].description, weeks[1].tasks.join('\n'));
+    assert.equal(events[1].date, weeks[2].startDate);
+});
+
+test('a ticked weekly task is saved on the device and shown again on the next visit', () => {
+    const element = () => ({
+        children: [], listeners: {}, dataset: {}, style: {}, value: '', hidden: false,
+        appendChild(child) { this.children.push(child); return child; },
+        removeChild(child) { this.children.splice(this.children.indexOf(child), 1); return child; },
+        get firstChild() { return this.children[0] || null; },
+        setAttribute() {}, focus() {}, scrollIntoView() {},
+        addEventListener(type, fn) { this.listeners[type] = fn; },
+    });
+    const store = {};
+    const open = () => {
+        const form = Object.assign(element(), { elements: { target: element(), hours: element(), field: element() }, reset() {} });
+        form.elements.hours.value = '10';
+        const nodes = { form, '[data-result]': Object.assign(element(), { hidden: true }) };
+        const root = Object.assign(element(), { dataset: { tool: 'planner' }, querySelector: (selector) => (nodes[selector] ||= element()) });
+        tools.initUi({
+            body: element(),
+            createElement: element,
+            querySelector: () => ({ dataset: { toolPage: 'placement-planner' } }),
+            querySelectorAll: () => [root],
+            addEventListener() {},
+            dispatchEvent() {},
+        }, {
+            CustomEvent: class {},
+            localStorage: { getItem: (key) => store[key] ?? null, setItem: (key, value) => { store[key] = value; } },
+        });
+        return { form, nodes, firstTask: () => nodes['[data-out="tasks"]'].children[0].children[0] };
+    };
+
+    const first = open();
+    assert.equal(first.nodes['[data-result]'].hidden, true, 'nothing is shown before a plan exists');
+    first.form.elements.target.value = new Date(Date.now() + 100 * 864e5).toISOString().slice(0, 10);
+    first.form.listeners.submit({ preventDefault() {} });
+    const box = first.firstTask();
+    assert.equal(box.checked, false);
+    box.checked = true;
+    box.listeners.change();
+
+    const again = open();
+    assert.equal(again.nodes['[data-result]'].hidden, false);
+    assert.equal(again.form.elements.hours.value, 10);
+    assert.equal(again.firstTask().checked, true);
+    assert.match(again.nodes['[data-out="progress"]'].textContent, /^1 of \d+ tasks done/);
+});
+
+test('the About draft is written only from the student\'s own facts', () => {
+    const full = tools.buildAbout({ status: 'B.Tech CSE student', role: 'frontend developer', skills: 'React, JavaScript, CSS', work: 'built a library booking app', proof: 'Solved 200 coding problems' });
+    assert.equal(full, [
+        'B.Tech CSE student. I am aiming for frontend developer roles. My main skills are React, JavaScript and CSS.',
+        'Built a library booking app. Solved 200 coding problems.',
+        'If you are hiring or can share advice about frontend developer roles, I would be glad to connect.',
+    ].join('\n\n'));
+
+    assert.equal(tools.buildAbout({ role: 'data analyst', skills: 'SQL' }), [
+        'I am aiming for data analyst roles. My main skill is SQL.',
+        'If you are hiring or can share advice about data analyst roles, I would be glad to connect.',
+    ].join('\n\n'));
+
+    assert.equal(tools.buildAbout({ role: '', skills: 'SQL' }), '');
+});
+
+test('skill ideas follow the role and leave out skills already listed', () => {
+    const frontend = tools.skillIdeas('frontend developer', 'React, git');
+    assert.ok(frontend.includes('JavaScript'));
+    assert.ok(!frontend.includes('React') && !frontend.includes('Git'), 'listed skills are not suggested again');
+    assert.ok(tools.skillIdeas('Mechanical design engineer', '').includes('AutoCAD'), 'the branch wins over the word design');
+    assert.ok(tools.skillIdeas('Financial analyst', '').includes('Tally'), 'finance wins over the word analyst');
+    assert.ok(tools.skillIdeas('data analyst', '').includes('SQL'));
+    assert.deepEqual(tools.skillIdeas('astronaut', ''), []);
+});
+
+test('the LinkedIn AI prompt carries the student\'s facts and forbids inventing more', () => {
+    const prompt = tools.profilePrompt({ status: 'BBA student', role: 'marketing intern', skills: 'Canva, SEO', work: 'ran the college fest page', proof: '' });
+    for (const fact of ['marketing intern', 'BBA student', 'Canva, SEO', 'ran the college fest page']) assert.ok(prompt.includes(fact), fact);
+    assert.match(prompt, /use only these facts/i);
+    assert.match(prompt, /do not invent/i);
+    assert.ok(!prompt.includes('Proof'), 'empty fields are left out');
+});
+
+test('submitting the headline form also shows an About draft, skill ideas and an AI prompt', () => {
+    const element = () => ({
+        children: [], listeners: {}, dataset: {}, style: {}, value: '', hidden: false,
+        appendChild(child) { this.children.push(child); return child; },
+        removeChild(child) { this.children.splice(this.children.indexOf(child), 1); return child; },
+        get firstChild() { return this.children[0] || null; },
+        setAttribute() {}, focus() {}, scrollIntoView() {},
+        addEventListener(type, fn) { this.listeners[type] = fn; },
+    });
+    const form = Object.assign(element(), { elements: {}, values: { role: 'data analyst', skills: 'SQL', work: '', proof: '', status: '' } });
+    const nodes = { form, '[data-result]': Object.assign(element(), { hidden: true }) };
+    const root = Object.assign(element(), { dataset: { tool: 'headline' }, querySelector: (selector) => (nodes[selector] ||= element()) });
+    const realFormData = global.FormData;
+    global.FormData = class { constructor(source) { return Object.entries(source.values); } };
+    try {
+        tools.initUi({
+            body: element(),
+            createElement: element,
+            querySelector: () => ({ dataset: { toolPage: 'linkedin-headline-generator' } }),
+            querySelectorAll: () => [root],
+            addEventListener() {},
+            dispatchEvent() {},
+        }, { CustomEvent: class {} });
+        form.listeners.submit({ preventDefault() {} });
+        assert.match(nodes['[data-out="about"]'].textContent, /^I am aiming for data analyst roles/);
+        assert.match(nodes['[data-out="about-tip"]'].textContent, /project|task/i);
+        assert.ok(nodes['[data-out="skills"]'].children.some((item) => item.textContent === 'Excel'));
+        assert.equal(nodes['[data-skills]'].hidden, false);
+        assert.match(nodes['[data-out="prompt"]'].value, /data analyst/);
+
+        form.values = { role: 'astronaut', skills: 'SQL', work: 'built a rover', proof: '', status: '' };
+        form.listeners.submit({ preventDefault() {} });
+        assert.equal(nodes['[data-skills]'].hidden, true);
+        assert.equal(nodes['[data-out="about-tip"]'].textContent, '');
+    } finally {
+        global.FormData = realFormData;
+    }
+});
+
 const fs = require('node:fs');
 const ROOT = path.join(__dirname, '../..');
 const ORIGIN = 'https://debugyourcareer.in';
 const TOOL_SLUGS = [
     'tell-me-about-yourself-builder', 'resume-checklist', 'placement-planner', 'interview-rejection-quiz',
     'linkedin-headline-generator', 'job-application-tracker', 'interview-prep-workbook', 'fresher-resume-template', 'resume-builder',
+    'interview-practice',
 ];
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const decodeEntities = (text) => text.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');

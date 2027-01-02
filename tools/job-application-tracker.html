@@ -17,14 +17,14 @@
     <meta property="og:image" content="https://debugyourcareer.in/assets/og-tools.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="DebugYourCareer free career tools for freshers: resume builder, checklist and interview prep">
+    <meta property="og:image:alt" content="DebugYourCareer free career tools for freshers: resume builder, checker and interview prep">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" sizes="96x96" href="/assets/dyc-logo-96.png">
     <link rel="stylesheet" href="/styles.min.css?v=123">
     <meta name="theme-color" content="#ecebe7">
     <link rel="stylesheet" href="/theme.min.css?v=123">
     <link rel="stylesheet" href="/blog/blog.min.css?v=7">
-    <link rel="stylesheet" href="/tools/tools.min.css?v=4">
+    <link rel="stylesheet" href="/tools/tools.min.css?v=6">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Caveat:wght@500&display=swap"></noscript>
     <script type="application/ld+json">
@@ -36,7 +36,7 @@
       "description": "Free job application tracker. Log applications and follow-up dates in your browser, then export to CSV or Google Sheets. Your list stays on your device.",
       "inLanguage": "en-IN",
       "isAccessibleForFree": true,
-      "dateModified": "2026-12-29",
+      "dateModified": "2027-01-02",
       "isPartOf": {
         "@id": "https://debugyourcareer.in/#website"
       },
@@ -51,8 +51,9 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQDPKWBBW0"></script>
     <script src="/analytics.js?v=1" defer></script>
     <script src="/motion.min.js?v=123" defer></script>
-    <script src="/tools/tools.min.js?v=3" defer></script>
-    <script src="/tools/lead.min.js?v=2" defer></script>
+    <script src="/tools/tools.min.js?v=5" defer></script>
+    <script src="/tools/lead.min.js?v=4" defer></script>
+    <script src="/tools/next-step.min.js?v=3" defer></script>
 </head>
 <body>
     <nav class="navbar no-print" aria-label="Main navigation"><div class="nav-container">
@@ -65,7 +66,7 @@
             <header class="page-head">
                 <span class="hand page-note">free tool ✎</span>
                 <h1 class="blog-title">Job Application Tracker for Freshers</h1>
-                <p class="blog-meta">By Jai Rajput · Free tool · No sign-up · Updated 29 December 2026</p>
+                <p class="blog-meta">By Jai Rajput · Free tool · No sign-up · Updated 2 January 2027</p>
                 <p class="blog-lead">Keep every application, referral and follow-up date in one place. Your list is saved in this browser only, and you can export it to a spreadsheet at any time. Company names, roles and notes are never sent to us; an optional form can share only how many applications you have at each status.</p>
                 <div class="page-art no-print" data-cols="4" data-rows="1" aria-hidden="true"></div>
             </header>
@@ -80,13 +81,14 @@
                     <div class="tool-field"><label for="tr-applied">Date applied <span class="tool-optional">(optional)</span></label><input id="tr-applied" name="applied" type="date"></div>
                     <div class="tool-field"><label for="tr-followup">Follow up on <span class="tool-optional">(optional)</span></label><input id="tr-followup" name="followUp" type="date"></div>
                     <div class="tool-field tool-field--wide"><label for="tr-notes">Notes <span class="tool-optional">(optional)</span></label><input id="tr-notes" name="notes" type="text" maxlength="200" placeholder="Referred by a senior; round 1 on Friday"></div>
-                    <div class="tool-actions"><button class="tool-btn" type="submit">Add to my tracker</button></div>
+                    <div class="tool-actions"><button class="tool-btn" type="submit">Add to my tracker</button><button class="tool-btn tool-btn--ghost" type="button" data-cancel hidden>Cancel edit</button></div>
                 </form>
                 <p class="tool-error" data-error role="alert" hidden></p>
                 <div class="tool-result" data-due hidden role="status" aria-live="polite"><h3>Follow-ups due</h3><ul data-out="due"></ul></div>
+                <div class="tool-result" data-hint hidden><h3>What your list shows</h3><p data-out="hint"></p></div>
                 <h2>Your applications</h2>
                 <div class="tool-table-wrap"><table class="tool-table"><thead><tr><th scope="col">Company</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Applied</th><th scope="col">Follow up</th><th scope="col">Notes</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody data-out="rows"><tr data-empty><td colspan="7">No applications yet. Add your first one above.</td></tr></tbody></table></div>
-                <div class="tool-actions"><button class="tool-btn" type="button" data-export>Export as CSV</button><label class="tool-btn tool-btn--ghost tool-file">Import CSV<input type="file" accept=".csv,text/csv" data-import hidden></label><button class="tool-btn tool-btn--ghost" type="button" data-clear>Clear all</button></div>
+                <div class="tool-actions"><button class="tool-btn" type="button" data-export>Export as CSV</button><button class="tool-btn tool-btn--ghost" type="button" data-calendar>Add follow-ups to calendar</button><label class="tool-btn tool-btn--ghost tool-file">Import CSV<input type="file" accept=".csv,text/csv" data-import hidden></label><button class="tool-btn tool-btn--ghost" type="button" data-clear>Clear all</button></div>
                 <p class="tool-meta">Saved in this browser only. Clearing your browser data deletes the list, so export a copy now and then.</p>
             </section>
 
@@ -99,9 +101,9 @@
             <h2>How to use a tracker in your job search</h2>
             <ol>
                 <li><strong>Log it the moment you apply.</strong> Write the company, the role, the date and the link, so you can re-read the job post before an interview.</li>
-                <li><strong>Pick a follow-up date.</strong> Many applicants follow up politely after about a week. Choose a date that matches the employer's stated timeline.</li>
-                <li><strong>Update the status weekly.</strong> Set one time each week, such as Sunday evening, to update statuses and send your follow-ups.</li>
-                <li><strong>Look for patterns.</strong> After 15 to 20 applications, check which roles or sources got replies. That tells you where to spend your time.</li>
+                <li><strong>Pick a follow-up date.</strong> Many applicants follow up politely after one to two weeks. Choose a date that matches the employer's stated timeline, then use “Add follow-ups to calendar” to get a reminder in Google Calendar, Outlook or your phone.</li>
+                <li><strong>Update the status weekly.</strong> Set one time each week, such as Sunday evening, to update statuses and send your follow-ups. “Copy follow-up” gives you a short email draft to edit and send.</li>
+                <li><strong>Look for patterns.</strong> Once you have 10 sent applications, the tracker tells you how many reached an interview or offer. Check which roles or sources got replies and spend your time there.</li>
             </ol>
             <h2>Why track at all?</h2>
             <p>Freshers often apply widely and then forget which version of the resume went where. A tracker also helps you prepare: you can re-read the exact job post before an interview, and you can see when a referral or follow-up is overdue.</p>
@@ -129,7 +131,7 @@
                 <li><a href="/blog/ats-resume-for-freshers">ATS resume for freshers</a></li>
                 <li><a href="/blog/why-you-keep-getting-rejected-in-interviews">Why you keep getting rejected in interviews</a></li>
                 <li><a href="/tools/tell-me-about-yourself-builder">Tell me about yourself builder</a></li>
-                <li><a href="/tools/resume-checklist">Fresher resume checklist</a></li>
+                <li><a href="/tools/resume-checklist">Free resume checker</a></li>
             </ul></div>
             </div>
         </article>

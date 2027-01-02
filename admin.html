@@ -434,7 +434,7 @@
         const UNPAID = new Set(['new', 'tool_lead', 'checkout_started', 'checkout_abandoned', 'payment_failed', 'free_call', 'free_booked']);
         const TOOL_NAMES = {
             'resume-builder': 'Resume builder',
-            'resume-checklist': 'Resume checklist',
+            'resume-checklist': 'Resume checker',
             'tell-me-about-yourself-builder': 'Tell-me-about-yourself builder',
             'placement-planner': 'Placement planner',
             'interview-rejection-quiz': 'Interview rejection quiz',
@@ -442,6 +442,7 @@
             'job-application-tracker': 'Job application tracker',
             'interview-prep-workbook': 'Interview prep workbook',
             'fresher-resume-template': 'Fresher resume template',
+            'interview-practice': 'Interview practice',
         };
         const toolList = (l) => (l.toolLead?.tools || []).map((slug) => TOOL_NAMES[slug] || slug);
         const toolNames = (l) => toolList(l).join(', ');
