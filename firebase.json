@@ -36,6 +36,32 @@
       "**/*-full.jpg",
       "design/**"
     ],
+    "redirects": [
+      { "source": "/free", "destination": "/tools/?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/resume", "destination": "/tools/resume-checklist?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/template", "destination": "/tools/fresher-resume-template?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/builder", "destination": "/tools/resume-builder?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/summary", "destination": "/blog/career-objective-for-freshers?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/ats", "destination": "/blog/ats-resume-for-freshers?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/skills", "destination": "/blog/ai-skills-for-freshers?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/interview", "destination": "/tools/interview-prep-workbook?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/hire", "destination": "/blog/why-should-we-hire-you-answer-for-freshers?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/hr", "destination": "/blog/common-hr-interview-questions-for-freshers?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/tmay", "destination": "/tools/tell-me-about-yourself-builder?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/intro", "destination": "/blog/tell-me-about-yourself-answer-for-freshers?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/quiz", "destination": "/tools/interview-rejection-quiz?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/rejected", "destination": "/blog/why-you-keep-getting-rejected-in-interviews?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/plan", "destination": "/tools/placement-planner?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/roadmap", "destination": "/blog/campus-placement-preparation-roadmap?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/offcampus", "destination": "/blog/off-campus-job-search-for-freshers?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/tracker", "destination": "/tools/job-application-tracker?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/headline", "destination": "/tools/linkedin-headline-generator?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/linkedin", "destination": "/blog/linkedin-profile-tips-for-freshers?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content", "type": 302 },
+      { "source": "/book", "destination": "/?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content&utm_content=dm_call#plans", "type": 302 },
+      { "source": "/book/resume", "destination": "/?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content&utm_content=dm_resume#plans", "type": 302 },
+      { "source": "/book/plan", "destination": "/?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content&utm_content=dm_plan#plans", "type": 302 },
+      { "source": "/book/interview", "destination": "/?utm_source=instagram&utm_medium=organic&utm_campaign=jan27_content&utm_content=dm_interview#plans", "type": 302 }
+    ],
     "rewrites": [
       {
         "source": "/api/**",
