@@ -46,6 +46,7 @@ const CONFIG = {
         attribution: 'dyc.attribution',
     },
     attributionTtlMs: 30 * 24 * 60 * 60 * 1000,
+    sentMaterialsTtlMs: 14 * 24 * 60 * 60 * 1000,
     scriptWaitRetries: 50,
     scriptWaitDelayMs: 200,
     razorpayScript: 'https://checkout.razorpay.com/v1/checkout.js',
@@ -89,19 +90,21 @@ async function loadCatalog() {
         const catalog = await response.json();
         if (!Array.isArray(catalog.plans) || typeof catalog.checkoutEnabled !== 'boolean') throw new Error('Invalid plan catalog.');
         for (const id of Object.keys(PLANS)) delete PLANS[id];
-        for (const plan of catalog.plans) {
+        // Free plans are booked on /free-call, never beside the paid plans.
+        const plans = catalog.plans.filter((plan) => plan.price > 0);
+        for (const plan of plans) {
             Object.defineProperty(PLANS, plan.id, { value: plan, configurable: true, enumerable: true, writable: true });
         }
         Catalog.ready = true;
         Catalog.checkoutEnabled = catalog.checkoutEnabled;
         Catalog.buttonLabels = { ...DEFAULT_BUTTON_LABELS, ...catalog.buttonLabels };
-        grid.innerHTML = planCards(catalog.plans, catalog.checkoutEnabled, Catalog.buttonLabels.plan);
+        grid.innerHTML = planCards(plans, catalog.checkoutEnabled, Catalog.buttonLabels.plan);
         grid.hidden = false;
         const announcement = document.getElementById('catalogAnnouncement');
         announcement.textContent = catalog.announcement;
         announcement.hidden = !catalog.announcement;
         message.textContent = !catalog.checkoutEnabled ? 'New checkouts are paused. Please contact us for help.'
-            : !catalog.plans.length ? 'No plans are available right now. Please contact us.' : '';
+            : !plans.length ? 'No plans are available right now. Please contact us.' : '';
         retry.hidden = true;
         document.querySelectorAll('.book-cta').forEach((button) => {
             button.hidden = !Object.hasOwn(PLANS, button.dataset.planId);
@@ -402,6 +405,10 @@ async function api(path, body) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
     });
+    return readReply(res);
+}
+
+async function readReply(res) {
     let json = {};
     try {
         json = await res.json();
@@ -538,6 +545,13 @@ const LeadFunnel = {
 
         this.els.retry?.addEventListener('click', () => this.openCheckout());
         this.els.edit?.addEventListener('click', () => this.showView('form'));
+
+        for (const [id, send] of [['resume-upload', () => this.sendResume()], ['profile-links', () => this.sendLinks()]]) {
+            document.getElementById(id)?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                send();
+            });
+        }
 
         window.addEventListener('pagehide', () => {
             this.bookingPageHidden = true;
@@ -861,6 +875,7 @@ const LeadFunnel = {
                 prefill: res.prefill || lead.prefill,
                 review: !!res.review,
                 reviewReason: res.reviewReason || '',
+                ...(res.materials ? { materials: res.materials } : {}),
                 savedAt: Date.now(),
             };
             const pending = storeGet(CONFIG.storage.booking);
@@ -875,6 +890,10 @@ const LeadFunnel = {
             this.paying = false;
             this.close();
             this.bookingViewDismissed = false;
+            if (res.materials && !res.booked) {
+                this.showMaterials(booking);
+                return;
+            }
             this.showBooking(booking, {
                 autoNavigate: !res.booked && !res.review, booked: !!res.booked,
                 review: !!res.review, reviewReason: res.reviewReason,
@@ -927,6 +946,7 @@ const LeadFunnel = {
 
     showBooking(booking, { autoNavigate = false, booked = false, checking = false, review = false, reviewReason = '', background = false, trackView = !background } = {}) {
         this.bookingViewPaymentId = booking.paymentId;
+        this.showMaterialsForm(null);
         const section = document.getElementById('booking-success');
         const planCopy = document.getElementById('booking-plan-copy');
         const directLink = document.getElementById('calendly-direct-link');
@@ -987,6 +1007,127 @@ const LeadFunnel = {
         if (trackView) gaEvent('booking_view', { plan_id: booking.plan.id });
     },
 
+    // ----- step 4 for written reviews: send the resume or profile links ----------
+
+    /** Reveals the form for `kind`, or hides both when it is null. */
+    showMaterialsForm(kind) {
+        document.getElementById('resume-upload').hidden = kind !== 'resume';
+        document.getElementById('profile-links').hidden = kind !== 'links';
+    },
+
+    showMaterials(booking, { scroll = true } = {}) {
+        const { kind, state, fileName, links } = booking.materials;
+        const text = (id, value) => { document.getElementById(id).textContent = value; };
+        const received = state === 'received';
+        const thing = kind === 'resume' ? 'resume' : 'profile links';
+        this.bookingViewPaymentId = booking.paymentId;
+        this.materialsBooking = booking;
+
+        text('booking-status-label', received ? 'Received' : 'Payment confirmed');
+        text('booking-status-title', received ? `We have your ${thing}.` : `You're paid. Now send your ${thing}.`);
+        text('booking-plan-copy', `Your ${booking.plan.name} (₹${booking.plan.price}) payment is confirmed. You do not need to pay again.`);
+        let url = '';
+        if (received && booking.bookingUrl) {
+            try {
+                url = buildCalendlyUrl(booking);
+            } catch {
+                console.warn('Feedback call link is invalid; contact support');
+            }
+        }
+        text('booking-next-copy', url ? 'Now book your 15-minute feedback call. Pick a time at least two days from now, so Jai can review it first.'
+            : received ? 'Jai will review it, then message you on WhatsApp to set up your 15-minute feedback call.'
+                : 'After you send it, you can book a 15-minute call with Jai to go through the feedback.');
+        text('resume-upload-submit', received ? 'Replace my resume' : 'Send my resume');
+        text('profile-links-submit', received ? 'Update my links' : 'Send my links');
+        for (const id of ['resume-upload-submit', 'profile-links-submit']) {
+            document.getElementById(id).className = `plan-btn plan-btn--${received ? 'secondary' : 'primary'} lead-form__submit`;
+        }
+
+        const note = document.getElementById('calendly-setup-note');
+        const sent = fileName || Object.values(links || {}).join(', ');
+        note.textContent = received && sent ? `Received: ${sent}` : '';
+        note.hidden = !note.textContent;
+        const callLink = document.getElementById('calendly-direct-link');
+        callLink.href = url;
+        callLink.hidden = !url;
+        callLink.textContent = 'Book my feedback call';
+        this.showMaterialsForm(state === 'erased' ? null : kind);
+
+        const section = document.getElementById('booking-success');
+        section.hidden = false;
+        document.body.classList.add('payment-success-active');
+        if (scroll) requestAnimationFrame(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        gaEvent('materials_view', { plan_id: booking.plan.id, state });
+    },
+
+    async sendMaterials(prefix, send) {
+        const pending = storeGet(CONFIG.storage.booking);
+        const booking = this.materialsBooking || pending;
+        const button = document.getElementById(`${prefix}-submit`);
+        const error = document.getElementById(`${prefix}-error`);
+        const label = button.textContent;
+        error.hidden = true;
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        try {
+            const { materials, bookingUrl, prefill, booked } = await send(booking);
+            const sent = { ...booking, materials, bookingUrl, prefill: prefill || booking.prefill, savedAt: Date.now() };
+            // Another purchase may have been saved from a different tab.
+            if (!pending || pending.paymentId === sent.paymentId) storeSet(CONFIG.storage.booking, sent);
+            if (booked) {
+                this.showBooking(sent, { booked: true });
+                this.rememberConfirmedBooking(sent);
+            } else {
+                this.showMaterials(sent);
+            }
+            gaEvent('materials_sent', { plan_id: sent.plan.id, kind: materials.kind });
+        } catch (err) {
+            button.textContent = label;
+            error.textContent = err.status ? err.message
+                : 'Could not send it. Check your connection and try again, or send it to us on WhatsApp.';
+            error.hidden = false;
+            gaEvent('materials_failed', { status: err.status || 0 });
+        } finally {
+            button.disabled = false;
+        }
+    },
+
+    sendResume() {
+        return this.sendMaterials('resume-upload', async ({ leadId, paymentId }) => {
+            const [file] = document.getElementById('resume-file').files;
+            if (!file) throw Object.assign(new Error('Please choose your resume file.'), { status: 400 });
+            if (file.size > 4 * 1024 * 1024) throw Object.assign(new Error('This file is larger than 4 MB. Please send a smaller PDF.'), { status: 400 });
+            return readReply(await fetch(`${CONFIG.apiBase}/materials/resume`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/octet-stream',
+                    'X-Lead-Id': leadId, 'X-Payment-Id': paymentId, 'X-File-Name': encodeURIComponent(file.name),
+                },
+                body: file,
+            }));
+        });
+    },
+
+    sendLinks() {
+        const fields = ['linkedin', 'naukri', 'other'];
+        const showErrors = (errors) => fields.forEach((key) => {
+            document.getElementById(`link-${key}-error`).textContent = errors[key] || '';
+        });
+        showErrors({});
+        return this.sendMaterials('profile-links', async ({ leadId, paymentId }) => {
+            const links = Object.fromEntries(fields.map((key) => [key, document.getElementById(`link-${key}`).value]));
+            try {
+                return await api('/materials/links', { leadId, paymentId, links });
+            } catch (err) {
+                if (err.fields) {
+                    showErrors(err.fields);
+                    err.message = 'Please fix the link marked above.';
+                }
+                throw err;
+            }
+        });
+    },
+
     async resumePendingBooking({ background = false } = {}) {
         clearTimeout(this.bookingPollTimer);
         if (this.bookingViewDismissed || this.bookingPageHidden) return;
@@ -1008,13 +1149,30 @@ const LeadFunnel = {
             }
             return;
         }
+        if (pending.materials) {
+            // A phone's file picker hides the tab; redrawing then would lose the chosen file.
+            if (background && this.bookingViewPaymentId === pending.paymentId) return;
+            if (pending.materials.state !== 'waiting' && Date.now() - pending.savedAt > CONFIG.sentMaterialsTtlMs) {
+                storeRemove(CONFIG.storage.booking);
+                return;
+            }
+        }
         if (this.bookingCheckPaymentId === pending.paymentId) return;
         this.bookingCheckPaymentId = pending.paymentId;
         const viewVersion = this.bookingViewVersion;
-        if (!background) this.showBooking(pending, { checking: true });
+        if (!background && !pending.materials) this.showBooking(pending, { checking: true });
         try {
             const res = await api('/booking-link', { leadId: pending.leadId, paymentId: pending.paymentId });
             if (viewVersion !== this.bookingViewVersion || storeGet(CONFIG.storage.booking)?.paymentId !== pending.paymentId) return;
+            if (res.materials && !res.booked && !res.review) {
+                const booking = {
+                    ...pending, plan: res.plan || pending.plan, materials: res.materials,
+                    bookingUrl: res.bookingUrl, prefill: res.prefill || pending.prefill,
+                };
+                storeSet(CONFIG.storage.booking, booking);
+                this.showMaterials(booking, { scroll: !background });
+                return;
+            }
             if (res.booked) {
                 this.showBooking(pending, { booked: true, background, trackView: false });
                 this.rememberConfirmedBooking(pending);
@@ -1034,6 +1192,10 @@ const LeadFunnel = {
             }
         } catch (err) {
             if (viewVersion !== this.bookingViewVersion || storeGet(CONFIG.storage.booking)?.paymentId !== pending.paymentId) return;
+            if (pending.materials) {
+                this.showMaterials(pending, { scroll: !background });
+                return;
+            }
             this.showBooking(pending, { review: !!pending.review, reviewReason: pending.reviewReason, background, trackView: false });
             const note = document.getElementById('calendly-setup-note');
             if (note) note.textContent = pending.review

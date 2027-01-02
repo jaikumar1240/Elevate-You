@@ -9,14 +9,14 @@ const DETAILS = {
         features: ['15-min 1:1 call (video or phone)', 'Identify your exact blocker', 'One actionable fix to start today', 'Session notes sent after the call'],
     },
     resume: {
-        description: 'Send your resume. Get a detailed Loom video walking through structure, clarity and positioning.',
+        description: 'Send your resume. I review it, then explain the specific issues and how to fix them on a 15-minute call.',
         period: '/ review', badge: '',
-        features: ['Async - no call needed', 'Detailed Loom video feedback', 'Fix structure, clarity & impact', 'Delivered within 24 hours'],
+        features: ['Upload your resume after paying', 'Specific issues in structure, clarity & impact', '15-minute 1:1 feedback call', 'How to fix each issue'],
     },
     social: {
-        description: 'Send your LinkedIn and Naukri profile links. Get specific feedback to improve your visibility to recruiters.',
+        description: 'Send your LinkedIn and Naukri profile links. I review them, then explain what to fix on a 15-minute call.',
         period: '/ review', badge: '',
-        features: ['Async - no call needed', 'LinkedIn + Naukri profile audit', 'Tips to improve recruiter reach', 'Delivered within 24 hours'],
+        features: ['Send your links after paying', 'LinkedIn + Naukri profile audit', 'Tips to improve recruiter reach', '15-minute 1:1 feedback call'],
     },
     mock: {
         description: 'A 45-minute simulated interview for your target role, with feedback on your answers, confidence and body language.',
@@ -80,9 +80,9 @@ function validateCatalog(input) {
             || !plan.features.every((feature) => text(feature, 160, true))) {
             return `Check the name, description, period, badge and 1-10 features for ${plan.id}.`;
         }
-        if (typeof plan.price !== 'number' || !Number.isFinite(plan.price) || plan.price < 1 || plan.price > 1000000
+        if (typeof plan.price !== 'number' || !Number.isFinite(plan.price) || (plan.price < 1 && plan.price !== 0) || plan.price > 1000000
             || Math.abs(plan.price * 100 - Math.round(plan.price * 100)) > 0.000001) {
-            return `Price for ${plan.id} must be between INR 1 and 1,000,000 with at most two decimal places.`;
+            return `Price for ${plan.id} must be 0 (free) or between INR 1 and 1,000,000, with at most two decimal places.`;
         }
     }
     return '';

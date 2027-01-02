@@ -34,7 +34,7 @@
                             <span>Show on website<small>Untick to archive it. People who already bought it are not affected.</small></span></label>
                         <div class="fields">
                             <label class="field">Name <input name="name" value="${escape(plan.name)}" required maxlength="80"></label>
-                            <label class="field">Price in rupees <input name="price" type="number" value="${plan.price}" required min="1" max="1000000" step="0.01"></label>
+                            <label class="field">Price in rupees <input name="price" type="number" value="${plan.price}" required min="0" max="1000000" step="0.01"></label>
                         </div>
                         <label class="field">Short description <textarea name="description" rows="2" required maxlength="600">${escape(plan.description)}</textarea></label>
                         <label class="field">What's included (one per line, up to 10)

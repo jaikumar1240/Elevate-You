@@ -573,6 +573,13 @@ body.payment-success-active .booking-success { display: block; }
     color: var(--brand-700);
 }
 .booking-success__footer { margin-top: 20px; text-align: center; }
+.booking-success__note { overflow-wrap: anywhere; }
+.materials-form { max-width: 480px; margin: 20px auto 0; }
+.materials-form .lead-field label { display: block; font-size: 14px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+.materials-form .lead-field small:not(.lead-field__error) { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+.materials-form input[type="file"] { min-height: 52px; padding: 10px; font-size: 15px; cursor: pointer; }
+.materials-form input[type="file"]::file-selector-button { margin-right: 12px; padding: 8px 14px; border: 0; border-radius: var(--r-sm); background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.materials-form__privacy { margin-top: 12px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .booking-success__button { display: inline-block; width: auto; padding-left: 32px; padding-right: 32px; }
 
 /* -------------------------------------------------------------
@@ -977,3 +984,11 @@ body.lead-modal-open { overflow: hidden; }
 .footer-links { font-size: 0.88rem; color: rgba(255,255,255,0.7); }
 .footer-links a { color: rgba(255,255,255,0.85); text-decoration: none; }
 .footer-links a:hover { text-decoration: underline; }
+
+/* Free call page */
+.free-call__form { max-width: 520px; margin: 28px 0 40px; padding: 22px; border: 1px solid var(--line); border-radius: var(--r-lg, 18px); background: var(--surface); }
+.free-call__form[hidden], .free-call__notice[hidden], #free-call-loading[hidden] { display: none; }
+#free-call-form h2 { margin-top: 0; }
+#free-call-form .lead-form__consent { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.free-call__form .lead-field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.free-call__notice { padding: 16px; border-radius: var(--r-sm); background: var(--brand-50); }

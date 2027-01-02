@@ -35,6 +35,7 @@ const getConfig = () => ({
     adminEmail: params.ADMIN_EMAIL.value(),
     calendlyToken: secretValue(secrets.CALENDLY_TOKEN),
     calendlyUrl: params.CALENDLY_URL.value(),
+    calendlyFreeUrl: params.CALENDLY_FREE_URL.value(),
     siteUrl: params.SITE_URL.value(),
 });
 
@@ -79,6 +80,7 @@ exports.bookingSync = onSchedule(
         const cfg = {
             calendlySyncToken: secretValue(bookingSecrets.CALENDLY_SYNC_TOKEN),
             calendlyUrl: params.CALENDLY_URL.value(),
+            calendlyFreeUrl: params.CALENDLY_FREE_URL.value(),
             ga4ApiSecret: secretValue(bookingSecrets.GA4_API_SECRET),
             ga4MeasurementId: params.GA4_MEASUREMENT_ID.value(),
             ga4BookingDebug: params.GA4_BOOKING_DEBUG.value() === 'true',

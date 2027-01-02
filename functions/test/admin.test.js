@@ -627,3 +627,68 @@ test('CRM opens the person from an email link, in the list they belong to, and t
     assert.equal(calls.opened, '');
     assert.match(calls.toast, /could not find/i);
 });
+
+test('CRM tells the admin where a free call lead stands and never treats it as a payment', () => {
+    const context = loadCrm();
+    const run = (code) => vm.runInContext(code, context);
+    const waiting = "{ id: 'f', name: 'Asha', status: 'free_call', planName: 'Free Intro Call', price: 0, crmStatus: 'new', createdAt: new Date() }";
+    const booked = "{ id: 'g', name: 'Ravi', status: 'free_booked', planName: 'Free Intro Call', price: 0, crmStatus: 'new', createdAt: new Date() }";
+    assert.match(run(`stageBadge(${waiting})`), /Free call · no time yet/);
+    assert.match(run(`nextStep(${waiting})`), /free call but have not picked a time/i);
+    assert.doesNotMatch(run(`waText(${waiting})`), /payment/i);
+    assert.match(run(`stageBadge(${booked})`), /Free call booked/);
+    assert.equal(run(`groupOf(${booked})`), 'booked');
+    assert.match(run(`nextStep(${booked})`), /free call is booked/i);
+    assert.doesNotMatch(run(`waText(${booked})`), /payment/i);
+    assert.equal(run(`UNPAID.has('free_call') && UNPAID.has('free_booked')`), true);
+    const html = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
+    for (const status of ['free_call', 'free_booked']) assert.match(html, new RegExp(`<option value="${status}">`));
+});
+
+test('CRM keeps a review on the to-do list after the buyer books their feedback call', () => {
+    const context = loadCrm();
+    const run = (code) => vm.runInContext(code, context);
+    const lead = (crmStatus) => `{ id: 'r', name: 'Asha', status: 'booked', planName: 'Resume Review', lastPaymentId: 'pay_1',
+        crmStatus: '${crmStatus}', createdAt: new Date(), materials: { pay_1: { kind: 'resume', state: 'received' } } }`;
+    assert.equal(run(`groupOf(${lead('new')})`), 'review');
+    assert.match(run(`nextStep(${lead('new')})`), /booked their feedback call/i);
+    assert.match(run(`stageBadge(${lead('new')})`), /Feedback call booked · review to write/);
+    assert.equal(run(`groupOf(${lead('converted')})`), 'booked', 'finished once the admin closes it');
+});
+
+test('CRM shows paid reviews waiting for a resume, then the resume and links, escaped and erasable', () => {
+    const context = loadCrm();
+    const run = (code) => vm.runInContext(code, context);
+    const lead = (materials) => `{ id: '919876543210', name: 'Asha', status: 'paid', planName: 'Resume Review', lastPaymentId: 'pay_1',
+        crmStatus: 'new', createdAt: new Date(), materials: ${JSON.stringify(materials)} }`;
+    const waiting = lead({ pay_1: { kind: 'resume', state: 'waiting' } });
+    assert.equal(run(`groupOf(${waiting})`), 'materials');
+    assert.match(run(`nextStep(${waiting})`), /not sent their resume/i);
+    assert.match(run(`stageBadge(${waiting})`), /Paid · waiting for resume/);
+    assert.match(run(`waText(${waiting})`), /send (me )?your resume/i);
+    assert.doesNotMatch(run(`waText(${waiting}) + nextStep(${waiting})`), /slot/i);
+
+    const resume = lead({ pay_1: { kind: 'resume', state: 'received', fileName: '<b>cv</b>.pdf', uploadId: 'u' } });
+    assert.equal(run(`groupOf(${resume})`), 'review');
+    assert.match(run(`nextStep(${resume})`), /resume is here/i);
+    assert.match(run(`stageBadge(${resume})`), /Paid · review to write/);
+    const panel = run(`leadDetail(${resume})`);
+    assert.match(panel, /data-download-resume="pay_1"/);
+    assert.match(panel, /&lt;b&gt;cv&lt;\/b&gt;\.pdf/);
+    assert.match(panel, /data-erase-materials="919876543210"/);
+    assert.doesNotMatch(panel, /<b>cv/);
+
+    const links = run(`leadDetail(${lead({ pay_1: { kind: 'links', state: 'received', links: { linkedin: 'https://www.linkedin.com/in/a"b', other: 'javascript:alert(1)' } } })})`);
+    assert.match(links, /href="https:\/\/www\.linkedin\.com\/in\/a&quot;b" target="_blank" rel="noopener noreferrer"/);
+    assert.doesNotMatch(links, /href="javascript:/);
+
+    const erased = lead({ pay_1: { kind: 'resume', state: 'erased' } });
+    assert.match(run(`leadDetail(${erased})`), /erased/i);
+    assert.doesNotMatch(run(`leadDetail(${erased})`), /data-erase-materials|data-download-resume/);
+    assert.equal(run("materialsDetails({ id: 'p', status: 'paid' })"), '');
+
+    const html = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
+    assert.match(html, /\/api\/admin\/materials\/\$\{encodeURIComponent\(paymentId\)\}\/file/);
+    assert.match(html, /\/api\/admin\/leads\/\$\{encodeURIComponent\(id\)\}\/erase-materials/);
+    assert.match(html, /confirm\(`Erase the resume and profile links/);
+});

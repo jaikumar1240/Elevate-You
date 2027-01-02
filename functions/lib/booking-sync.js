@@ -74,8 +74,16 @@ async function syncBookings({ db, FieldValue, cfg, createReader, now = Date.now 
     if (millis((await control.get()).data()?.retryAt) > time) return counts;
     const due = await db.collection('payments').where('bookingSyncAt', '<=', new Date(time)).orderBy('bookingSyncAt').limit(20).get();
     const api = createReader({ token: cfg.calendlySyncToken, publicUrl: cfg.calendlyUrl, maxRequests: 50 });
+    // Free calls use their own event type, so they need their own reader.
+    let freeApi = null;
+    const readerFor = (payment) => {
+        if (!payment.free) return api;
+        if (!cfg.calendlyFreeUrl) throw Object.assign(new Error('Missing free event'), { code: 'missing_free_event' });
+        freeApi ||= createReader({ token: cfg.calendlySyncToken, publicUrl: cfg.calendlyFreeUrl, maxRequests: 30 });
+        return freeApi;
+    };
     for (const doc of due.docs) {
-        if (api.remaining <= 0) break;
+        if ((doc.data().free ? freeApi : api)?.remaining <= 0) continue;
         const lease = crypto.randomUUID();
         const payment = await db.runTransaction(async (tx) => {
             const current = (await tx.get(doc.ref)).data();
@@ -102,17 +110,19 @@ async function syncBookings({ db, FieldValue, cfg, createReader, now = Date.now 
                 !Number.isFinite(millis(payment.createdAt))) {
                 throw Object.assign(new Error('Missing payment booking identity'), { code: 'missing_booking_identity' });
             }
-            const complete = await scanBooking(api, payment, scan, time);
+            const complete = await scanBooking(readerFor(payment), payment, scan, time);
             const match = complete ? scan.match : null;
             await db.runTransaction(async (tx) => {
                 const current = (await tx.get(doc.ref)).data();
                 if (current.bookedAt || current.bookingLeaseId !== lease) return;
                 const leadRef = db.collection('leads').doc(current.leadId);
                 const lead = match ? (await tx.get(leadRef)).data() : null;
+                // Nobody paid for these, so abandoned ones must not crowd out paid bookings.
+                const abandoned = current.free && time - millis(current.lastOpenedAt || current.createdAt) > 30 * 86400_000;
                 const patch = {
                     bookingLeaseId: FieldValue.delete(), bookingLeaseUntil: FieldValue.delete(),
                     bookingSyncState: match ? 'confirmed' : ambiguousReview ? 'review' : 'pending',
-                    bookingSyncAt: match ? FieldValue.delete() : new Date(time + 600_000),
+                    bookingSyncAt: match || abandoned ? FieldValue.delete() : new Date(time + 600_000),
                     bookingSyncError: !match && ambiguousReview ? 'ambiguous_match' : FieldValue.delete(),
                     bookingSyncRetryError: FieldValue.delete(),
                     bookingScan: complete ? FieldValue.delete() : scan,
@@ -121,15 +131,18 @@ async function syncBookings({ db, FieldValue, cfg, createReader, now = Date.now 
                     Object.assign(patch, {
                         bookedAt: new Date(match.createdAt), bookingConfirmedAt: new Date(time),
                         calendlyEventUri: match.eventUri, calendlyInviteeUri: match.inviteeUri,
-                        conversionAt: new Date(time), conversionError: FieldValue.delete(),
-                        metaDelivery: { state: 'pending', attempts: 0 },
-                        ga4Delivery: { state: 'pending', attempts: 0 },
+                        // Only paid sessions may reach the ad platforms as conversions.
+                        ...(current.free ? {} : {
+                            conversionAt: new Date(time), conversionError: FieldValue.delete(),
+                            metaDelivery: { state: 'pending', attempts: 0 },
+                            ga4Delivery: { state: 'pending', attempts: 0 },
+                        }),
                     });
                     const leadPatch = {
-                        history: FieldValue.arrayUnion({ type: 'booked', paymentId: doc.id, eventUri: match.eventUri, at: match.createdAt }),
+                        history: FieldValue.arrayUnion({ type: current.free ? 'free_booked' : 'booked', paymentId: doc.id, eventUri: match.eventUri, at: match.createdAt }),
                         updatedAt: new Date(time),
                     };
-                    if (lead.lastPaymentId === doc.id) Object.assign(leadPatch, { status: 'booked', bookedAt: new Date(match.createdAt) });
+                    if (lead.lastPaymentId === doc.id) Object.assign(leadPatch, { status: current.free ? 'free_booked' : 'booked', bookedAt: new Date(match.createdAt) });
                     tx.update(leadRef, leadPatch);
                 }
                 tx.update(doc.ref, patch);

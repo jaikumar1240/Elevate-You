@@ -5,6 +5,7 @@
 ## Services
 
 - [Home: plans, how it works and booking](https://debugyourcareer.in/): Book a career diagnosis, resume review, profile review, mock interview or placement prep plan.
+- [Free 10-minute career call](https://debugyourcareer.in/free-call): One free online call per person with Jai Rajput, when open. No payment needed.
 - [Resume review for freshers](https://debugyourcareer.in/services/resume-review): What useful resume feedback can cover, how to prepare, and where to check current plan details.
 - [Mock interview for freshers](https://debugyourcareer.in/services/mock-interview): Interview practice topics, preparation steps and current plan details.
 - [Career blog](https://debugyourcareer.in/blog/): Practical guides on resumes, interviews and placement preparation for students and freshers.

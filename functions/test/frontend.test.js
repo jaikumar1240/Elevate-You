@@ -1068,3 +1068,161 @@ test('the public page loads and initializes the requested OpenAI pixel', () => {
     assert.equal(context.oaiq.q[0][1].pixelId, '7na1xkDwiTedMniHSAd3aw');
     assert.equal(context.oaiq.q[0][1].debug, true);
 });
+
+test('free plans stay out of the homepage grid so they never sit beside the paid plans', async () => {
+    const { context, elements } = browser(true);
+    const plan = (id, price) => ({ id, name: id, price, period: '', description: 'd', features: ['f'], badge: '' });
+    context.fetch = async () => ({ ok: true, json: async () => ({
+        checkoutEnabled: true, announcement: '', plans: [plan('free-intro', 0), plan('diagnosis', 89)],
+    }) });
+    await vm.runInContext('loadCatalog()', context);
+    assert.match(elements.get('plansGrid').innerHTML, /data-plan-id="diagnosis"/);
+    assert.doesNotMatch(elements.get('plansGrid').innerHTML, /free-intro/);
+    assert.equal(vm.runInContext("Object.hasOwn(PLANS, 'free-intro')", context), false);
+});
+
+const resumePurchase = {
+    plan: { id: 'resume', name: 'Resume Review', price: 199 }, paymentId: 'pay_r', purchaseEventId: 'purchase_pay_r',
+    materials: { kind: 'resume', state: 'waiting' },
+};
+
+/** Pays for the resume review in a browser whose API answers come from `replies`. */
+async function buyReview(replies = {}) {
+    const page = browser(true);
+    const requests = [];
+    page.context.fetch = async (url, options) => {
+        requests.push({ url, options });
+        const reply = url === '/api/verify' ? resumePurchase : replies[url];
+        return { ok: !reply.error, status: reply.error ? 400 : 200, json: async () => reply };
+    };
+    preparePurchase(page.context);
+    page.context.funnel.close = () => {};
+    page.context.funnel.lead = { leadId: '919876543210', prefill: booking.prefill, plan: resumePurchase.plan };
+    await page.context.funnel.verify({ razorpay_order_id: 'o', razorpay_payment_id: 'pay_r', razorpay_signature: 's' });
+    return { ...page, requests };
+}
+
+test('a paid resume review asks for the resume instead of opening Calendly', async () => {
+    const { elements, navigations, timers, storage } = await buyReview();
+    for (const callback of timers.values()) callback();
+
+    assert.equal(elements.get('booking-success').hidden, false);
+    assert.equal(elements.get('resume-upload').hidden, false);
+    assert.equal(elements.get('profile-links').hidden, true);
+    assert.equal(elements.get('calendly-direct-link').hidden, true);
+    assert.match(elements.get('booking-status-title').textContent, /resume/i);
+    assert.doesNotMatch(elements.get('booking-next-copy').textContent, /calendly/i);
+    assert.deepEqual(navigations, []);
+    assert.equal(JSON.parse(storage.get('dyc.pendingBooking')).materials.kind, 'resume');
+});
+
+test('a buyer who refreshes gets the resume form back, and choosing a file does not reset it', async () => {
+    const reply = { booked: false, materials: { kind: 'resume', state: 'waiting' }, plan: resumePurchase.plan };
+    const { context, elements, requests, timers } = await buyReview({ '/api/booking-link': reply });
+    context.funnel.bookingViewPaymentId = null;
+    elements.get('resume-upload').hidden = true;
+
+    await context.funnel.resumePendingBooking();
+    assert.equal(elements.get('resume-upload').hidden, false);
+    assert.equal(elements.get('calendly-direct-link').hidden, true);
+
+    // Opening the phone's file picker hides and shows the tab.
+    const before = requests.length;
+    await context.funnel.resumePendingBooking({ background: true });
+    assert.equal(requests.length, before);
+    assert.equal(timers.size, 0, 'Written reviews do not poll Calendly');
+});
+
+test('sending a resume uploads the file for this payment and confirms it was received', async () => {
+    const reply = { materials: { kind: 'resume', state: 'received', fileName: 'Asha रिज्यूमे.pdf' } };
+    const { context, elements, requests, storage } = await buyReview({ '/api/materials/resume': reply });
+    const file = { name: 'Asha रिज्यूमे.pdf', size: 1000 };
+    context.document.getElementById('resume-file').files = [file];
+    await context.funnel.sendResume();
+
+    const { url, options } = requests.at(-1);
+    assert.equal(url, '/api/materials/resume');
+    assert.equal(options.body, file);
+    assert.equal(options.headers['X-Lead-Id'], '919876543210');
+    assert.equal(options.headers['X-Payment-Id'], 'pay_r');
+    assert.equal(decodeURIComponent(options.headers['X-File-Name']), file.name);
+    assert.match(elements.get('booking-status-title').textContent, /we have your resume/i);
+    assert.match(elements.get('calendly-setup-note').textContent, /रिज्यूमे/);
+    assert.equal(JSON.parse(storage.get('dyc.pendingBooking')).materials.state, 'received');
+});
+
+test('after sending a resume the buyer can book a feedback call, without being redirected', async () => {
+    const reply = {
+        materials: { kind: 'resume', state: 'received', fileName: 'cv.pdf' },
+        bookingUrl: 'https://calendly.com/x/y?utm_term=ref_r', prefill: booking.prefill,
+    };
+    const { context, elements, navigations, timers, storage } = await buyReview({ '/api/materials/resume': reply });
+    assert.match(elements.get('booking-next-copy').textContent, /15-minute/);
+    context.document.getElementById('resume-file').files = [{ name: 'cv.pdf', size: 1000 }];
+    await context.funnel.sendResume();
+    for (const callback of timers.values()) callback();
+
+    const link = elements.get('calendly-direct-link');
+    assert.equal(link.hidden, false);
+    assert.equal(link.textContent, 'Book my feedback call');
+    assert.equal(new URL(link.href).searchParams.get('utm_term'), 'ref_r');
+    assert.match(elements.get('booking-next-copy').textContent, /15-minute feedback call/);
+    assert.deepEqual(navigations, []);
+    assert.equal(JSON.parse(storage.get('dyc.pendingBooking')).bookingUrl, reply.bookingUrl);
+});
+
+test('a missing or oversized resume is explained without uploading it', async () => {
+    const { context, elements, requests } = await buyReview();
+    const before = requests.length;
+    for (const [files, message] of [[[], /choose your resume/i], [[{ name: 'a.pdf', size: 5 * 1024 * 1024 }], /4 MB/]]) {
+        context.document.getElementById('resume-file').files = files;
+        await context.funnel.sendResume();
+        assert.match(elements.get('resume-upload-error').textContent, message);
+        assert.equal(elements.get('resume-upload-error').hidden, false);
+        assert.equal(elements.get('resume-upload-submit').disabled, false);
+    }
+    assert.equal(requests.length, before);
+});
+
+test('a social profile buyer sends links and sees which one needs fixing', async () => {
+    const { context, elements, requests } = await buyReview();
+    const links = { linkedin: 'linkedin.com/in/me', naukri: '', other: 'github.com/asha' };
+    for (const [key, value] of Object.entries(links)) context.document.getElementById(`link-${key}`).value = value;
+    context.funnel.materialsBooking = { ...context.funnel.materialsBooking, materials: { kind: 'links', state: 'waiting' } };
+    let reply = { error: 'bad', fields: { linkedin: 'That link only opens for you.' } };
+    context.fetch = async (url, options) => {
+        requests.push({ url, options });
+        return { ok: !reply.error, status: reply.error ? 400 : 200, json: async () => reply };
+    };
+    await context.funnel.sendLinks();
+    assert.equal(requests.at(-1).url, '/api/materials/links');
+    assert.deepEqual(JSON.parse(requests.at(-1).options.body), { leadId: '919876543210', paymentId: 'pay_r', links });
+    assert.equal(elements.get('link-linkedin-error').textContent, 'That link only opens for you.');
+    assert.equal(elements.get('link-other-error').textContent, '');
+
+    reply = { materials: { kind: 'links', state: 'received', links: { linkedin: 'https://linkedin.com/in/asha' } } };
+    await context.funnel.sendLinks();
+    assert.equal(elements.get('link-linkedin-error').textContent, '');
+    assert.match(elements.get('booking-status-title').textContent, /we have your profile links/i);
+    assert.match(elements.get('calendly-setup-note').textContent, /linkedin\.com\/in\/asha/);
+});
+
+test('the homepage has labelled resume and profile link forms for paid reviews', () => {
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const section = html.match(/<section id="booking-success"[\s\S]*?<\/section>/)[0];
+    const resume = section.match(/<form id="resume-upload"[\s\S]*?<\/form>/)?.[0] || '';
+    const links = section.match(/<form id="profile-links"[\s\S]*?<\/form>/)?.[0] || '';
+    assert.match(resume, /<label[^>]*for="resume-file"/);
+    assert.match(resume, /id="resume-file"[^>]*accept="\.pdf,\.doc,\.docx/);
+    for (const field of ['linkedin', 'naukri', 'other']) {
+        assert.match(links, new RegExp(`<label[^>]*for="link-${field}"`));
+        assert.match(links, new RegExp(`id="link-${field}"[^>]*aria-describedby="link-${field}-error"`));
+        assert.match(links, new RegExp(`id="link-${field}-error"`));
+    }
+    for (const [form, id] of [[resume, 'resume-upload'], [links, 'profile-links']]) {
+        assert.match(form, new RegExp(`id="${id}-submit"`));
+        assert.match(form, new RegExp(`id="${id}-error"[^>]*role="alert"`));
+        assert.match(form, /href="\/privacy/);
+    }
+    assert.doesNotMatch(html, /You pick a time slot right after payment/, 'Written reviews have no time slot');
+});

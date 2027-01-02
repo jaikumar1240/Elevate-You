@@ -422,7 +422,7 @@ function publicPages() {
 
 function indexablePages() {
     const htmlIn = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((name) => name.endsWith('.html')).map((name) => `${dir}/${name}`);
-    return [...publicPages(), 'privacy.html', ...htmlIn('services'), ...htmlIn('tools')];
+    return [...publicPages(), 'privacy.html', 'free-call.html', ...htmlIn('services'), ...htmlIn('tools')];
 }
 
 function decode(text) {

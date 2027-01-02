@@ -72,7 +72,7 @@
 | Term | Meaning |
 |------|---------|
 | Diagnosis Session | Current catalog's 15-minute 1:1 call to identify a career blocker |
-| Resume Review | Current catalog's asynchronous Loom feedback offer |
+| Resume Review | Resume upload, then a 15-minute feedback call with Jai |
 | Free tool lead | Optional contact submission after a tool result; distinguish it from a paid booking lead |
 
 ## Brand Values

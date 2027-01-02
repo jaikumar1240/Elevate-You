@@ -89,8 +89,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/dyc-logo-180.png">
     <meta name="theme-color" content="#ecebe7">
 
-    <link rel="stylesheet" href="styles.min.css?v=118">
-    <link rel="stylesheet" href="theme.min.css?v=118">
+    <link rel="stylesheet" href="styles.min.css?v=123">
+    <link rel="stylesheet" href="theme.min.css?v=123">
     <link rel="stylesheet" href="icons.css?v=2" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="icons.css?v=2"></noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -474,12 +474,12 @@
                         <span class="plan-currency">₹</span><span class="plan-amount">199</span>
                         <span class="plan-period">/ review</span>
                     </div>
-                    <p class="plan-desc">Send your resume. I record a detailed Loom video walking through every issue — structure, clarity, positioning — and send it back.</p>
+                    <p class="plan-desc">Send your resume. I review it, then explain the specific issues and how to fix them on a 15-minute call.</p>
                     <ul class="plan-features">
-                        <li><i class="fas fa-check"></i> Async — no call needed</li>
-                        <li><i class="fas fa-check"></i> Detailed Loom video feedback</li>
-                        <li><i class="fas fa-check"></i> Fix structure, clarity & impact</li>
-                        <li><i class="fas fa-check"></i> Delivered within 24 hours</li>
+                        <li><i class="fas fa-check"></i> Upload your resume after paying</li>
+                        <li><i class="fas fa-check"></i> Specific issues in structure, clarity & impact</li>
+                        <li><i class="fas fa-check"></i> 15-minute 1:1 feedback call</li>
+                        <li><i class="fas fa-check"></i> How to fix each issue</li>
                     </ul>
                     <div class="plan-cta">
                         <a href="#plans" role="button" class="plan-btn plan-btn--secondary book-cta" data-plan-id="resume">
@@ -496,12 +496,12 @@
                         <span class="plan-currency">₹</span><span class="plan-amount">199</span>
                         <span class="plan-period">/ review</span>
                     </div>
-                    <p class="plan-desc">Send your LinkedIn and Naukri profile links. I review both and tell you exactly what to fix to boost your visibility to recruiters.</p>
+                    <p class="plan-desc">Send your LinkedIn and Naukri profile links. I review them, then explain what to fix on a 15-minute call.</p>
                     <ul class="plan-features">
-                        <li><i class="fas fa-check"></i> Async — no call needed</li>
+                        <li><i class="fas fa-check"></i> Send your links after paying</li>
                         <li><i class="fas fa-check"></i> LinkedIn + Naukri profile audit</li>
                         <li><i class="fas fa-check"></i> Tips to improve recruiter reach</li>
-                        <li><i class="fas fa-check"></i> Delivered within 24 hours</li>
+                        <li><i class="fas fa-check"></i> 15-minute 1:1 feedback call</li>
                     </ul>
                     <div class="plan-cta">
                         <a href="#plans" role="button" class="plan-btn plan-btn--secondary book-cta" data-plan-id="social">
@@ -604,7 +604,7 @@
                     </div>
                 </div>
 
-                <div id="calendly-setup-note" class="booking-success__note" role="status" aria-live="polite" hidden>
+                <div id="calendly-setup-note" class="booking-success__note" data-clarity-mask="true" role="status" aria-live="polite" hidden>
                     Having trouble picking a slot? Use the button below or WhatsApp us at +91 78279 81994.
                 </div>
 
@@ -612,6 +612,41 @@
                     <a id="calendly-direct-link" href="#" class="plan-btn plan-btn--primary booking-success__button" hidden>
                         Choose your slot
                     </a>
+                </div>
+
+                <form id="resume-upload" class="materials-form" novalidate hidden>
+                    <div class="lead-field">
+                        <label for="resume-file">Your resume</label>
+                        <input type="file" id="resume-file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="resume-file-hint resume-upload-error" data-clarity-mask="true">
+                        <small id="resume-file-hint">PDF or Word file, up to 4 MB. PDF works best.</small>
+                    </div>
+                    <div class="lead-form__error" id="resume-upload-error" role="alert" hidden></div>
+                    <button type="submit" id="resume-upload-submit" class="plan-btn plan-btn--primary lead-form__submit">Send my resume</button>
+                    <p class="materials-form__privacy">Only the DebugYourCareer team can open your file. See the <a href="/privacy">privacy notice</a>.</p>
+                </form>
+
+                <form id="profile-links" class="materials-form" novalidate hidden>
+                    <div class="lead-field">
+                        <label for="link-linkedin">LinkedIn profile link</label>
+                        <input type="text" id="link-linkedin" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="300" placeholder="linkedin.com/in/your-name" aria-describedby="link-linkedin-error" data-clarity-mask="true">
+                        <small class="lead-field__error" id="link-linkedin-error"></small>
+                    </div>
+                    <div class="lead-field">
+                        <label for="link-naukri">Naukri profile link (optional)</label>
+                        <input type="text" id="link-naukri" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="300" placeholder="naukri.com/..." aria-describedby="link-naukri-error" data-clarity-mask="true">
+                        <small class="lead-field__error" id="link-naukri-error"></small>
+                    </div>
+                    <div class="lead-field">
+                        <label for="link-other">Another profile, like GitHub or a portfolio (optional)</label>
+                        <input type="text" id="link-other" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="300" placeholder="github.com/your-name" aria-describedby="link-other-error" data-clarity-mask="true">
+                        <small class="lead-field__error" id="link-other-error"></small>
+                    </div>
+                    <div class="lead-form__error" id="profile-links-error" role="alert" hidden></div>
+                    <button type="submit" id="profile-links-submit" class="plan-btn plan-btn--primary lead-form__submit">Send my links</button>
+                    <p class="materials-form__privacy">Add at least one link. If a profile only opens when you log in, send us a screenshot on WhatsApp. See the <a href="/privacy">privacy notice</a>.</p>
+                </form>
+
+                <div class="booking-success__footer">
                     <p><a href="https://wa.me/917827981994">Need help? Message us on WhatsApp</a></p>
                 </div>
             </div>
@@ -815,7 +850,7 @@
                             <img src="assets/jai-rajput-144.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
                             <div class="faq-bubble">
                                 <span class="faq-typing" aria-hidden="true"><i></i><i></i><i></i></span>
-                                <p>Press the booking button on the plan you want and pay securely through Razorpay. You pick a time slot right after payment and get a confirmation by email. Most sessions happen within 24–48 hours of booking.</p>
+                                <p>Press the booking button on the plan you want and pay securely through Razorpay. For a call, you pick a time slot next and get a confirmation by email. Most sessions happen within 24–48 hours of booking. For a resume or profile review, you upload your resume or paste your profile links right after paying, then book a 15-minute feedback call.</p>
                             </div>
                         </div>
                     </div>
@@ -939,7 +974,8 @@
                     <a href="/blog/">All of the Career Blog</a>
                 </div>
                 <div>
-                    <h3>Free tools</h3>
+                    <h3>Free help</h3>
+                    <a href="/free-call">Free 10-Minute Call</a>
                     <a href="/tools/resume-checklist">Resume Checklist</a>
                     <a href="/tools/placement-planner">Placement Planner</a>
                     <a href="/tools/interview-prep-workbook">Interview Workbook</a>
@@ -976,7 +1012,7 @@
             <!-- Step 1: details -->
             <form id="leadForm" class="lead-form" novalidate data-view="form">
                 <h3 id="leadModalTitle" class="lead-form__title">Your booking details</h3>
-                <p class="lead-form__sub">Pay securely, then choose a time slot.</p>
+                <p class="lead-form__sub">Pay securely. Your next step opens right after.</p>
 
                 <label class="lead-field">
                     <span>Full name</span>
@@ -1067,10 +1103,10 @@
         </div>
     </div>
 
-    <script src="script.min.js?v=118"></script>
-    <script src="scroll.min.js?v=118" defer></script>
-    <script src="scene.min.js?v=118" defer></script>
-    <script src="motion.min.js?v=118" defer></script>
+    <script src="script.min.js?v=123"></script>
+    <script src="scroll.min.js?v=123" defer></script>
+    <script src="scene.min.js?v=123" defer></script>
+    <script src="motion.min.js?v=123" defer></script>
     <script>
         // Mobile menu
         const hamburger = document.getElementById('hamburger');

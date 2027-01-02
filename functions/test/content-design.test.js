@@ -8,7 +8,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const list = (dir) => fs.readdirSync(path.join(root, dir)).filter((name) => name.endsWith('.html')).map((name) => `${dir}/${name}`);
-const contentPages = [...list('blog'), ...list('tools'), ...list('services'), 'privacy.html', '404.html'];
+const contentPages = [...list('blog'), ...list('tools'), ...list('services'), 'privacy.html', 'free-call.html', '404.html'];
 
 test('scroll reveal never hides what is already on the first screen', () => {
     const { belowFold } = require('../../motion.js');

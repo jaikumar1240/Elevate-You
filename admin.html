@@ -90,10 +90,11 @@
         .lead-more { display: flex; width: calc(100% - 24px); margin: 12px; }
         .empty { padding: 44px 24px; text-align: center; color: var(--muted); }
         .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #e7e5df; font-size: 13px; font-weight: 600; white-space: nowrap; }
-        .b-tool_lead { background: #dcebf5; color: #17415c; }
+        .b-tool_lead, .b-free_call, .b-free_booked { background: #dcebf5; color: #17415c; }
         .b-checkout_started, .b-checkout_abandoned { background: #fdebd3; color: #74400a; }
         .b-payment_failed { background: #fbe0db; color: #8f1d14; }
         .b-paid { background: #dcefdf; color: #14532d; }
+        .materials { display: grid; gap: 8px; margin: 8px 0 12px; padding: 0; list-style: none; overflow-wrap: anywhere; }
         .b-booked { background: #14532d; color: #fff; }
 
         .detail { position: sticky; top: calc(var(--top) + 16px); max-height: calc(100vh - var(--top) - 32px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 26px 28px; }
@@ -276,6 +277,8 @@
                         <option value="payment_failed">Payment failed</option>
                         <option value="paid">Paid, not booked</option>
                         <option value="booked">Booked</option>
+                        <option value="free_call">Free call, no time yet</option>
+                        <option value="free_booked">Free call booked</option>
                     </select></label>
                     <label class="field">Your status<select id="fCrm"></select></label>
                     <label class="field">Plan<select id="fPlan"><option value="">Any plan</option></select></label>
@@ -335,7 +338,7 @@
                             <button class="btn" type="button" id="catalogAdd"><i class="fas fa-plus" aria-hidden="true"></i> Add a plan</button>
                         </div>
                         <div class="plan-list" id="catalogPlans"></div>
-                        <p class="hint">Price changes apply to new orders only. Every plan uses the same Calendly booking page, so arrange extra sessions in a pack yourself.</p>
+                        <p class="hint">Price changes apply to new orders only. Paid calls share one Calendly booking page, so arrange extra sessions in a pack yourself. Set the price to 0 for the free call: it gets its own Calendly page and shows at /free-call, not in the plans on the homepage.</p>
                     </div>
                     <div class="catalog-toolbar">
                         <p id="catalogStatus" role="status" aria-live="polite"></p>
@@ -372,7 +375,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="/admin-tabs.js?v=2"></script>
-    <script src="/admin-catalog.js?v=4"></script>
+    <script src="/admin-catalog.js?v=5"></script>
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -397,6 +400,8 @@
             payment_failed: 'Payment failed',
             paid: 'Paid · not booked',
             booked: 'Booked',
+            free_call: 'Free call · no time yet',
+            free_booked: 'Free call booked',
         };
         const STUDENT_STATUS = {
             '1st-2nd-year': '1st/2nd year',
@@ -420,8 +425,13 @@
             booked: 'Booking recorded',
             reminder_sent: 'Payment reminder sent',
             reminder_clicked: 'Reminder link clicked',
+            free_call_requested: 'Asked for a free call',
+            free_booked: 'Free call booked',
+            resume_received: 'Resume received',
+            links_received: 'Profile links received',
+            materials_erased: 'Resume and links erased',
         };
-        const UNPAID = new Set(['new', 'tool_lead', 'checkout_started', 'checkout_abandoned', 'payment_failed']);
+        const UNPAID = new Set(['new', 'tool_lead', 'checkout_started', 'checkout_abandoned', 'payment_failed', 'free_call', 'free_booked']);
         const TOOL_NAMES = {
             'resume-builder': 'Resume builder',
             'resume-checklist': 'Resume checklist',
@@ -469,12 +479,14 @@
         }
 
         const CLOSED_CRM = new Set(['converted', 'not_interested', 'wrong_number']);
-        const isClosed = (l) => l.status === 'booked' || CLOSED_CRM.has(l.crmStatus);
+        const isClosed = (l) => l.status === 'booked' || l.status === 'free_booked' || CLOSED_CRM.has(l.crmStatus);
 
         // Every lead belongs to one group, and every group to one list. The order here is the order on screen.
         const GROUPS = {
             fresh: { view: 'todo', label: 'Just came in' },
             paid: { view: 'todo', label: 'Paid, needs a slot' },
+            review: { view: 'todo', label: 'Paid, review to write' },
+            materials: { view: 'todo', label: 'Paid, waiting for their resume or links' },
             due: { view: 'todo', label: 'Follow up today' },
             waiting: { view: 'todo', label: 'Not contacted yet' },
             planned: { view: 'progress', label: 'Follow-up planned' },
@@ -486,11 +498,18 @@
         const VIEWS = { todo: 'To do', progress: 'In progress', finished: 'Finished', all: 'Everyone' };
         const DAY_MS = 86400000;
 
+        // A written review needs the buyer's resume or links, then an optional feedback call.
+        const reviewOf = (l) => ((l.status === 'paid' || l.status === 'booked') && l.materials?.[l.lastPaymentId]) || null;
+        const materialName = (kind) => (kind === 'links' ? 'profile links' : 'resume');
+
         function groupOf(l, now = new Date()) {
             if (l.crmStatus === 'not_interested' || l.crmStatus === 'wrong_number') return 'lost';
-            if (l.status === 'paid' && !isClosed(l)) return 'paid';
+            const review = reviewOf(l);
+            if ((review && !CLOSED_CRM.has(l.crmStatus)) || (l.status === 'paid' && !isClosed(l))) {
+                return !review ? 'paid' : review.state === 'waiting' ? 'materials' : 'review';
+            }
             if (l.nextFollowUp && l.nextFollowUp <= localDay(now)) return 'due';
-            if (l.status === 'booked') return 'booked';
+            if (l.status === 'booked' || l.status === 'free_booked') return 'booked';
             if (l.crmStatus === 'converted') return 'converted';
             if (l.nextFollowUp) return 'planned';
             if (l.contactAttempts || l.firstContactedAt) return 'undated';
@@ -506,15 +525,23 @@
         function nextStep(l, now = new Date()) {
             const group = groupOf(l, now);
             if (group === 'lost') return `Marked as ${CRM_STATUSES[l.crmStatus].toLowerCase()}. Nothing to do here.`;
+            if (group === 'booked' && l.status === 'free_booked') return 'Their free call is booked. After the call, set a follow-up date and suggest the plan that fits.';
             if (group === 'booked') return 'Session booked. Nothing to do here.';
             if (group === 'converted') return 'Marked as converted. Nothing to do here.';
             if (group === 'paid') return "They paid but haven't picked a slot yet. Remind them to choose a time.";
+            if (group === 'materials') return `They paid but have not sent their ${materialName(reviewOf(l).kind)} yet. Ask them to send it on WhatsApp.`;
+            if (group === 'review') {
+                if (l.status === 'booked') return `They booked their feedback call (the time is in your Calendly). Review their ${materialName(reviewOf(l).kind)} before it, then set your status to Converted.`;
+                return reviewOf(l).state === 'erased' ? 'Their files were erased. Mark them as converted if the review is done.'
+                    : `Their ${materialName(reviewOf(l).kind)} ${reviewOf(l).kind === 'links' ? 'are' : 'is'} here. Review it and ask them to book their feedback call, then set your status to Converted.`;
+            }
             if (group === 'due') {
                 return l.nextFollowUp === localDay(now) ? 'Follow up today.'
                     : `Your follow-up was due ${shortDay(l.nextFollowUp)}. Get in touch today.`;
             }
             if (group === 'planned') return `Your next follow-up is on ${shortDay(l.nextFollowUp)}. Nothing to do until then.`;
             if (group === 'undated') return "There is no follow-up date yet. Pick one below so you don't lose touch.";
+            if (l.status === 'free_call') return 'They asked for a free call but have not picked a time. Send a message and help them choose one.';
             if (l.status === 'payment_failed') return 'Their payment failed. Call and help them finish.';
             if (l.status === 'checkout_abandoned') return 'They left at the payment step. Call and ask if something went wrong.';
             if (l.status === 'checkout_started') return 'They opened the payment page but have not paid. Call and offer help.';
@@ -817,7 +844,7 @@
 
         function renderKpis(list) {
             const total = list.length;
-            const checkout = list.filter((l) => l.status && l.status !== 'new' && l.status !== 'tool_lead').length;
+            const checkout = list.filter((l) => l.status && !['new', 'tool_lead', 'free_call', 'free_booked'].includes(l.status)).length;
             const paid = list.filter((l) => l.status === 'paid' || l.status === 'booked').length;
             const booked = list.filter((l) => l.status === 'booked' || (l.history || []).some((event) => event?.type === 'booked')).length;
             const revenue = list.reduce((s, l) => s + (l.totalPaid || 0), 0);
@@ -848,8 +875,13 @@
                 return `Hi ${first}, this is from ${WHATSAPP_BRAND}. You used our free ${joinWords(toolList(l))} and asked us to get in touch. Happy to go through it with you. When is a good time to talk?`;
             }
             const plan = l.planName || 'session';
+            const review = reviewOf(l);
+            if (review?.state === 'waiting') return `Hi ${first}, thanks for booking the ${plan} with ${WHATSAPP_BRAND}! Your payment is confirmed. Please send me your ${materialName(review.kind)} here so I can start your review.`;
+            if (review) return `Hi ${first}, this is from ${WHATSAPP_BRAND} about your ${plan}.`;
             if (l.status === 'paid') return `Hi ${first}, thanks for booking the ${plan} with ${WHATSAPP_BRAND}! Your payment is confirmed — please pick your slot here so we can get started.`;
             if (l.status === 'booked') return `Hi ${first}, this is from ${WHATSAPP_BRAND}. Looking forward to your ${plan}!`;
+            if (l.status === 'free_booked') return `Hi ${first}, this is from ${WHATSAPP_BRAND}. Looking forward to our free call!`;
+            if (l.status === 'free_call') return `Hi ${first}, this is from ${WHATSAPP_BRAND}. You asked for a free call but have not picked a time yet. You can choose one here: https://debugyourcareer.in/free-call`;
             return `Hi ${first}, this is from ${WHATSAPP_BRAND}. You were booking the ${plan} — did you face any issue with the payment? Happy to help you get a slot.`;
         }
 
@@ -911,6 +943,24 @@
                 <button type="button" class="btn btn--sm btn--quiet btn--danger" data-erase-tool="${esc(l.id)}">Erase tool data</button></div>${body}</div>`;
         }
 
+        function materialsDetails(l) {
+            const entries = Object.entries(l.materials || {});
+            if (!entries.length) return '';
+            const items = entries.map(([paymentId, m]) => {
+                if (m.state === 'erased') return `<li>The ${materialName(m.kind)} sent for this payment was erased.</li>`;
+                if (m.state !== 'received') return `<li>Waiting for their ${materialName(m.kind)}.</li>`;
+                if (m.kind === 'resume') {
+                    return `<li><button type="button" class="btn btn--sm" data-download-resume="${esc(paymentId)}">Download resume</button> <span class="sub">${esc(m.fileName)}</span></li>`;
+                }
+                return Object.entries(m.links || {}).filter(([, url]) => url).map(([site, url]) => {
+                    const label = { linkedin: 'LinkedIn', naukri: 'Naukri' }[site] || 'Other profile';
+                    return `<li>${label}: ${/^https:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` : esc(url)}</li>`;
+                }).join('');
+            }).join('');
+            return `<div class="block"><h4>Resume and profile links</h4><ul class="materials">${items}</ul>
+                ${entries.some(([, m]) => m.state === 'received') ? `<button type="button" class="btn btn--sm btn--quiet btn--danger" data-erase-materials="${esc(l.id)}">Erase resume and links</button>` : ''}</div>`;
+        }
+
         function timelineDetails(l) {
             const all = [...(l.history || []), ...(l.contactLog || [])];
             const events = all.map((value, index) => {
@@ -963,7 +1013,9 @@
         function stageBadge(l) {
             const status = l.status || 'new';
             // A contact-form message is stored with the same status as a booking form.
-            const label = status === 'new' && l.contactInquiry && !l.planName ? 'Message' : FUNNEL_LABELS[status] || status;
+            const label = status === 'new' && l.contactInquiry && !l.planName ? 'Message'
+                : reviewOf(l)?.state === 'waiting' ? `Paid · waiting for ${materialName(reviewOf(l).kind)}`
+                    : reviewOf(l) ? `${status === 'booked' ? 'Feedback call booked' : 'Paid'} · review to write` : FUNNEL_LABELS[status] || status;
             return `<span class="badge b-${esc(status)}">${esc(label)}</span>`;
         }
 
@@ -1011,6 +1063,7 @@
                 ${l.contactInquiry ? `<div class="block"><h4>Their latest message</h4>
                     <p class="hint">${esc(l.contactInquiry.name)} · ${esc(l.contactInquiry.email)}</p>
                     <p class="quote">${esc(l.contactInquiry.message)}</p></div>` : ''}
+                ${materialsDetails(l)}
                 <div class="block"><h4>What happened?</h4>
                     <p class="hint">Press one after each call or message. "No answer" sets a follow-up for tomorrow.</p>
                     ${contactButtons()}
@@ -1201,6 +1254,37 @@
             }
         }
 
+        async function adminFetch(url, options = {}) {
+            const res = await fetch(url, { ...options, headers: { Authorization: `Bearer ${await adminUser.getIdToken()}` } });
+            if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
+            return res;
+        }
+
+        async function downloadResume(paymentId) {
+            const lead = leads.find((l) => l.id === selectedId);
+            try {
+                const res = await adminFetch(`/api/admin/materials/${encodeURIComponent(paymentId)}/file`);
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(await res.blob());
+                link.download = lead?.materials?.[paymentId]?.fileName || 'resume';
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+            } catch (err) {
+                alert(`Could not download: ${err.message}`);
+            }
+        }
+
+        async function eraseMaterials(id) {
+            const lead = leads.find((l) => l.id === id);
+            if (!lead || !confirm(`Erase the resume and profile links ${lead.name} sent? Payment records are kept. This cannot be undone.`)) return;
+            try {
+                await adminFetch(`/api/admin/leads/${encodeURIComponent(id)}/erase-materials`, { method: 'POST' });
+                toast('Erased');
+            } catch (err) {
+                alert(`Could not erase: ${err.message}`);
+            }
+        }
+
         $('views').addEventListener('click', (e) => {
             const button = e.target.closest?.('button[data-view]');
             if (!button) return;
@@ -1225,10 +1309,12 @@
         $('detail').addEventListener('click', (e) => {
             const button = e.target.closest?.('button');
             if (!button) return;
-            const { log, followup, loadToolData: load, eraseTool } = button.dataset;
+            const { log, followup, loadToolData: load, eraseTool, downloadResume: download, eraseMaterials: erase } = button.dataset;
             if ('back' in button.dataset) { window.history.back(); return; }
             if (load) { loadToolData(load); return; }
             if (eraseTool) { eraseToolData(eraseTool); return; }
+            if (download) { downloadResume(download); return; }
+            if (erase) { eraseMaterials(erase); return; }
             const lead = leads.find((l) => l.id === selectedId);
             if (!lead || saving || !(log || followup)) return;
             saving = true;

@@ -527,3 +527,46 @@ test('a legacy booked timestamp cannot trigger conversions before API confirmati
     await deliverBookingConversions(delivery);
     assert.equal(deliveries, 2);
 });
+
+test('a free call is matched against its own event and never reported as a conversion', async () => {
+    const { syncBookings } = require(modulePath);
+    const db = createDb();
+    await seed(db, 'free_1', { free: true });
+    await db.collection('leads').doc('919876543210').update({ status: 'free_call', lastPaymentId: 'free_1' });
+    const urls = [];
+    await syncBookings({
+        db, FieldValue, now: () => now,
+        cfg: { calendlySyncToken: 'read', calendlyUrl: 'https://calendly.com/x/paid', calendlyFreeUrl: 'https://calendly.com/x/free' },
+        createReader: ({ publicUrl }) => {
+            urls.push(publicUrl);
+            return publicUrl.endsWith('/free') ? reader() : reader({ identity: async () => assert.fail('must not use the paid event') });
+        },
+    });
+    const payment = db.store.get('payments/free_1');
+    assert.equal(payment.bookingSyncState, 'confirmed');
+    assert.deepEqual([payment.conversionAt, payment.metaDelivery, payment.ga4Delivery], [undefined, undefined, undefined]);
+    assert.equal(db.store.get('leads/919876543210').status, 'free_booked');
+    assert.ok(urls.includes('https://calendly.com/x/free'));
+});
+
+test('a free call nobody scheduled stops being polled after 30 days', async () => {
+    const { syncBookings } = require(modulePath);
+    const db = createDb();
+    await seed(db, 'free_1', { free: true, createdAt: new Date(now - 31 * 86400_000) });
+    await syncBookings({
+        db, FieldValue, now: () => now, cfg: { calendlySyncToken: 'read', calendlyFreeUrl: 'https://calendly.com/x/free' },
+        createReader: () => reader({ events: async () => ({ collection: [], pagination: {} }) }),
+    });
+    assert.equal(db.store.get('payments/free_1').bookingSyncAt, undefined);
+});
+
+test('a free call reopened recently is still polled, however old the first request is', async () => {
+    const { syncBookings } = require(modulePath);
+    const db = createDb();
+    await seed(db, 'free_1', { free: true, createdAt: new Date(now - 40 * 86400_000), lastOpenedAt: new Date(now - 86400_000) });
+    await syncBookings({
+        db, FieldValue, now: () => now, cfg: { calendlySyncToken: 'read', calendlyFreeUrl: 'https://calendly.com/x/free' },
+        createReader: () => reader({ events: async () => ({ collection: [], pagination: {} }) }),
+    });
+    assert.ok(db.store.get('payments/free_1').bookingSyncAt);
+});

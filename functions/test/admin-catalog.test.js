@@ -37,6 +37,7 @@ test('admin catalog loads with an ID token and renders editable fields as escape
     assert.equal(t.requests[0].url, '/api/admin/catalog');
     assert.equal(t.requests[0].options.headers.Authorization, 'Bearer admin-token');
     assert.match(t.element('catalogPlans').innerHTML, /name="price"/);
+    assert.match(t.element('catalogPlans').innerHTML, /name="price"[^>]*min="0"/, 'the free call needs a zero price');
     assert.match(t.element('catalogPlans').innerHTML, /name="features"/);
     assert.match(t.element('catalogPlans').innerHTML, /archive/i);
     assert.equal(t.element('catalogSave').disabled, false);

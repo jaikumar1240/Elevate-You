@@ -88,7 +88,6 @@ h1, h2, h3, .section-title, .hero-title {
     opacity: 0.75;
 }
 
-.booking-success__label { margin-left: 0; }
 
 .hand, .plan-tag, .hero-note {
     font-family: var(--hand);

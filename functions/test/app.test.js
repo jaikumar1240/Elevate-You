@@ -53,7 +53,21 @@ function setup(overrides = {}) {
                 const res = await fetch(base + path, { headers });
                 return { status: res.status, body: await res.json().catch(() => null), headers: res.headers };
             };
-            resolve({ db, calls, post, get, close: () => server.close() });
+            const upload = async (ids, name, bytes) => {
+                const res = await fetch(`${base}/api/materials/resume`, {
+                    method: 'POST', body: bytes,
+                    headers: {
+                        'Content-Type': 'application/octet-stream', 'X-Lead-Id': ids.leadId, 'X-Payment-Id': ids.paymentId,
+                        'X-File-Name': encodeURIComponent(name),
+                    },
+                });
+                return { status: res.status, body: await res.json().catch(() => null) };
+            };
+            const download = async (path, headers = {}) => {
+                const res = await fetch(base + path, { headers });
+                return { status: res.status, headers: res.headers, bytes: Buffer.from(await res.arrayBuffer()) };
+            };
+            resolve({ db, calls, post, get, upload, download, close: () => server.close() });
         });
     });
 }
@@ -419,7 +433,7 @@ test('catalog rejects invalid prices, unsafe IDs and destructive plan removal wi
     const changes = [
         { revision: -1 }, { revision: '0' }, { plans: [] },
         { announcement: 'x'.repeat(301) }, { checkoutEnabled: 'yes' },
-        ...[-1, 0, '199', 1.001, 1000001, null].map((price) => ({ plans: [{ ...catalog.plans[0], price }, ...catalog.plans.slice(1)] })),
+        ...[-1, 0.5, '199', 1.001, 1000001, null].map((price) => ({ plans: [{ ...catalog.plans[0], price }, ...catalog.plans.slice(1)] })),
         ...[{ id: '../x' }, { name: '' }, { active: 'false' }, { features: [''] }, { features: Array(11).fill('Feature') }, { description: 'x'.repeat(601) }]
             .map((patch) => ({ plans: [{ ...catalog.plans[0], ...patch }, ...catalog.plans.slice(1)] })),
         { plans: [catalog.plans[0], catalog.plans[0], ...catalog.plans.slice(1)] },
@@ -431,6 +445,17 @@ test('catalog rejects invalid prices, unsafe IDs and destructive plan removal wi
         assert.ok(result.body.error);
         assert.equal(t.db.store.has('site/catalog'), false);
     }
+});
+
+test('a free plan can be published at zero rupees', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const headers = { Authorization: 'Bearer admin' };
+    const catalog = (await t.get('/api/admin/catalog', headers)).body;
+    const free = { ...catalog.plans[0], id: 'free-intro', name: 'Free Intro Call', price: 0 };
+    const saved = await t.post('/api/admin/catalog', { ...catalog, plans: [...catalog.plans, free] }, headers);
+    assert.equal(saved.status, 200);
+    assert.equal((await t.get('/api/catalog')).body.plans.at(-1).price, 0);
 });
 
 test('all twenty plans can be published with valid full-length multilingual content', async (ctx) => {
@@ -851,4 +876,287 @@ test('unsafe booking destinations are rejected without undoing a verified paymen
     assert.equal(verified.status, 500);
     assert.equal(t.db.store.get('leads/919876543210').status, 'paid');
     assert.equal(t.db.store.get('payments/pay_unsafe').bookingUrl, undefined);
+});
+
+const FREE_URL = 'https://calendly.com/x/free';
+/** App with a published zero-rupee plan; `cfg` can unset the free event. */
+async function setupFree(cfg = {}) {
+    const t = await setup({ cfg: { calendlyFreeUrl: FREE_URL, ...cfg } });
+    const { defaultCatalog } = require('../lib/catalog');
+    const catalog = defaultCatalog();
+    catalog.plans.push({ ...catalog.plans[0], id: 'free-intro', name: 'Free Intro Call', price: 0 });
+    t.db.store.set('site/catalog', catalog);
+    return t;
+}
+const freeLead = { ...validLead, planId: 'free-intro', expectedPrice: 0 };
+const freeBookings = (t) => [...t.db.store.entries()].filter(([key]) => key.startsWith('payments/'));
+
+test('a free plan returns its own booking link without an order, a purchase or a reminder', async (ctx) => {
+    const t = await setupFree();
+    ctx.after(t.close);
+    const result = await t.post('/api/lead', freeLead);
+
+    assert.equal(result.status, 200);
+    assert.equal(result.body.order, null);
+    assert.equal(result.body.free, true);
+    assert.ok(result.body.bookingUrl.startsWith(`${FREE_URL}?single=1`));
+    const [[key, booking]] = freeBookings(t);
+    assert.equal(key, `payments/${result.body.paymentId}`);
+    assert.ok(!key.includes('9876543210'), 'booking id must not be guessable from a phone number');
+    assert.equal(booking.amount, 0);
+    assert.equal(booking.free, true);
+    assert.equal(booking.bookingSyncState, 'pending');
+    assert.equal(new URL(result.body.bookingUrl).searchParams.get('utm_term'), booking.bookingRef);
+    const lead = t.db.store.get('leads/919876543210');
+    assert.equal(lead.status, 'free_call');
+    assert.equal(lead.paidCount, 0);
+    assert.equal(lead.totalPaid, 0);
+    assert.equal(lead.reminderDueAt, undefined);
+    assert.equal(t.calls.orders.length, 0);
+    assert.deepEqual(t.calls.meta.map((e) => e.eventName), ['Lead']);
+    assert.match(t.calls.alerts[0].subject, /Free call/);
+    assert.doesNotMatch(t.calls.alerts[0].intro, /paid/);
+});
+
+test('a free call never overwrites an existing buyer', async (ctx) => {
+    const t = await setupFree();
+    ctx.after(t.close);
+    const path = 'leads/919876543210';
+    t.db.store.set(path, {
+        status: 'paid', crmStatus: 'contacted', notes: 'met', planId: 'mock', planName: 'Mock Interview', price: 349,
+        lastPaymentId: 'pay_1', paidCount: 1, totalPaid: 349, history: [],
+    });
+    const result = await t.post('/api/lead', freeLead);
+
+    assert.equal(result.status, 200);
+    assert.equal(result.body.isNew, false);
+    const lead = t.db.store.get(path);
+    const { status, planId, price, lastPaymentId, paidCount, totalPaid, notes, crmStatus } = lead;
+    assert.deepEqual({ status, planId, price, lastPaymentId, paidCount, totalPaid, notes, crmStatus }, {
+        status: 'paid', planId: 'mock', price: 349, lastPaymentId: 'pay_1', paidCount: 1, totalPaid: 349, notes: 'met', crmStatus: 'contacted',
+    });
+    assert.equal(lead.history.at(-1).type, 'free_call_requested');
+});
+
+test('each person gets one free call: the same details reopen it, different details are refused', async (ctx) => {
+    const t = await setupFree();
+    ctx.after(t.close);
+    const first = (await t.post('/api/lead', freeLead)).body;
+    const again = await t.post('/api/lead', freeLead);
+    assert.equal(again.status, 200);
+    assert.equal(again.body.paymentId, first.paymentId);
+    assert.equal(again.body.bookingUrl, first.bookingUrl);
+    assert.equal(freeBookings(t).length, 1);
+    assert.equal(t.calls.alerts.length, 1, 'repeats do not email the admin again');
+
+    const stranger = await t.post('/api/lead', { ...freeLead, name: 'Someone Else', email: 'other@example.com' });
+    assert.equal(stranger.status, 409);
+    assert.match(stranger.body.error, /already/);
+    assert.doesNotMatch(JSON.stringify(stranger.body), /asha|calendly/i);
+    assert.equal(t.db.store.get('leads/919876543210').email, 'asha@example.com');
+});
+
+test('a free plan without its own Calendly event is refused before anything is saved', async (ctx) => {
+    const t = await setupFree({ calendlyFreeUrl: '' });
+    ctx.after(t.close);
+    const result = await t.post('/api/lead', freeLead);
+    assert.equal(result.status, 503);
+    assert.match(result.body.error, /free call/i);
+    assert.equal(freeBookings(t).length, 0);
+    assert.equal(t.db.store.get('leads/919876543210'), undefined);
+});
+
+/** Buys a plan through the real lead and verify routes. */
+async function buy(t, planId, paymentId = `pay_${planId}`) {
+    const { body } = await t.post('/api/lead', { ...validLead, planId });
+    const verified = await t.post('/api/verify', {
+        leadId: body.leadId, razorpay_order_id: body.order.id, razorpay_payment_id: paymentId,
+        razorpay_signature: sign(body.order.id, paymentId),
+    });
+    return { leadId: body.leadId, paymentId, verified };
+}
+
+test('paying for a resume review asks for the resume instead of a call time', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const order = await buy(t, 'resume');
+    assert.equal(order.verified.status, 200);
+    assert.deepEqual(order.verified.body.materials, { kind: 'resume', state: 'waiting' });
+    assert.equal(order.verified.body.bookingUrl, undefined);
+    const payment = t.db.store.get('payments/pay_resume');
+    assert.equal(payment.bookingSyncAt, undefined);
+    assert.equal(t.db.store.get('leads/919876543210').materials.pay_resume.state, 'waiting');
+    assert.equal(t.calls.meta.at(-1).eventName, 'Purchase');
+
+    const resumed = await t.post('/api/booking-link', order);
+    assert.deepEqual(resumed.body.materials, { kind: 'resume', state: 'waiting' });
+});
+
+const pdf = (size = 2000, fill = 'a') => Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(size, fill)]);
+const storedParts = (t) => [...t.db.store.entries()].filter(([key]) => key.startsWith('materialParts/'));
+
+test('a review buyer who has sent their resume can book a feedback call that Calendly confirms', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const order = await buy(t, 'resume');
+    const sent = await t.upload(order, 'resume.pdf', pdf());
+
+    const payment = t.db.store.get('payments/pay_resume');
+    assert.equal(new URL(sent.body.bookingUrl).searchParams.get('utm_term'), payment.bookingRef);
+    assert.equal(sent.body.prefill.email, validLead.email.toLowerCase());
+    assert.equal(payment.bookingSyncState, 'pending');
+    assert.ok(payment.bookingSyncAt, 'the booking worker looks for it');
+
+    const later = await t.post('/api/booking-link', order);
+    assert.equal(later.body.bookingUrl, sent.body.bookingUrl);
+    assert.equal(later.body.materials.state, 'received');
+
+    Object.assign(t.db.store.get('payments/pay_resume'), { bookedAt: new Date(), bookingSyncState: 'confirmed' });
+    const booked = await t.post('/api/booking-link', order);
+    assert.equal(booked.body.booked, true);
+    assert.equal(booked.body.bookingUrl, undefined);
+});
+
+test('a buyer can send their resume, and only Jai can download it', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const order = await buy(t, 'resume');
+    const file = pdf(2_500_000);
+    const sent = await t.upload(order, 'Asha Résumé.pdf', file);
+
+    assert.equal(sent.status, 200);
+    assert.deepEqual(sent.body.materials, { kind: 'resume', state: 'received', fileName: 'Asha Résumé.pdf' });
+    assert.ok(storedParts(t).every(([, part]) => part.data.length < 1_000_000), 'parts fit in a Firestore document');
+    const saved = t.db.store.get('leads/919876543210').materials.pay_resume;
+    assert.equal(saved.state, 'received');
+    assert.equal(saved.size, file.length);
+    assert.match(t.calls.alerts.at(-1).subject, /Resume received/);
+
+    const path = '/api/admin/materials/pay_resume/file';
+    assert.equal((await t.download(path)).status, 401);
+    const got = await t.download(path, { Authorization: 'Bearer admin' });
+    assert.equal(got.status, 200);
+    assert.ok(got.bytes.equals(file));
+    assert.match(got.headers.get('content-disposition'), /^attachment;/);
+    assert.equal(got.headers.get('x-content-type-options'), 'nosniff');
+});
+
+test('unsafe, oversized or misdirected resumes are refused and never stored', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const order = await buy(t, 'resume');
+    const html = Buffer.from('<script>alert(1)</script>');
+    const cases = [
+        [order, 'resume.pdf', html, 400, /PDF or Word/],
+        [order, 'resume.html', pdf(), 400, /PDF or Word/],
+        [order, 'resume.docx', Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.from('xl/workbook.xml')]), 400, /PDF or Word/],
+        [order, 'resume.pdf', Buffer.alloc(0), 400, /choose your resume/],
+        [order, 'resume.pdf', pdf(4.5 * 1024 * 1024), 400, /4 MB/],
+        [order, 'resume.pdf', pdf(6 * 1024 * 1024), 413, /4 MB/],
+        [{ ...order, leadId: '919123456780' }, 'resume.pdf', pdf(), 404, /not found/],
+        [{ ...order, paymentId: 'pay_unknown' }, 'resume.pdf', pdf(), 404, /not found/],
+    ];
+    for (const [ids, name, bytes, status, message] of cases) {
+        const result = await t.upload(ids, name, bytes);
+        assert.equal(result.status, status, `${name} ${bytes.length}`);
+        assert.match(result.body.error, message);
+    }
+    assert.equal(storedParts(t).length, 0);
+    assert.equal(t.db.store.get('payments/pay_resume').materials.state, 'waiting');
+});
+
+test('a buyer can replace their resume, and the old file is deleted', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const order = await buy(t, 'resume');
+    await t.upload(order, 'old.pdf', pdf(1_500_000));
+    await t.upload(order, 'new.pdf', pdf(100, 'b'));
+    assert.equal(storedParts(t).length, 1);
+    const got = await t.download('/api/admin/materials/pay_resume/file', { Authorization: 'Bearer admin' });
+    assert.ok(got.bytes.equals(pdf(100, 'b')));
+
+    t.db.store.get('payments/pay_resume').materials.count = 10;
+    const limited = await t.upload(order, 'more.pdf', pdf());
+    assert.equal(limited.status, 429);
+    assert.match(limited.body.error, /WhatsApp/);
+    assert.equal(storedParts(t).length, 1);
+});
+
+test('a social review buyer can send public profile links', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const order = await buy(t, 'social');
+    assert.deepEqual(order.verified.body.materials, { kind: 'links', state: 'waiting' });
+    const send = (links) => t.post('/api/materials/links', { ...order, links });
+
+    const refused = [
+        [{}, 'linkedin'],
+        [{ linkedin: 'https://evil.example/in/asha' }, 'linkedin'],
+        [{ linkedin: 'https://linkedin.com.evil.example/in/asha' }, 'linkedin'],
+        [{ linkedin: 'https://www.linkedin.com/in/me/' }, 'linkedin'],
+        [{ naukri: 'https://www.naukri.com/mnjuser/profile' }, 'naukri'],
+        [{ other: 'javascript:alert(1)' }, 'other'],
+        [{ other: 'https://user:pass@github.com/asha' }, 'other'],
+    ];
+    for (const [links, field] of refused) {
+        const result = await send(links);
+        assert.equal(result.status, 400, JSON.stringify(links));
+        assert.ok(result.body.fields[field], JSON.stringify(links));
+    }
+
+    const sent = await send({ linkedin: 'linkedin.com/in/asha', naukri: '', other: 'https://github.com/asha' });
+    assert.equal(sent.status, 200);
+    const links = { linkedin: 'https://linkedin.com/in/asha', other: 'https://github.com/asha' };
+    assert.deepEqual(sent.body.materials, { kind: 'links', state: 'received', links });
+    assert.deepEqual(t.db.store.get('leads/919876543210').materials.pay_social.links, links);
+    assert.match(t.calls.alerts.at(-1).subject, /Profile links received/);
+});
+
+test('Jai can erase a resume and links while the payment record stays', async (ctx) => {
+    const t = await setup();
+    ctx.after(t.close);
+    const resume = await buy(t, 'resume');
+    await t.upload(resume, 'resume.pdf', pdf());
+    const social = await buy(t, 'social');
+    await t.post('/api/materials/links', { ...social, links: { linkedin: 'linkedin.com/in/asha' } });
+    const path = '/api/admin/leads/919876543210/erase-materials';
+    assert.equal((await t.post(path, {})).status, 401);
+    const result = await t.post(path, {}, { Authorization: 'Bearer admin' });
+
+    assert.equal(result.status, 200);
+    assert.equal(storedParts(t).length, 0);
+    for (const id of ['pay_resume', 'pay_social']) {
+        const payment = t.db.store.get(`payments/${id}`);
+        assert.equal(payment.amount, 199);
+        assert.deepEqual(payment.materials, { kind: id === 'pay_resume' ? 'resume' : 'links', state: 'erased', count: 1 });
+    }
+    const lead = t.db.store.get('leads/919876543210');
+    assert.doesNotMatch(JSON.stringify(lead.materials), /linkedin\.com|resume\.pdf/);
+    assert.equal(lead.totalPaid, 398);
+});
+
+test('reopening an old free call link starts checking for the booking again', async (ctx) => {
+    const t = await setupFree();
+    ctx.after(t.close);
+    await t.post('/api/lead', freeLead);
+    const [[key, booking]] = freeBookings(t);
+    const old = new Date(Date.now() - 40 * 86400_000);
+    const { bookingSyncAt, ...stopped } = booking;
+    t.db.store.set(key, { ...stopped, createdAt: old });
+    await t.post('/api/lead', freeLead);
+    const after = t.db.store.get(key);
+    assert.ok(after.bookingSyncAt instanceof Date);
+    assert.ok(Date.now() - after.lastOpenedAt < 60_000, 'the 30 days count from the latest visit');
+});
+
+test('someone who had a free call and then pays becomes a paid lead', async (ctx) => {
+    const t = await setupFree();
+    ctx.after(t.close);
+    await t.post('/api/lead', freeLead);
+    await buy(t, 'diagnosis');
+    const lead = t.db.store.get('leads/919876543210');
+    assert.equal(lead.status, 'paid');
+    assert.equal(lead.lastPaymentId, 'pay_diagnosis');
+    assert.equal(lead.paidCount, 1);
+    assert.equal(t.calls.meta.filter((e) => e.eventName === 'Purchase').length, 1);
 });
