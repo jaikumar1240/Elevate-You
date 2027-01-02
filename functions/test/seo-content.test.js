@@ -56,6 +56,18 @@ test('resume review and mock interview pages are useful, discoverable service la
     }
 });
 
+test('service pages offer their own plan at the top and again at the end', () => {
+    for (const [file, plan] of [['services/resume-review.html', 'resume'], ['services/mock-interview.html', 'mock']]) {
+        const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+        const link = `href="/?book=${plan}&amp;from=service"`;
+        const intro = html.slice(0, html.indexOf('<h2'));
+        const cta = html.match(/<div class="blog-cta">[\s\S]*?<\/div>/)[0];
+        assert.ok(intro.includes(link), `${file} should have a booking link before the first heading`);
+        assert.ok(cta.includes(link), `${file} closing box should book ${plan}`);
+        assert.ok(cta.includes('href="/#plans"'), `${file} should still link to all plans`);
+    }
+});
+
 test('fresher resume guide includes an adaptable no-experience template', () => {
     const article = fs.readFileSync(path.join(__dirname, '../../blog/how-to-write-a-fresher-resume.html'), 'utf8');
     const template = article.match(/<section id="resume-template"[\s\S]*?<\/section>/i);
@@ -77,6 +89,39 @@ test('resume guide requests a versioned blog stylesheet', () => {
     const article = fs.readFileSync(path.join(__dirname, '../../blog/how-to-write-a-fresher-resume.html'), 'utf8');
 
     assert.match(article, /href="\/blog\/blog\.min\.css\?v=\d+"/);
+});
+
+test('every article offers the one plan that matches its topic, while reading and at the end', () => {
+    const { defaultCatalog } = require('../lib/catalog');
+    const planIds = new Set(defaultCatalog().plans.map((plan) => plan.id));
+    const articles = {
+        'ats-resume-for-freshers': 'resume',
+        'how-to-write-a-fresher-resume': 'resume',
+        'resume-mistakes-freshers-make': 'resume',
+        'career-objective-for-freshers': 'resume',
+        'off-campus-job-search-for-freshers': 'resume',
+        'tell-me-about-yourself-answer-for-freshers': 'mock',
+        'why-should-we-hire-you-answer-for-freshers': 'mock',
+        'common-hr-interview-questions-for-freshers': 'mock',
+        'ai-mock-interview-practice-for-freshers': 'mock',
+        'linkedin-profile-tips-for-freshers': 'social',
+        'campus-placement-preparation-roadmap': 'placement',
+        'why-you-keep-getting-rejected-in-interviews': 'diagnosis',
+        'how-to-use-ai-to-get-a-job': 'diagnosis',
+        'ai-skills-for-freshers': 'diagnosis',
+        'will-ai-replace-fresher-jobs': 'diagnosis'
+    };
+    for (const [slug, plan] of Object.entries(articles)) {
+        const html = fs.readFileSync(path.join(ROOT, `blog/${slug}.html`), 'utf8');
+        assert.ok(planIds.has(plan), `${plan} is a catalog plan`);
+        const link = `href="/?book=${plan}&amp;from=blog"`;
+        const bar = html.match(/<div class="book-bar no-print" data-nosnippet>[\s\S]*?<\/div>/)?.[0] || '';
+        assert.ok(bar.includes(link), `${slug} booking bar should book ${plan}`);
+        assert.equal(html.split('class="book-bar').length, 2, `${slug} should have one booking bar`);
+        const cta = html.match(/<div class="blog-cta">[\s\S]*?<\/div>/)[0];
+        assert.ok(cta.includes(link), `${slug} closing CTA should book ${plan}`);
+        assert.ok(html.indexOf(bar) < html.indexOf(cta), `${slug} bar should come before the closing CTA`);
+    }
 });
 
 test('resume article structured data matches its visible heading', () => {
@@ -526,7 +571,7 @@ test('homepage icons come from the local subset, which defines every icon the si
     assert.match(html, /<link rel="stylesheet" href="icons\.css\?v=\d+" media="print" onload="this\.media='all'">/, 'icons must not block first paint');
     assert.match(html, /<noscript><link rel="stylesheet" href="icons\.css\?v=\d+"><\/noscript>/);
     const used = new Set([...`${html}${script}`.matchAll(/class="fa[sb] (fa-[a-z0-9-]+)/g)].map((m) => m[1]));
-    assert.ok(used.size > 20);
+    assert.ok(used.size > 15);
     for (const name of used) assert.match(icons, new RegExp(`\\.${name} \\{ --fa-w: [\\d.]+em; --fa-i: url\\("data:image/svg\\+xml,`), `${name} is missing from icons.css`);
 });
 

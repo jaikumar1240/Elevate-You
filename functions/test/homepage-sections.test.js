@@ -68,6 +68,19 @@ test('each FAQ is a chat turn: a question button, then a typing cue and a reply 
     assert.match(faq, /href="https:\/\/wa\.me\/917827981994/);
 });
 
+test('the homepage shows no star rating or student quotes until real ones exist', () => {
+    const html = read('index.html');
+    assert.doesNotMatch(html, /testimonial|rating-summary|Rated 5/i);
+});
+
+test('plans sit right after the trust strip and the sticky booking bar stays off them', () => {
+    const html = read('index.html');
+    const at = ['<section class="trust-strip"', '<section id="plans"', '<section id="booking-success"', '<section id="about-me"', '<section id="free-tools"', '<section id="reels"']
+        .map((tag) => html.indexOf(tag));
+    assert.deepEqual(at, [...at].sort((a, b) => a - b));
+    assert.match(html, /querySelectorAll\('\.hero, #plans, #booking-success, \.postcard, \.end-scene'\)/);
+});
+
 test('the contact form is a postcard with its labels, consent and direct contact links intact', () => {
     const contact = read('index.html').match(/<section id="contact"[\s\S]*?<\/section>/)[0];
     assert.match(contact, /<div class="postcard">/);

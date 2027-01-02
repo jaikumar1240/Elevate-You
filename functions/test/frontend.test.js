@@ -1259,3 +1259,46 @@ test('a book link from a free tool opens that plan after pricing loads and leave
     assert.deepEqual(opened, ['resume', 'free_tool']);
     assert.match(source, /this\.bookFromLink\(\);/);
 });
+
+test('closing a booking form opened from a link returns to that plan', async () => {
+    const { context } = browser(true);
+    preparePurchase(context);
+    vm.runInContext('Catalog.loading = Promise.resolve();', context);
+    context.window.location = { search: '?book=mock&from=blog', pathname: '/', hash: '' };
+    context.window.history = { replaceState() {} };
+    const calls = [];
+    const button = (planId) => ({ dataset: { planId }, scrollIntoView: () => calls.push(`scroll:${planId}`), focus: () => calls.push(`focus:${planId}`) });
+    context.document.querySelectorAll = () => [button('resume'), button('mock')];
+    context.funnel.els.modal.hidden = true;
+
+    await context.funnel.bookFromLink();
+    assert.equal(context.funnel.els.modal.hidden, false);
+    context.funnel.close();
+    assert.deepEqual(calls, ['scroll:mock', 'focus:mock']);
+});
+
+test('the booking form says what the chosen plan includes, from the catalog', () => {
+    const { context } = browser(true);
+    preparePurchase(context);
+    context.funnel.els.planDesc = { textContent: '' };
+    vm.runInContext("PLANS.mock.description = 'A live practice interview';", context);
+    context.funnel.open('mock', 'blog');
+    assert.equal(context.funnel.els.planDesc.textContent, 'A live practice interview');
+});
+
+async function followBookLink(search) {
+    const { context } = browser(true);
+    context.window.location = { search, pathname: '/', hash: '' };
+    let address;
+    context.window.history = { replaceState: (_state, _title, url) => { address = url; } };
+    let opened;
+    context.funnel.open = (plan, location) => { opened = [plan, location]; };
+    await context.funnel.bookFromLink();
+    return { address, opened };
+}
+
+test('a book link records whether it came from an article or a service page', async () => {
+    assert.deepEqual(await followBookLink('?book=mock&from=blog&utm_source=x'), { address: '/?utm_source=x', opened: ['mock', 'blog'] });
+    assert.deepEqual((await followBookLink('?book=mock&from=service')).opened, ['mock', 'service']);
+    assert.deepEqual((await followBookLink('?book=mock&from=<b>')).opened, ['mock', 'free_tool']);
+});

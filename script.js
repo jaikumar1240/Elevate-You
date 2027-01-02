@@ -503,6 +503,7 @@ const LeadFunnel = {
             dialog: modal.querySelector('[role="dialog"]'),
             form,
             planName: document.getElementById('leadPlanName'),
+            planDesc: document.getElementById('leadPlanDesc'),
             planPrice: document.getElementById('leadPlanPrice'),
             formError: document.getElementById('leadFormError'),
             submit: document.getElementById('leadSubmit'),
@@ -579,16 +580,22 @@ const LeadFunnel = {
         this.bookFromLink();
     },
 
-    /** `/?book=<plan-id>` from a free tool: open that plan's booking form once prices load. */
+    /** `/?book=<plan-id>&from=<source>`: open that plan's booking form once prices load. */
     async bookFromLink() {
         const params = new URLSearchParams(window.location.search);
         const planId = params.get('book');
         if (!planId) return;
+        const from = params.get('from');
         params.delete('book');
+        params.delete('from');
         const qs = params.toString();
         window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
         await Catalog.loading;
-        this.open(planId, 'free_tool');
+        // Matched in JS: the query value never goes into a selector.
+        const button = [...document.querySelectorAll('#plansGrid .book-cta')].find((b) => b.dataset.planId === planId);
+        button?.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
+        this.open(planId, ['blog', 'service'].includes(from) ? from : 'free_tool');
+        if (button) this.lastFocus = button;
     },
 
     /** `?resume=<token>` from the payment-reminder email: reopen the form prefilled. */
@@ -636,6 +643,7 @@ const LeadFunnel = {
 
         this.els.planName.textContent = plan.name;
         this.els.planPrice.textContent = `₹${plan.price}`;
+        if (this.els.planDesc) this.els.planDesc.textContent = plan.description || '';
         this.setSubmitting(false);
         this.prefillForm();
         this.setFormError('');

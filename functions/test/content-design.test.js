@@ -50,6 +50,18 @@ test('animations are optional, and revealed content always prints', () => {
     }
 });
 
+test('long pages fold common questions so readers scan headings first', () => {
+    const folded = { 'tools/resume-builder.html': 8, 'blog/career-objective-for-freshers.html': 3, 'blog/how-to-use-ai-to-get-a-job.html': 3 };
+    for (const [file, count] of Object.entries(folded)) {
+        const blocks = read(file).match(/<details class="qa">[\s\S]*?<\/details>/g) || [];
+        assert.equal(blocks.length, count, file);
+        for (const block of blocks) {
+            assert.match(block, /^<details class="qa">\s*<summary><h3>[^<]+<\/h3><\/summary>\s*<p>/, file);
+            assert.doesNotMatch(block, /<h2\b/, `${file}: section headings stay visible`);
+        }
+    }
+});
+
 test('hub cards use icons that exist in the local icon set', () => {
     const icons = read('icons.css');
     for (const file of ['blog/index.html', 'tools/index.html']) {

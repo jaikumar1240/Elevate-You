@@ -543,6 +543,19 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const decodeEntities = (text) => text.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
 const visibleWords = (html) => html.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 
+test('each tool offers its own plan as the first button in the closing box', () => {
+    const plans = {
+        'resume-builder': 'resume', 'resume-checklist': 'resume', 'fresher-resume-template': 'resume',
+        'interview-practice': 'mock', 'tell-me-about-yourself-builder': 'mock', 'interview-prep-workbook': 'mock',
+        'interview-rejection-quiz': 'diagnosis', 'job-application-tracker': 'diagnosis',
+        'linkedin-headline-generator': 'social', 'placement-planner': 'placement', index: 'diagnosis'
+    };
+    for (const [slug, plan] of Object.entries(plans)) {
+        const cta = read(`tools/${slug}.html`).match(/<div class="blog-cta[^"]*">[\s\S]*?<\/div>/)[0];
+        assert.match(cta.match(/<a\b[^>]*>/)[0], new RegExp(`href="/\\?book=${plan}" data-tool-cta="book"`), slug);
+    }
+});
+
 test('the tools hub and every tool page are complete, honest and search-ready', () => {
     const pages = [{ file: 'tools/index.html', url: `${ORIGIN}/tools/`, hub: true }]
         .concat(TOOL_SLUGS.map((slug) => ({ file: `tools/${slug}.html`, url: `${ORIGIN}/tools/${slug}` })));
